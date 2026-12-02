@@ -1,0 +1,24 @@
+{
+  "version": "2.0-stage3-wip",
+  "note": "Asset manifest initialized for Racing & Driving (RAC-001 to RAC-020). Remaining 9 genres will be populated as Stage 3 progresses.",
+  "sharedSystems": [
+    "src/audio.js (Web Audio SoundFX)",
+    "src/shared/assets/asset-manager.js (LOW/MEDIUM/HIGH/ULTRA profiles)",
+    "src/runtime/game-runtime.js",
+    "src/level-system.js"
+  ],
+  "genres": {
+    "Racing & Driving": {
+      "count": 20,
+      "3dModelsProcedural": [
+        "Hypercars, desert buggies, touge coupes, rally hatches, cyber-pods, superbikes, monster trucks, hydroplanes, haulage rigs"
+      ],
+      "2dSpritesProcedural": [
+        "Top-down drift coupes, dragsters, highway traffic, stunt buggies, toy karts, hill-climb 2D rigs, urban sedans, neon interceptors"
+      ],
+      "audioProfiles": [
+        "Engine RPM synth, turbo blowoff, tire screech, gravel/water splash, UI clicks, checkpoint chimes"
+      ]
+    }
+  }
+}
