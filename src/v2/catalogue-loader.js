@@ -150,7 +150,17 @@ const V2_LOADERS = {
   'STR-007': () => import('../games-v2/str-007.js'),
   'STR-008': () => import('../games-v2/str-008.js'),
   'STR-009': () => import('../games-v2/str-009.js'),
-  'STR-010': () => import('../games-v2/str-010.js')
+  'STR-010': () => import('../games-v2/str-010.js'),
+  'STR-011': () => import('../games-v2/str-011.js'),
+  'STR-012': () => import('../games-v2/str-012.js'),
+  'STR-013': () => import('../games-v2/str-013.js'),
+  'STR-014': () => import('../games-v2/str-014.js'),
+  'STR-015': () => import('../games-v2/str-015.js'),
+  'STR-016': () => import('../games-v2/str-016.js'),
+  'STR-017': () => import('../games-v2/str-017.js'),
+  'STR-018': () => import('../games-v2/str-018.js'),
+  'STR-019': () => import('../games-v2/str-019.js'),
+  'STR-020': () => import('../games-v2/str-020.js')
 };
 
 const GAMES_200 = Array.isArray(catalogue200)

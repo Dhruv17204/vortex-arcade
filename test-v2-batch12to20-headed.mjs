@@ -295,6 +295,53 @@ const BATCH_SPECS = {
       }
       return ['', false];
     }
+  },
+  16: {
+    ids: Array.from({ length: 10 }, (_, i) => `STR-${String(i + 11).padStart(3, '0')}`),
+    limitation: 'Core tactical/defense mechanics and lifecycle verified; full multi-stage campaign not automated',
+    async test(id) {
+      if (id === 'STR-011') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['Spawn worker ant (1) + pheromone surge (Space)', await cdp.eval(`window.__vortexApp.gameInstance.ants.length >= 1 && window.__vortexApp.gameInstance.surge > 0`)];
+      }
+      if (id === 'STR-012') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['Build flak turret (1) + AA barrage (Space)', await cdp.eval(`window.__vortexApp.gameInstance.turrets[0] === true && window.__vortexApp.gameInstance.ships[0].hp < 30`)];
+      }
+      if (id === 'STR-013') {
+        await cdp.tapKey('KeyD', 'd'); await cdp.tapKey('KeyD', 'd'); await cdp.tapKey('KeyW', 'w'); await cdp.tapKey('Space', ' ');
+        return ['Move hex commander (D,W) + capture strategic node (Space)', await cdp.eval(`window.__vortexApp.gameInstance.captured >= 1`)];
+      }
+      if (id === 'STR-014') {
+        await cdp.tapKey('Space', ' ');
+        return ['Merge matching Tier-1 turrets into Tier-2 (Space)', await cdp.eval(`window.__vortexApp.gameInstance.slots[0] === 2`)];
+      }
+      if (id === 'STR-015') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['Spawn runner unit (1) + warcry speedup (Space)', await cdp.eval(`window.__vortexApp.gameInstance.units.length >= 1`)];
+      }
+      if (id === 'STR-016') {
+        await cdp.tapKey('KeyD', 'd'); await cdp.tapKey('KeyW', 'w'); await cdp.tapKey('KeyW', 'w'); await cdp.tapKey('Space', ' ');
+        return ['Move chess cursor (D,W) + capture piece (Space)', await cdp.eval(`window.__vortexApp.gameInstance.captured >= 1`)];
+      }
+      if (id === 'STR-017') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['Toggle malware filter port 1 (1) + purge flood (Space)', await cdp.eval(`window.__vortexApp.gameInstance.ports[0] === true && window.__vortexApp.gameInstance.blocked >= 1`)];
+      }
+      if (id === 'STR-018') {
+        await cdp.tapKey('Space', ' ');
+        return ['Fire catapult boulder (Space)', await cdp.eval(`Boolean(window.__vortexApp.gameInstance.boulder)`)];
+      }
+      if (id === 'STR-019') {
+        await cdp.tapKey('KeyW', 'w'); await cdp.tapKey('Space', ' ');
+        return ['Steer longboat (W) + row boost (Space)', await cdp.eval(`window.__vortexApp.gameInstance.boost > 0 && window.__vortexApp.gameInstance.bx > 120`)];
+      }
+      if (id === 'STR-020') {
+        await cdp.tapKey('Space', ' ');
+        return ['Flip center + neighbor tiles (Space)', await cdp.eval(`window.__vortexApp.gameInstance.moves >= 1 && window.__vortexApp.gameInstance.score >= 500`)];
+      }
+      return ['', false];
+    }
   }
 };
 
