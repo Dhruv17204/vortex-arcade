@@ -248,6 +248,53 @@ const BATCH_SPECS = {
       }
       return ['', false];
     }
+  },
+  15: {
+    ids: Array.from({ length: 10 }, (_, i) => `STR-${String(i + 1).padStart(3, '0')}`),
+    limitation: 'Core strategy/defense mechanics and lifecycle verified; full multi-wave campaign not automated',
+    async test(id) {
+      if (id === 'STR-001') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['3D arcane tower placement (1) + bastion pulse (Space)', await cdp.eval(`window.__vortexApp.gameInstance.towers[0] === true && window.__vortexApp.gameInstance.enemies[0].hp < 40`)];
+      }
+      if (id === 'STR-002') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['3D fleet stance switch (1) + broadside salvo (Space)', await cdp.eval(`window.__vortexApp.gameInstance.stance === 'ATTACK' && window.__vortexApp.gameInstance.enemies[1].hp < 50`)];
+      }
+      if (id === 'STR-003') {
+        await cdp.tapKey('KeyD', 'd'); await cdp.tapKey('KeyD', 'd'); await cdp.tapKey('Space', ' ');
+        return ['Hex tactical cursor move (D) + squad attack (Space)', await cdp.eval(`window.__vortexApp.gameInstance.kills >= 1`)];
+      }
+      if (id === 'STR-004') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['Deploy mecha unit (1) + overcharge salvo (Space)', await cdp.eval(`window.__vortexApp.gameInstance.mechs[0] === true && window.__vortexApp.gameInstance.kaiju[0].hp < 40`)];
+      }
+      if (id === 'STR-005') {
+        await cdp.key('keyDown', 'KeyW', 'w'); await sleep(300); await cdp.key('keyUp', 'KeyW', 'w'); await cdp.tapKey('Space', ' ');
+        return ['Naval helm sail (W) + broadside cannon range check (Space)', await cdp.eval(`window.__vortexApp.gameInstance.sx > 210`)];
+      }
+      if (id === 'STR-006') {
+        await cdp.tapKey('Space', ' ');
+        return ['Ballista volley (Space) damaging siege raiders', await cdp.eval(`window.__vortexApp.gameInstance.raiders[0].hp < 30`)];
+      }
+      if (id === 'STR-007') {
+        await cdp.tapKey('KeyE', 'e'); await cdp.key('keyDown', 'KeyD', 'd'); await sleep(300); await cdp.key('keyUp', 'KeyD', 'd');
+        return ['Drone swarm formation toggle (E) + move (D)', await cdp.eval(`window.__vortexApp.gameInstance.tight === false && window.__vortexApp.gameInstance.sx > 260`)];
+      }
+      if (id === 'STR-008') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['Arm dungeon trap (1) + trigger trap (Space)', await cdp.eval(`window.__vortexApp.gameInstance.traps[0] === true && window.__vortexApp.gameInstance.stopped >= 1`)];
+      }
+      if (id === 'STR-009') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['Deploy rifle squad (1) + artillery barrage (Space)', await cdp.eval(`window.__vortexApp.gameInstance.squads.length >= 1 && window.__vortexApp.gameInstance.kills >= 1`)];
+      }
+      if (id === 'STR-010') {
+        await cdp.tapKey('Digit1', '1');
+        return ['Cast elemental counter Fireball vs Frost (1)', await cdp.eval(`window.__vortexApp.gameInstance.defeated >= 1`)];
+      }
+      return ['', false];
+    }
   }
 };
 
