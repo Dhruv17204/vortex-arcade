@@ -50,7 +50,17 @@ const V2_LOADERS = {
   'PUZ-007': () => import('../games-v2/puz-007.js'),
   'PUZ-008': () => import('../games-v2/puz-008.js'),
   'PUZ-009': () => import('../games-v2/puz-009.js'),
-  'PUZ-010': () => import('../games-v2/puz-010.js')
+  'PUZ-010': () => import('../games-v2/puz-010.js'),
+  'PUZ-011': () => import('../games-v2/puz-011.js'),
+  'PUZ-012': () => import('../games-v2/puz-012.js'),
+  'PUZ-013': () => import('../games-v2/puz-013.js'),
+  'PUZ-014': () => import('../games-v2/puz-014.js'),
+  'PUZ-015': () => import('../games-v2/puz-015.js'),
+  'PUZ-016': () => import('../games-v2/puz-016.js'),
+  'PUZ-017': () => import('../games-v2/puz-017.js'),
+  'PUZ-018': () => import('../games-v2/puz-018.js'),
+  'PUZ-019': () => import('../games-v2/puz-019.js'),
+  'PUZ-020': () => import('../games-v2/puz-020.js')
 };
 
 const GAMES_200 = Array.isArray(catalogue200)
