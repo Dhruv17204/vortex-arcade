@@ -190,7 +190,17 @@ const V2_LOADERS = {
   'CAS-007': () => import('../games-v2/cas-007.js'),
   'CAS-008': () => import('../games-v2/cas-008.js'),
   'CAS-009': () => import('../games-v2/cas-009.js'),
-  'CAS-010': () => import('../games-v2/cas-010.js')
+  'CAS-010': () => import('../games-v2/cas-010.js'),
+  'CAS-011': () => import('../games-v2/cas-011.js'),
+  'CAS-012': () => import('../games-v2/cas-012.js'),
+  'CAS-013': () => import('../games-v2/cas-013.js'),
+  'CAS-014': () => import('../games-v2/cas-014.js'),
+  'CAS-015': () => import('../games-v2/cas-015.js'),
+  'CAS-016': () => import('../games-v2/cas-016.js'),
+  'CAS-017': () => import('../games-v2/cas-017.js'),
+  'CAS-018': () => import('../games-v2/cas-018.js'),
+  'CAS-019': () => import('../games-v2/cas-019.js'),
+  'CAS-020': () => import('../games-v2/cas-020.js')
 };
 
 const GAMES_200 = Array.isArray(catalogue200)

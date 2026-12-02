@@ -497,8 +497,8 @@ const BATCH_SPECS = {
         return ['Magnet Crane Claw drop & grab prize (Space)', await cdp.eval(`window.__vortexApp.gameInstance.grabbed >= 1`)];
       }
       if (id === 'CAS-013') {
-        await cdp.tapKey('Space', ' ');
-        return ['Flappy Sparrow wing flap (Space)', await cdp.eval(`window.__vortexApp.gameInstance.vy < 0`)];
+        await cdp.tapKey('KeyW', 'w');
+        return ['Flappy Sparrow wing flap (W/Space)', await cdp.eval(`window.__vortexApp.gameInstance.started === true && window.__vortexApp.gameInstance.by < 250`)];
       }
       if (id === 'CAS-014') {
         await cdp.tapKey('Digit1', '1');
