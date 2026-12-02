@@ -154,6 +154,53 @@ const BATCH_SPECS = {
       }
       return ['', false];
     }
+  },
+  13: {
+    ids: Array.from({ length: 10 }, (_, i) => `SIM-${String(i + 1).padStart(3, '0')}`),
+    limitation: 'Core simulation & tycoon systems and lifecycle verified; full multi-year campaign not automated',
+    async test(id) {
+      if (id === 'SIM-001') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('KeyE', 'e');
+        return ['3D city R/C/I zoning (1) + green policy toggle (E)', await cdp.eval(`window.__vortexApp.gameInstance.pop >= 35 && window.__vortexApp.gameInstance.greenPolicy === true`)];
+      }
+      if (id === 'SIM-002') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('KeyE', 'e');
+        return ['3D crop planting (1) + irrigation boost (E)', await cdp.eval(`window.__vortexApp.gameInstance.plots[0].crop === 'wheat' && window.__vortexApp.gameInstance.plots[0].watered === true`)];
+      }
+      if (id === 'SIM-003') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Digit3', '3');
+        return ['3D O2 scrubber (1) + solar array align (3)', await cdp.eval(`window.__vortexApp.gameInstance.o2 > 80 && window.__vortexApp.gameInstance.power > 75`)];
+      }
+      if (id === 'SIM-004') {
+        await cdp.tapKey('Space', ' '); await cdp.tapKey('Digit1', '1');
+        return ['3D rail signal toggle (Space) + express dispatch (1)', await cdp.eval(`window.__vortexApp.gameInstance.signalGreen === false && window.__vortexApp.gameInstance.trains.length >= 2`)];
+      }
+      if (id === 'SIM-005') {
+        await cdp.tapKey('Digit1', '1'); await sleep(1600); await cdp.tapKey('Space', ' ');
+        return ['Cooking station prep (1) + VIP order serve (Space)', await cdp.eval(`window.__vortexApp.gameInstance.served >= 1 && window.__vortexApp.gameInstance.tips >= 120`)];
+      }
+      if (id === 'SIM-006') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['MedBay triage routing (1) + staff boost (Space)', await cdp.eval(`window.__vortexApp.gameInstance.treated >= 1 && window.__vortexApp.gameInstance.staffBoost > 0`)];
+      }
+      if (id === 'SIM-007') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('KeyW', 'w');
+        return ['Build coaster (1) + adjust ticket price (W)', await cdp.eval(`window.__vortexApp.gameInstance.rides >= 2 && window.__vortexApp.gameInstance.price === 14`)];
+      }
+      if (id === 'SIM-008') {
+        await cdp.tapKey('Digit2', '2'); await cdp.tapKey('Space', ' ');
+        return ['ATC runway assignment (2) + hold pattern (Space)', await cdp.eval(`window.__vortexApp.gameInstance.planes[0].runway === 1`)];
+      }
+      if (id === 'SIM-009') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Digit2', '2');
+        return ['BioDome humidity mist (1) + UV lamp boost (2)', await cdp.eval(`window.__vortexApp.gameInstance.humidity > 70 && window.__vortexApp.gameInstance.uv > 75`)];
+      }
+      if (id === 'SIM-010') {
+        await cdp.tapKey('Space', ' '); await cdp.key('keyDown', 'KeyD', 'd'); await sleep(300); await cdp.key('keyUp', 'KeyD', 'd');
+        return ['Harbor crane grab (Space) + gantry move (D)', await cdp.eval(`window.__vortexApp.gameInstance.holding === true && window.__vortexApp.gameInstance.craneX > 280`)];
+      }
+      return ['', false];
+    }
   }
 };
 

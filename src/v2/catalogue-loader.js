@@ -120,7 +120,17 @@ const V2_LOADERS = {
   'PLA-017': () => import('../games-v2/pla-017.js'),
   'PLA-018': () => import('../games-v2/pla-018.js'),
   'PLA-019': () => import('../games-v2/pla-019.js'),
-  'PLA-020': () => import('../games-v2/pla-020.js')
+  'PLA-020': () => import('../games-v2/pla-020.js'),
+  'SIM-001': () => import('../games-v2/sim-001.js'),
+  'SIM-002': () => import('../games-v2/sim-002.js'),
+  'SIM-003': () => import('../games-v2/sim-003.js'),
+  'SIM-004': () => import('../games-v2/sim-004.js'),
+  'SIM-005': () => import('../games-v2/sim-005.js'),
+  'SIM-006': () => import('../games-v2/sim-006.js'),
+  'SIM-007': () => import('../games-v2/sim-007.js'),
+  'SIM-008': () => import('../games-v2/sim-008.js'),
+  'SIM-009': () => import('../games-v2/sim-009.js'),
+  'SIM-010': () => import('../games-v2/sim-010.js')
 };
 
 const GAMES_200 = Array.isArray(catalogue200)
