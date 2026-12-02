@@ -342,6 +342,53 @@ const BATCH_SPECS = {
       }
       return ['', false];
     }
+  },
+  17: {
+    ids: Array.from({ length: 10 }, (_, i) => `MUL-${String(i + 1).padStart(3, '0')}`),
+    limitation: 'Local 2P / AI Bot Party mode and lifecycle verified; no online networking claimed',
+    async test(id) {
+      if (id === 'MUL-001') {
+        await cdp.key('keyDown', 'KeyD', 'd'); await sleep(350); await cdp.key('keyUp', 'KeyD', 'd'); await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI 3D Crownbound move (D) + dash (Space)', await cdp.eval(`window.__vortexApp.gameInstance.p1.x > -3 && window.__vortexApp.gameInstance.dashCd > 0`)];
+      }
+      if (id === 'MUL-002') {
+        await cdp.key('keyDown', 'KeyD', 'd'); await cdp.key('keyDown', 'Space', ' '); await sleep(350); await cdp.key('keyUp', 'Space', ' '); await cdp.key('keyUp', 'KeyD', 'd');
+        return ['Local 2P/AI 3D Nitro Pitch Striker move (D) + nitro (Space)', await cdp.eval(`window.__vortexApp.gameInstance.p1.x > -4`)];
+      }
+      if (id === 'MUL-003') {
+        await cdp.key('keyDown', 'KeyD', 'd'); await cdp.tapKey('Space', ' '); await sleep(200); await cdp.key('keyUp', 'KeyD', 'd');
+        return ['Local 2P/AI 3D Bumper Island move (D) + bash (Space)', await cdp.eval(`Math.abs(window.__vortexApp.gameInstance.p1.x + 3) > 0.5 || window.__vortexApp.gameInstance.ko > 0`)];
+      }
+      if (id === 'MUL-004') {
+        await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI 3D Boardquest dice roll (Space)', await cdp.eval(`window.__vortexApp.gameInstance.p1Tile >= 2`)];
+      }
+      if (id === 'MUL-005') {
+        await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI Neon Dodgeball throw (Space)', await cdp.eval(`window.__vortexApp.gameInstance.balls.length >= 1`)];
+      }
+      if (id === 'MUL-006') {
+        await cdp.key('keyDown', 'KeyD', 'd'); await cdp.tapKey('Space', ' '); await sleep(200); await cdp.key('keyUp', 'KeyD', 'd');
+        return ['Local 2P/AI Sumo Ring shove (Space) + move (D)', await cdp.eval(`window.__vortexApp.gameInstance.p1.x > 430`)];
+      }
+      if (id === 'MUL-007') {
+        await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI Tank Ricochet shell fire (Space)', await cdp.eval(`window.__vortexApp.gameInstance.shots.length >= 1`)];
+      }
+      if (id === 'MUL-008') {
+        await cdp.key('keyDown', 'KeyW', 'w'); await sleep(220); await cdp.key('keyUp', 'KeyW', 'w');
+        return ['Local 2P/AI Air Hockey paddle control (W)', await cdp.eval(`window.__vortexApp.gameInstance.p1.y < 260`)];
+      }
+      if (id === 'MUL-009') {
+        await cdp.key('keyDown', 'KeyD', 'd'); await sleep(250); await cdp.key('keyUp', 'KeyD', 'd');
+        return ['Local 2P/AI Kart Tag steering (D)', await cdp.eval(`window.__vortexApp.gameInstance.p1.x > 240`)];
+      }
+      if (id === 'MUL-010') {
+        await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI Castle Builders stack block (Space)', await cdp.eval(`window.__vortexApp.gameInstance.p1H >= 2`)];
+      }
+      return ['', false];
+    }
   }
 };
 
