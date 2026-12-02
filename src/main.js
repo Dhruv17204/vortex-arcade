@@ -222,11 +222,13 @@ export class VortexPortal {
     this.heroAnimTime = 0;
 
     const render = () => {
-      const activeHero = this.heroGames[this.activeHeroIndex];
-      const heroId = activeHero ? activeHero.id : 'neon-drift';
+      if (!this.activeGame) {
+        const activeHero = this.heroGames[this.activeHeroIndex];
+        const heroId = activeHero ? activeHero.id : 'neon-drift';
 
-      ArtworkEngine.drawHeroEnvironment(ctx, this.heroCanvas.width, this.heroCanvas.height, heroId, this.heroAnimTime);
-      this.heroAnimTime += 0.016;
+        ArtworkEngine.drawHeroEnvironment(ctx, this.heroCanvas.width, this.heroCanvas.height, heroId, this.heroAnimTime);
+        this.heroAnimTime += 0.016;
+      }
 
       requestAnimationFrame(render);
     };

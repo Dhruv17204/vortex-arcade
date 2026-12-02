@@ -13,7 +13,11 @@ export class TrafficEscapeGridlock extends BaseCanvas2DGame {
     this.nearMiss = 0;
     this.dist = 0;
     this.targetDist = 2600 + this.level * 300;
-    this.traffic = [];
+    this.traffic = [
+      { x: this.laneX[0], y: 70, h: 52, spd: 140, passed: false, color: '#94a3b8' },
+      { x: this.laneX[3], y: 170, h: 88, spd: 120, passed: false, color: '#f59e0b' },
+      { x: this.laneX[1], y: 240, h: 52, spd: 155, passed: false, color: '#94a3b8' }
+    ];
     this.spawnTimer = 0.4;
   }
 
