@@ -130,7 +130,17 @@ const V2_LOADERS = {
   'SIM-007': () => import('../games-v2/sim-007.js'),
   'SIM-008': () => import('../games-v2/sim-008.js'),
   'SIM-009': () => import('../games-v2/sim-009.js'),
-  'SIM-010': () => import('../games-v2/sim-010.js')
+  'SIM-010': () => import('../games-v2/sim-010.js'),
+  'SIM-011': () => import('../games-v2/sim-011.js'),
+  'SIM-012': () => import('../games-v2/sim-012.js'),
+  'SIM-013': () => import('../games-v2/sim-013.js'),
+  'SIM-014': () => import('../games-v2/sim-014.js'),
+  'SIM-015': () => import('../games-v2/sim-015.js'),
+  'SIM-016': () => import('../games-v2/sim-016.js'),
+  'SIM-017': () => import('../games-v2/sim-017.js'),
+  'SIM-018': () => import('../games-v2/sim-018.js'),
+  'SIM-019': () => import('../games-v2/sim-019.js'),
+  'SIM-020': () => import('../games-v2/sim-020.js')
 };
 
 const GAMES_200 = Array.isArray(catalogue200)

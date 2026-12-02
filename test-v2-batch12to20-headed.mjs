@@ -201,6 +201,53 @@ const BATCH_SPECS = {
       }
       return ['', false];
     }
+  },
+  14: {
+    ids: Array.from({ length: 10 }, (_, i) => `SIM-${String(i + 11).padStart(3, '0')}`),
+    limitation: 'Core tycoon/time-management mechanics and lifecycle verified; full multi-shift campaign not automated',
+    async test(id) {
+      if (id === 'SIM-011') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Digit2', '2');
+        return ['Hire artist (1) + upgrade engine (2) + dev progress', await cdp.eval(`window.__vortexApp.gameInstance.devs === 3 && window.__vortexApp.gameInstance.quality === 38`)];
+      }
+      if (id === 'SIM-012') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Space', ' ');
+        return ['Water bomber drop (1) + firebreak (Space)', await cdp.eval(`window.__vortexApp.gameInstance.fires[0] < 30`)];
+      }
+      if (id === 'SIM-013') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Digit2', '2'); await cdp.tapKey('Space', ' ');
+        return ['Espresso + Milk (1,2) + serve order (Space)', await cdp.eval(`window.__vortexApp.gameInstance.served >= 1`)];
+      }
+      if (id === 'SIM-014') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Digit2', '2'); await cdp.tapKey('Space', ' ');
+        return ['Scan produce/dairy (1,2) + bag items (Space)', await cdp.eval(`window.__vortexApp.gameInstance.scanned >= 2 && window.__vortexApp.gameInstance.readyBag === false`)];
+      }
+      if (id === 'SIM-015') {
+        await cdp.tapKey('Digit2', '2'); await cdp.tapKey('Space', ' ');
+        return ['Select sushi type (2) + place plate on belt (Space)', await cdp.eval(`window.__vortexApp.gameInstance.plates.length >= 3`)];
+      }
+      if (id === 'SIM-016') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Digit2', '2'); await cdp.tapKey('Digit3', '3'); await cdp.tapKey('Space', ' ');
+        return ['Foam/Brush/Dry cycle (1,2,3) + advance car (Space)', await cdp.eval(`window.__vortexApp.gameInstance.cleaned >= 1 && window.__vortexApp.gameInstance.cash >= 150`)];
+      }
+      if (id === 'SIM-017') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Digit2', '2');
+        return ['Route parcels to Local/Express bins (1,2)', await cdp.eval(`window.__vortexApp.gameInstance.sorted >= 2`)];
+      }
+      if (id === 'SIM-018') {
+        await sleep(1450); await cdp.tapKey('Digit1', '1');
+        return ['Pull baked pizza in green zone (1)', await cdp.eval(`window.__vortexApp.gameInstance.baked >= 1`)];
+      }
+      if (id === 'SIM-019') {
+        await cdp.tapKey('Digit1', '1'); await cdp.tapKey('Digit2', '2');
+        return ['Feed lions/penguins enclosures (1,2)', await cdp.eval(`window.__vortexApp.gameInstance.feeds >= 2`)];
+      }
+      if (id === 'SIM-020') {
+        await cdp.tapKey('Digit2', '2');
+        return ['Toggle substation reroute node 2 (2)', await cdp.eval(`window.__vortexApp.gameInstance.nodes[1] === true`)];
+      }
+      return ['', false];
+    }
   }
 };
 
