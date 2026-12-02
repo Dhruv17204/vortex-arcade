@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
 export const QUALITY_PRESETS = {
-  ULTRA: { dprCap: 2, shadows: true, shadowSize: 2048, pixelScale: 1, particleMult: 1.2 },
-  HIGH: { dprCap: 1.75, shadows: true, shadowSize: 1024, pixelScale: 1, particleMult: 1.0 },
+  ULTRA: { dprCap: 2, shadows: true, shadowSize: 1024, pixelScale: 1, particleMult: 1.2 },
+  HIGH: { dprCap: 1.75, shadows: true, shadowSize: 512, pixelScale: 1, particleMult: 1.0 },
   MED: { dprCap: 1.25, shadows: false, shadowSize: 512, pixelScale: 0.9, particleMult: 0.65 },
   LOW: { dprCap: 1.0, shadows: false, shadowSize: 256, pixelScale: 0.75, particleMult: 0.4 }
 };
