@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vortex Arcade | Cinematic AAA Gaming Platform</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23d6a85f'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+
+  <!-- Main Portal Container -->
+  <div class="app-container">
+    
+    <!-- ==========================================================================
+         SECTION A: PREMIUM NAVIGATION BAR
+         ========================================================================== -->
+    <header class="header-nav">
+      <a href="#" class="brand-logo" id="homeLogo">
+        <div class="brand-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d6a85f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="brand-title-wrap">
+          <span class="brand-title">VORTEX</span>
+          <span class="brand-badge">CINEMATIC AAA</span>
+        </div>
+      </a>
+
+      <!-- Nav Links -->
+      <nav class="nav-links">
+        <a href="#heroSection" class="nav-link active">Discover</a>
+        <a href="#trendingSection" class="nav-link">Trending</a>
+        <a href="#universesSection" class="nav-link">10 Universes</a>
+        <a href="#picksSection" class="nav-link">Editor's Picks</a>
+        <a href="#multiplayerSection" class="nav-link">Multiplayer</a>
+        <a href="#journeySection" class="nav-link">Player HUD</a>
+      </nav>
+
+      <!-- Search Input -->
+      <div class="search-wrapper">
+        <span class="search-icon-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search 20 AAA games, universes, mechanics..." autocomplete="off">
+        <span class="search-shortcut">/</span>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="nav-actions">
+        <button id="headerQualityBtn" class="btn-pill btn-quality" title="Toggle Graphics Profile (Ultra / High / Med / Low)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span id="headerQualityText">ULTRA</span>
+        </button>
+
+        <button id="randomGameBtn" class="btn-pill" title="Play Random Game">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"></path>
+          </svg>
+          Surprise Me
+        </button>
+
+        <button id="soundToggleBtn" class="btn-icon" title="Toggle Sound FX (Key: M)">
+          <svg id="soundIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg id="soundIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M23 9l-6 6M17 9l6 6"></path>
+          </svg>
+        </button>
+
+        <button id="favoritesFilterBtn" class="btn-icon" title="View Favorite Games">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+
+        <!-- Player Profile Mini Pill HUD -->
+        <div class="player-profile-hud" id="playerProfileBtn" title="View Player Profile HUD">
+          <div class="player-avatar-mini">VX</div>
+          <div class="player-hud-meta">
+            <span class="player-hud-rank">ELITE II</span>
+            <span class="player-hud-stars" id="headerTotalStars">★ 142 STARS</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==========================================================================
+         SECTION B: FULL-WIDTH CINEMATIC HERO BANNER
+         ========================================================================== -->
+    <section class="cinematic-hero" id="heroSection">
+      <canvas class="hero-canvas-bg" id="heroCanvasBg" width="1440" height="540"></canvas>
+      <div class="hero-vignette-overlay"></div>
+
+      <div class="hero-content">
+        <span class="hero-tagline">✦ AAA WORLD PREMIERE • REAL-TIME 60 FPS</span>
+        <h1 class="hero-title" id="heroTitle">NEON DRIFT: APEX CIRCUIT</h1>
+        <p class="hero-desc" id="heroDesc">
+          Experience cinematic highway drift racing. Master counter-steering, handbrake apex clipping, and dynamic tire burnout smoke across 30 world stages.
+        </p>
+
+        <div class="hero-meta-bar">
+          <span class="hero-meta-item highlight">✓ PUBLISHED</span>
+          <span class="hero-meta-item">⚡ 3D WEBGL + HUD</span>
+          <span class="hero-meta-item">🏆 30 CAMPAIGN STAGES</span>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn-hero-primary" id="heroPlayBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            PLAY NOW
+          </button>
+          <button class="btn-hero-secondary" id="heroExploreBtn">
+            EXPLORE INTEL
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Slide Thumbnails Switcher -->
+      <div class="hero-carousel-nav" id="heroCarouselNav">
+        <!-- Rendered dynamically via main.js -->
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION C: TRENDING NOW (EDITORIAL ASYMMETRICAL COLLECTION)
+         ========================================================================== -->
+    <section class="section-block" id="trendingSection">
+      <div class="section-header-editorial">
+        <div class="section-title-wrap">
+          <span class="section-eyebrow">CURATED EDITORIAL COLLECTION</span>
+          <h2 class="section-heading-editorial">Trending Now on Vortex</h2>
+          <p class="section-subtext">The most played AAA titles across racing, action, sports, and puzzle realms this week.</p>
+        </div>
+        <a href="#universesSection" class="section-link-all">View All 10 Universes →</a>
+      </div>
+
+      <div class="trending-editorial-grid" id="trendingGrid">
+        <!-- Rendered dynamically via main.js -->
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION D: EXPLORE 10 GENRES (500-GAME CENTRAL REGISTRY)
+         ========================================================================== -->
+    <section class="section-block" id="universesSection">
+      <div class="section-header-editorial">
+        <div class="section-title-wrap">
+          <span class="section-eyebrow">CENTRAL 500-GAME REGISTRY • 10 GENRES</span>
+          <h2 class="section-heading-editorial">Explore 10 Genres</h2>
+          <p class="section-subtext">500 original game concepts across 10 genres (50 per genre). Only verified playable &amp; published titles can launch.</p>
+        </div>
+      </div>
+
+      <!-- Registry Filters Bar -->
+      <div class="registry-filters-bar" id="registryFiltersBar">
+        <input type="text" id="registrySearchInput" class="registry-filter-input" placeholder="Filter 500 concepts by title, tag, or mechanic..." autocomplete="off">
+        <select id="registryStatusFilter" class="registry-filter-select" title="Filter by Development Status">
+          <option value="all">ALL STATUSES (500)</option>
+          <option value="launchable">PLAYABLE &amp; PUBLISHED (192)</option>
+          <option value="PUBLISHED">PUBLISHED ONLY (190)</option>
+          <option value="PLAYABLE">PLAYABLE ONLY (2)</option>
+          <option value="PLANNED">PLANNED (308)</option>
+        </select>
+        <select id="registryDifficultyFilter" class="registry-filter-select" title="Filter by Difficulty">
+          <option value="all">ALL DIFFICULTIES</option>
+          <option value="BEGINNER">BEGINNER</option>
+          <option value="EASY">EASY</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HARD">HARD</option>
+          <option value="EXPERT">EXPERT</option>
+        </select>
+        <select id="registrySortSelect" class="registry-filter-select" title="Sort Games">
+          <option value="playable_first">SORT: PLAYABLE FIRST</option>
+          <option value="catalog">SORT: CATALOG # (001–500)</option>
+          <option value="title_asc">SORT: TITLE (A–Z)</option>
+        </select>
+      </div>
+
+      <!-- Universe / Genre Category Selector Tabs -->
+      <div class="universe-selector-tabs" id="universeTabs">
+        <!-- Rendered dynamically via main.js (10 genres) -->
+      </div>
+
+      <!-- Active Genre Showcase Panel -->
+      <div class="universe-showcase-panel" id="universePanel">
+        <!-- Content injected by main.js -->
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION E: EDITOR'S PICKS SPOTLIGHT
+         ========================================================================== -->
+    <section class="section-block" id="picksSection">
+      <div class="section-header-editorial">
+        <div class="section-title-wrap">
+          <span class="section-eyebrow">CRITIC'S ACCLAIM</span>
+          <h2 class="section-heading-editorial">Editor's Picks</h2>
+          <p class="section-subtext">Mastercrafted titles recognized for exceptional mechanics, artwork, and technical depth.</p>
+        </div>
+      </div>
+
+      <div class="editors-picks-grid" id="editorsPicksGrid">
+        <!-- 3 Highlighted Editor's Pick Cards -->
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION G: MULTIPLAYER ARENA
+         ========================================================================== -->
+    <section class="section-block" id="multiplayerSection">
+      <div class="section-header-editorial">
+        <div class="section-title-wrap">
+          <span class="section-eyebrow">SYNCHRONOUS PVP & LOCAL DUELS</span>
+          <h2 class="section-heading-editorial">Multiplayer Arena</h2>
+          <p class="section-subtext">Battle your friends in split-keyboard battles, local duels, and party obstacle courses.</p>
+        </div>
+      </div>
+
+      <div class="multiplayer-arena-wrapper">
+        <div class="multiplayer-grid" id="multiplayerGrid">
+          <!-- Rendered dynamically via main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION H: CONTINUE YOUR JOURNEY (PLAYER PROFILE HUD)
+         ========================================================================== -->
+    <section class="section-block" id="journeySection">
+      <div class="section-header-editorial">
+        <div class="section-title-wrap">
+          <span class="section-eyebrow">PLAYER TELEMETRY & CAMPAIGN PROGRESS</span>
+          <h2 class="section-heading-editorial">Continue Your Journey</h2>
+          <p class="section-subtext">Track your campaign stars, high score records, and unlocked tier achievements.</p>
+        </div>
+      </div>
+
+      <div class="player-journey-card">
+        <div class="player-rank-badge-box">
+          <div class="rank-emblem-large">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <h3 class="player-rank-title">GRANDMASTER TIER II</h3>
+          <p style="font-size: 0.8rem; color: #9ca3af;">Level 48 • 18,450 XP</p>
+          <div class="player-xp-bar-wrap">
+            <div class="player-xp-fill"></div>
+          </div>
+        </div>
+
+        <div class="player-stats-matrix">
+          <div class="stat-metric-card">
+            <span class="stat-metric-label">TOTAL STARS EARNED</span>
+            <span class="stat-metric-value gold" id="journeyTotalStars">142</span>
+          </div>
+          <div class="stat-metric-card">
+            <span class="stat-metric-label">CAMPAIGN STAGES UNLOCKED</span>
+            <span class="stat-metric-value" id="journeyStagesUnlocked">186</span>
+          </div>
+          <div class="stat-metric-card">
+            <span class="stat-metric-label">GAMES MASTERED</span>
+            <span class="stat-metric-value" id="journeyGamesMastered">12</span>
+          </div>
+          <div class="stat-metric-card">
+            <span class="stat-metric-label">PLAYABLE CATALOG</span>
+            <span class="stat-metric-value gold" id="journeyPlayableCount">20 / 500</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION I: AAA PLATFORM FOOTER
+         ========================================================================== -->
+    <footer class="platform-footer">
+      <div class="footer-top-grid">
+        <div class="footer-brand-col">
+          <div class="brand-logo">
+            <div class="brand-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d6a85f" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <div class="brand-title-wrap">
+              <span class="brand-title">VORTEX</span>
+              <span class="brand-badge">CINEMATIC AAA</span>
+            </div>
+          </div>
+          <p class="footer-brand-desc">
+            Vortex Arcade is a next-generation browser gaming platform engineering high-fidelity 60FPS titles with procedural audio and modular progression systems.
+          </p>
+          <div class="footer-tech-badges">
+            <span class="tech-badge-item">WebGL 2.0</span>
+            <span class="tech-badge-item">Web Audio API</span>
+            <span class="tech-badge-item">Zero Latency</span>
+            <span class="tech-badge-item">Vite 6</span>
+          </div>
+        </div>
+
+        <div class="footer-links-col">
+          <h4 class="footer-links-heading">10 UNIVERSES</h4>
+          <ul class="footer-links-list">
+            <li><a href="#universesSection" class="footer-link-item">Racing & Driving</a></li>
+            <li><a href="#universesSection" class="footer-link-item">Action & Survival</a></li>
+            <li><a href="#universesSection" class="footer-link-item">Puzzle & Brain</a></li>
+            <li><a href="#universesSection" class="footer-link-item">Sports & Arena</a></li>
+            <li><a href="#universesSection" class="footer-link-item">Multiplayer 2P</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h4 class="footer-links-heading">ENGINEERING</h4>
+          <ul class="footer-links-list">
+            <li><a href="#" class="footer-link-item">Modular Game Architecture</a></li>
+            <li><a href="#" class="footer-link-item">30-Level Progression API</a></li>
+            <li><a href="#" class="footer-link-item">Web Audio Sound Engine</a></li>
+            <li><a href="#" class="footer-link-item">Developer Submissions</a></li>
+            <li><a href="#" class="footer-link-item">Open Source Core</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h4 class="footer-links-heading">POLICIES & LEGAL</h4>
+          <ul class="footer-links-list">
+            <li><a href="#" class="footer-link-item">Privacy Policy</a></li>
+            <li><a href="#" class="footer-link-item">Terms of Service</a></li>
+            <li><a href="#" class="footer-link-item">AdSense Compliant Placement</a></li>
+            <li><a href="#" class="footer-link-item">Cookie Directives</a></li>
+            <li><a href="#" class="footer-link-item">Security Disclosures</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom-strip">
+        <span>© 2026 Vortex Arcade Studios Inc. All rights reserved. Cinematic AAA Gaming.</span>
+        <span>Version 2.4.0-CINEMATIC • 100% Free Web Platform</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==========================================================================
+       THEATER / GAME MODAL PLAYER
+       ========================================================================== -->
+  <div class="game-modal-backdrop" id="gameModal">
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="modal-game-info">
+        <h3 class="modal-game-title" id="modalTitle">Game Title</h3>
+        <span class="badge-tag-editorial gold" id="modalCategoryTag">ACTION</span>
+      </div>
+
+      <div class="modal-stats">
+        <div class="stat-box">
+          <span class="stat-label">LIVE SCORE</span>
+          <span class="stat-value" id="modalLiveScore">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">RECORD BEST</span>
+          <span class="stat-value" id="modalHighScore">0</span>
+        </div>
+      </div>
+
+      <div class="modal-controls">
+        <div class="level-badge-hud" id="modalLevelBadge" title="Current Campaign Stage">
+          <span>STAGE <b id="modalLevelNum">1</b> / 30</span>
+        </div>
+
+        <button id="modalLevelSelectBtn" class="modal-btn" title="Select Campaign Stage (1-30)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          Stages
+        </button>
+
+        <button id="modalQualityBtn" class="modal-btn" title="Toggle Graphics Quality (Ultra / High / Med / Low)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span id="modalQualityText">ULTRA</span>
+        </button>
+
+        <button id="modalFavBtn" class="modal-btn" title="Add to Favorites">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          Like
+        </button>
+
+        <button id="modalRestartBtn" class="modal-btn" title="Restart Game">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          Restart
+        </button>
+
+        <button id="modalTheaterBtn" class="modal-btn" title="Toggle Theater Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          Theater
+        </button>
+
+        <button id="modalFullscreenBtn" class="modal-btn" title="Fullscreen (F)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+          </svg>
+        </button>
+
+        <button id="modalCloseBtn" class="modal-btn btn-close" title="Close (ESC)">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="modal-body">
+      <div class="game-stage-container" id="stageContainer">
+        <canvas id="activeGameCanvas" width="960" height="540"></canvas>
+        <iframe id="activeGameIframe" class="game-iframe hidden" allow="autoplay; fullscreen; gamepad" frameborder="0"></iframe>
+
+        <!-- 30-Level Stage Selector Overlay -->
+        <div class="level-select-overlay" id="levelSelectOverlay">
+          <div class="level-select-card">
+            <div class="level-select-header">
+              <div>
+                <h3 class="level-select-title">SELECT CAMPAIGN STAGE</h3>
+                <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem;" id="levelSelectGameTitle">30 UNIQUE LEVELS & BIOMES</p>
+              </div>
+              <button class="btn-close-levels" id="closeLevelSelectBtn">✕ Close</button>
+            </div>
+            <div class="level-grid-container" id="levelGridContainer">
+              <!-- Dynamically populated stages 1-30 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Interactive Overlay -->
+        <div class="game-over-overlay" id="gameOverOverlay">
+          <div class="game-over-card">
+            <span class="game-over-badge" id="gameOverBadge">RUN COMPLETED</span>
+            <h2 class="game-over-title">SESSION FINISHED</h2>
+            <div class="game-over-scores">
+              <div class="score-metric">
+                <span class="score-label">FINAL SCORE</span>
+                <span class="score-number" id="overlayFinalScore">0</span>
+              </div>
+              <div class="score-metric">
+                <span class="score-label">BEST RECORD</span>
+                <span class="score-number highlight" id="overlayBestScore">0</span>
+              </div>
+            </div>
+            <button class="btn-play-again" id="overlayPlayAgainBtn">
+              PLAY AGAIN
+            </button>
+            <span class="restart-hint">Press <kbd style="background:#1e293b; color:#fff; padding:2px 6px; border-radius:4px;">SPACE</kbd> or <kbd style="background:#1e293b; color:#fff; padding:2px 6px; border-radius:4px;">ENTER</kbd> to restart</span>
+          </div>
+        </div>
+
+        <!-- Stage Briefing / Preview Overlay (Shown before starting a stage) -->
+        <div class="stage-preview-overlay" id="stagePreviewOverlay">
+          <div class="stage-preview-card">
+            <div class="stage-preview-top">
+              <span class="stage-preview-world" id="previewWorldName">TOKYO MIDNIGHT APEX</span>
+              <span class="stage-diff diff-beginner" id="previewDifficultyBadge">BEGINNER</span>
+            </div>
+            <h2 class="stage-preview-title" id="previewStageTitle">STAGE 1: TOKYO WARMUP</h2>
+            <p class="stage-preview-desc" id="previewStageDesc">Wide Tokyo highway straightaways built for beginners.</p>
+
+            <div class="stage-preview-grid">
+              <div class="preview-stat">
+                <span class="preview-stat-label">TRACK LENGTH</span>
+                <span class="preview-stat-val" id="previewTrackLength">1,200M • 17.5M WIDE</span>
+              </div>
+              <div class="preview-stat">
+                <span class="preview-stat-label">BEST SCORE</span>
+                <span class="preview-stat-val gold" id="previewBestScore">0</span>
+              </div>
+              <div class="preview-stat">
+                <span class="preview-stat-label">COMPLETION STATUS</span>
+                <span class="preview-stat-val" id="previewCompletionStatus">NOT COMPLETED</span>
+              </div>
+              <div class="preview-stat">
+                <span class="preview-stat-label">PRIMARY OBJECTIVE</span>
+                <span class="preview-stat-val" id="previewPrimaryObjective">Reach Finish &lt; 45s</span>
+              </div>
+            </div>
+
+            <div class="stage-preview-challenges">
+              <span class="preview-stat-label">EXPECTED CHALLENGES</span>
+              <p class="preview-challenges-text" id="previewExpectedChallenges">Long straightaways, 2 gentle corners</p>
+            </div>
+
+            <div style="display:flex; gap:1rem; width:100%; margin-top:1rem;">
+              <button class="btn-play-again" id="previewStartBtn" style="flex:1.4;">▶ START RACE</button>
+              <button class="btn-secondary-overlay" id="previewSelectStageBtn" style="flex:0.8;">STAGES (1–30)</button>
+            </div>
+            <span class="restart-hint">Press <kbd style="background:#1e293b; color:#fff; padding:2px 6px; border-radius:4px;">W</kbd> or <kbd style="background:#1e293b; color:#fff; padding:2px 6px; border-radius:4px;">ENTER</kbd> to launch</span>
+          </div>
+        </div>
+
+        <!-- Stage Complete Interactive Overlay -->
+        <div class="stage-complete-overlay" id="stageCompleteOverlay">
+          <div class="stage-complete-card">
+            <span class="stage-complete-badge">STAGE VICTORY!</span>
+            <h2 class="stage-complete-title" id="stageCompleteTitle">STAGE 1 CLEARED</h2>
+            <div class="stage-stars-display" id="stageCompleteStars">★★★</div>
+            <div class="game-over-scores">
+              <div class="score-metric">
+                <span class="score-label">STAGE SCORE</span>
+                <span class="score-number highlight" id="stageCompleteFinalScore">0</span>
+              </div>
+              <div class="score-metric">
+                <span class="score-label">BEST RECORD</span>
+                <span class="score-number" id="stageCompleteBestScore">0</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:1rem; width:100%; justify-content:center; margin-top:0.5rem;">
+              <button class="btn-play-again" id="stageNextBtn" style="flex:1.2;">
+                NEXT STAGE →
+              </button>
+              <button class="btn-secondary-overlay" id="stageReplayBtn" style="flex:0.8;">
+                REPLAY
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Touch Controls -->
+        <div class="mobile-touch-controls" id="mobileTouchControls">
+          <div class="touch-cluster-left">
+            <button class="touch-btn" id="touchBtnLeft" title="Steer Left">◀</button>
+            <button class="touch-btn" id="touchBtnRight" title="Steer Right">▶</button>
+          </div>
+          <div class="touch-cluster-right">
+            <button class="touch-btn touch-btn-drift" id="touchBtnDrift" title="Drift">DRIFT</button>
+            <button class="touch-btn touch-btn-brake" id="touchBtnBrake" title="Brake">▼</button>
+            <button class="touch-btn touch-btn-gas" id="touchBtnGas" title="Accelerate">▲ GAS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Guide -->
+      <div class="controls-guide" id="modalControlsGuide">
+        <span>Controls:</span>
+        <span id="controlsText">Loading controls guide...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Production Brief Modal (for Planned Games) -->
+  <div class="brief-modal-backdrop" id="briefModalOverlay">
+    <div class="brief-modal-card">
+      <div class="brief-modal-top">
+        <span class="brief-status-pill" id="briefStatusBadge">PLANNED</span>
+        <button class="btn-close-levels" id="closeBriefModalBtn">✕ Close</button>
+      </div>
+      <h2 class="brief-modal-title" id="briefGameTitle">Game Title</h2>
+      <p class="brief-modal-meta" id="briefGameMeta">GENRE • ENGINE • DIFFICULTY</p>
+      <p class="brief-modal-desc" id="briefGameDesc">Description</p>
+      <div class="brief-specs-grid">
+        <div class="preview-stat"><span class="preview-stat-label">CHARACTER DESIGN</span><span class="preview-stat-val" id="briefCharSpec">-</span></div>
+        <div class="preview-stat"><span class="preview-stat-label">ENVIRONMENT</span><span class="preview-stat-val" id="briefEnvSpec">-</span></div>
+        <div class="preview-stat"><span class="preview-stat-label">CONTROLS</span><span class="preview-stat-val" id="briefControlsSpec">-</span></div>
+        <div class="preview-stat"><span class="preview-stat-label">TEST STATUS</span><span class="preview-stat-val" id="briefTestStatus">NOT_STARTED</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="vortex-toast" id="toast">
+    <span id="toastMessage">Game saved!</span>
+  </div>
+
+  <!-- Entry Script -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

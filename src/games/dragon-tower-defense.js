@@ -1,0 +1,87 @@
+// 366 — Dragon Tower Defense: Wyrm Spires & Keep Siege (30 Stages)
+export class DragonTowerDefense {
+  constructor() {
+    this.canvas = null; this.ctx = null; this.sound = null;
+    this.onScore = null; this.onGameOver = null; this.onStageComplete = null;
+    this.running = false; this.paused = false; this.quality = 'ULTRA'; this.animId = null; this.listenersAttached = false;
+    this.currentLevel = 1; this.score = 0; this.gold = 160; this.keepHp = 100; this.waves = 10;
+    this.spires = []; this.foes = []; this.fireballs = []; this.tick = 0;
+    this.handleKeyDown = this.handleKeyDown.bind(this); this.handleClick = this.handleClick.bind(this);
+  }
+  getControls() { return 'Click / 1: Build Dragon Spire (60g) | Space: Dragon Breath | P: Pause | R: Restart'; }
+  init(canvas, sound, onScore, onGameOver, onStageComplete) {
+    this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.sound = sound;
+    this.onScore = onScore; this.onGameOver = onGameOver; this.onStageComplete = onStageComplete;
+    this.attachListeners(); this.setupStage();
+  }
+  setLevel(lvl) { this.currentLevel = Math.max(1, Math.min(30, lvl || 1)); this.setupStage(); }
+  setQuality(q) { this.quality = q || 'ULTRA'; }
+  togglePause() { this.paused = !this.paused; }
+  setupStage() {
+    this.score = 0; this.gold = 160; this.keepHp = 100; this.waves = 8 + this.currentLevel * 2;
+    this.spires = [{ x: 240, y: 210, cd: 0 }, { x: 240, y: 330, cd: 0 }];
+    this.foes = [{ x: 920, y: 270, hp: 30, sp: 1.5 + this.currentLevel * 0.05 }];
+    this.fireballs = []; this.tick = 0;
+  }
+  attachListeners() { if (this.listenersAttached) return; window.addEventListener('keydown', this.handleKeyDown); this.canvas?.addEventListener('click', this.handleClick); this.listenersAttached = true; }
+  detachListeners() { if (!this.listenersAttached) return; window.removeEventListener('keydown', this.handleKeyDown); this.canvas?.removeEventListener('click', this.handleClick); this.listenersAttached = false; }
+  addSpire(x, y) {
+    if (this.gold < 60) return;
+    this.gold -= 60; this.spires.push({ x, y, cd: 0 });
+    if (this.sound) this.sound.coin();
+  }
+  handleClick(e) {
+    if (!this.running || this.paused) return;
+    const r = this.canvas.getBoundingClientRect();
+    this.addSpire(((e.clientX - r.left) / r.width) * 960, ((e.clientY - r.top) / r.height) * 540);
+  }
+  handleKeyDown(e) {
+    if (!this.running) return;
+    if (e.code === 'KeyP') this.togglePause(); else if (e.code === 'KeyR') this.restart();
+    else if (e.code === 'Digit1') this.addSpire(260 + (this.spires.length * 70) % 340, 170 + (this.spires.length % 2) * 190);
+    else if (e.code === 'Space' && !this.paused) { for (const f of this.foes) f.hp -= 16; if (this.sound) this.sound.shoot(); }
+  }
+  start() { this.running = true; this.paused = false; this.loop(); }
+  restart() { this.paused = false; this.setupStage(); this.attachListeners(); this.running = true; if (!this.animId) this.loop(); }
+  update() {
+    if (!this.running || this.paused) return;
+    this.tick++;
+    if (this.tick % 85 === 0 && this.waves > 0) {
+      this.waves--; this.foes.push({ x: 940, y: 170 + Math.random() * 200, hp: 28 + this.currentLevel * 3, sp: 1.5 + this.currentLevel * 0.05 });
+    }
+    for (const s of this.spires) {
+      if (s.cd > 0) s.cd--;
+      else if (this.foes.length > 0) {
+        const f = this.foes[0], d = Math.hypot(f.x - s.x, f.y - s.y) || 1;
+        this.fireballs.push({ x: s.x, y: s.y, vx: ((f.x - s.x) / d) * 9, vy: ((f.y - s.y) / d) * 9 }); s.cd = 30;
+      }
+    }
+    this.fireballs = this.fireballs.filter(b => b.x > 0 && b.x < 960 && b.y > 0 && b.y < 540);
+    for (const b of this.fireballs) { b.x += b.vx; b.y += b.vy; }
+    for (let i = this.foes.length - 1; i >= 0; i--) {
+      const f = this.foes[i]; f.x -= f.sp;
+      if (f.x < 95) { this.keepHp -= 15; this.foes.splice(i, 1); if (this.sound) this.sound.hit(); continue; }
+      for (let j = this.fireballs.length - 1; j >= 0; j--) {
+        if (Math.hypot(this.fireballs[j].x - f.x, this.fireballs[j].y - f.y) < 18) {
+          this.fireballs.splice(j, 1); f.hp -= 18;
+          if (f.hp <= 0) { this.foes.splice(i, 1); this.gold += 25; this.score += 110; if (this.sound) this.sound.impact(); break; }
+        }
+      }
+    }
+    if (this.onScore) this.onScore(this.score);
+    if (this.keepHp <= 0) { this.running = false; if (this.sound) this.sound.gameOver(); if (this.onGameOver) this.onGameOver(this.score); }
+    else if (this.waves <= 0 && this.foes.length === 0) { this.running = false; if (this.sound) this.sound.levelUp(); if (this.onStageComplete) this.onStageComplete(this.score, 3, this.currentLevel); }
+  }
+  draw() {
+    const { ctx, canvas } = this, w = canvas.width, h = canvas.height;
+    ctx.fillStyle = '#1c1917'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f97316'; for (const s of this.spires) { ctx.beginPath(); ctx.arc(s.x, s.y, 16, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#fde047'; for (const b of this.fireballs) { ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#ef4444'; for (const f of this.foes) { ctx.beginPath(); ctx.arc(f.x, f.y, 13, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#fff'; ctx.font = '700 15px "Syne", sans-serif'; ctx.fillText(`STAGE ${this.currentLevel}/30: DRAGON TOWER DEFENSE`, 20, 30);
+    ctx.font = '700 12px "JetBrains Mono", monospace'; ctx.fillText(`KEEP: ${this.keepHp}%  |  GOLD: ${this.gold}  |  SIEGE: ${this.waves + this.foes.length}`, 20, 52);
+    if (this.paused) { ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#fff'; ctx.font = '800 28px "Syne", sans-serif'; ctx.fillText('PAUSED', w / 2 - 60, h / 2); }
+  }
+  loop() { if (!this.running) return; this.update(); this.draw(); this.animId = requestAnimationFrame(() => this.loop()); }
+  destroy() { this.running = false; if (this.animId) cancelAnimationFrame(this.animId); this.animId = null; this.detachListeners(); }
+}
