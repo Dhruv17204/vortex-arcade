@@ -110,7 +110,17 @@ const V2_LOADERS = {
   'PLA-007': () => import('../games-v2/pla-007.js'),
   'PLA-008': () => import('../games-v2/pla-008.js'),
   'PLA-009': () => import('../games-v2/pla-009.js'),
-  'PLA-010': () => import('../games-v2/pla-010.js')
+  'PLA-010': () => import('../games-v2/pla-010.js'),
+  'PLA-011': () => import('../games-v2/pla-011.js'),
+  'PLA-012': () => import('../games-v2/pla-012.js'),
+  'PLA-013': () => import('../games-v2/pla-013.js'),
+  'PLA-014': () => import('../games-v2/pla-014.js'),
+  'PLA-015': () => import('../games-v2/pla-015.js'),
+  'PLA-016': () => import('../games-v2/pla-016.js'),
+  'PLA-017': () => import('../games-v2/pla-017.js'),
+  'PLA-018': () => import('../games-v2/pla-018.js'),
+  'PLA-019': () => import('../games-v2/pla-019.js'),
+  'PLA-020': () => import('../games-v2/pla-020.js')
 };
 
 const GAMES_200 = Array.isArray(catalogue200)
