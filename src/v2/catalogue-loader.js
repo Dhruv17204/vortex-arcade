@@ -30,7 +30,17 @@ const V2_LOADERS = {
   'ADV-007': () => import('../games-v2/adv-007.js'),
   'ADV-008': () => import('../games-v2/adv-008.js'),
   'ADV-009': () => import('../games-v2/adv-009.js'),
-  'ADV-010': () => import('../games-v2/adv-010.js')
+  'ADV-010': () => import('../games-v2/adv-010.js'),
+  'ADV-011': () => import('../games-v2/adv-011.js'),
+  'ADV-012': () => import('../games-v2/adv-012.js'),
+  'ADV-013': () => import('../games-v2/adv-013.js'),
+  'ADV-014': () => import('../games-v2/adv-014.js'),
+  'ADV-015': () => import('../games-v2/adv-015.js'),
+  'ADV-016': () => import('../games-v2/adv-016.js'),
+  'ADV-017': () => import('../games-v2/adv-017.js'),
+  'ADV-018': () => import('../games-v2/adv-018.js'),
+  'ADV-019': () => import('../games-v2/adv-019.js'),
+  'ADV-020': () => import('../games-v2/adv-020.js')
 };
 
 const GAMES_200 = Array.isArray(catalogue200)
