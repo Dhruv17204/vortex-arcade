@@ -51,6 +51,28 @@ class MockElement {
   }
   focus() {}
   blur() {}
+  getBoundingClientRect() {
+    return { left: 0, top: 0, width: this.width, height: this.height, right: this.width, bottom: this.height };
+  }
+  cloneNode(deep = false) {
+    const clone = new MockElement(this.id, this.tagName);
+    clone.width = this.width;
+    clone.height = this.height;
+    clone.style = { ...this.style };
+    clone.classList = new MockClassList();
+    this.classList.classes.forEach(c => clone.classList.add(c));
+    if (deep) {
+      clone.textContent = this.textContent;
+      clone.innerHTML = this.innerHTML;
+      clone.children = this.children.map(ch => (ch && typeof ch.cloneNode === 'function' ? ch.cloneNode(true) : ch));
+    }
+    return clone;
+  }
+  replaceWith(newNode) {
+    if (this.id && newNode) {
+      elementMap[this.id] = newNode;
+    }
+  }
   requestFullscreen() {
     globalThis.document.fullscreenElement = this;
     return Promise.resolve();
