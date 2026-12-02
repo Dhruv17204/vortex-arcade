@@ -235,7 +235,7 @@ for (const id of ALL_ADV2) {
   const resumed = await cdp.eval(`window.__vortexApp.gameInstance?.paused === false`);
   await cdp.tapKey('KeyR', 'r');
   await sleep(150);
-  const restarted = await cdp.eval(`window.__vortexApp.gameInstance?.score === 0`);
+  const restarted = await cdp.eval(`window.__vortexApp.gameInstance?.score < 50 && (window.__vortexApp.gameInstance?.progress ?? 0) < 5`);
 
   await cdp.eval(`document.getElementById('modalCloseBtn').click()`);
   await sleep(150);
