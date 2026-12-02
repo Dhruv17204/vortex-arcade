@@ -1,0 +1,43 @@
+import catalogue200 from '../../GAME_CATALOGUE_200.json' with { type: 'json' };
+
+const V2_LOADERS = {
+  'RAC-001': () => import('../games-v2/rac-001.js'),
+  'RAC-002': () => import('../games-v2/rac-002.js'),
+  'RAC-003': () => import('../games-v2/rac-003.js'),
+  'RAC-004': () => import('../games-v2/rac-004.js'),
+  'RAC-005': () => import('../games-v2/rac-005.js'),
+  'RAC-006': () => import('../games-v2/rac-006.js'),
+  'RAC-007': () => import('../games-v2/rac-007.js'),
+  'RAC-008': () => import('../games-v2/rac-008.js'),
+  'RAC-009': () => import('../games-v2/rac-009.js'),
+  'RAC-010': () => import('../games-v2/rac-010.js')
+};
+
+const GAMES_200 = Array.isArray(catalogue200)
+  ? catalogue200
+  : (catalogue200.games || Object.values(catalogue200).flat());
+
+export function getV2Games() {
+  return GAMES_200;
+}
+
+export function getV2GameById(id) {
+  return GAMES_200.find((g) => g.id === id) || null;
+}
+
+export function isV2Implemented(id) {
+  return Boolean(V2_LOADERS[id]);
+}
+
+export async function loadV2EngineClass(id) {
+  const loader = V2_LOADERS[id];
+  if (!loader) {
+    throw new Error(`Vortex 2.0 game "${id}" is not implemented yet.`);
+  }
+  const mod = await loader();
+  const EngineClass = mod.default || Object.values(mod).find((v) => typeof v === 'function');
+  if (!EngineClass) {
+    throw new Error(`Vortex 2.0 module for "${id}" did not export a valid engine class.`);
+  }
+  return EngineClass;
+}

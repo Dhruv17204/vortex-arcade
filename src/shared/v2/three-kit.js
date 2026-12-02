@@ -1,0 +1,276 @@
+import * as THREE from 'three';
+
+export const QUALITY_PRESETS = {
+  ULTRA: { dprCap: 2, shadows: true, shadowSize: 2048, pixelScale: 1, particleMult: 1.2 },
+  HIGH: { dprCap: 1.75, shadows: true, shadowSize: 1024, pixelScale: 1, particleMult: 1.0 },
+  MED: { dprCap: 1.25, shadows: false, shadowSize: 512, pixelScale: 0.9, particleMult: 0.65 },
+  LOW: { dprCap: 1.0, shadows: false, shadowSize: 256, pixelScale: 0.75, particleMult: 0.4 }
+};
+
+export function getQualityPreset(quality = 'HIGH') {
+  const key = String(quality || 'HIGH').toUpperCase();
+  return QUALITY_PRESETS[key] || QUALITY_PRESETS.HIGH;
+}
+
+export function createThreeContext(canvas, opts = {}) {
+  const quality = getQualityPreset(opts.quality);
+  const w = opts.width || canvas.clientWidth || 960;
+  const h = opts.height || canvas.clientHeight || 540;
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: opts.quality !== 'LOW',
+    powerPreference: 'high-performance',
+    alpha: false
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.dprCap));
+  renderer.setSize(w, h, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = opts.exposure ?? 1.15;
+  renderer.shadowMap.enabled = quality.shadows;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const bgColor = new THREE.Color(opts.bg ?? 0x0b1020);
+  scene.background = bgColor;
+  if (opts.fogColor !== undefined) {
+    scene.fog = new THREE.FogExp2(opts.fogColor, opts.fogDensity ?? 0.008);
+  }
+
+  const camera = new THREE.PerspectiveCamera(opts.fov ?? 64, w / h, opts.near ?? 0.3, opts.far ?? 900);
+
+  const hemi = new THREE.HemisphereLight(opts.skyColor ?? 0xb8d8ff, opts.groundColor ?? 0x222838, opts.hemiIntensity ?? 0.85);
+  scene.add(hemi);
+
+  const sun = new THREE.DirectionalLight(opts.sunColor ?? 0xfff5e4, opts.sunIntensity ?? 1.6);
+  sun.position.set(opts.sunX ?? 35, opts.sunY ?? 55, opts.sunZ ?? 25);
+  if (quality.shadows) {
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(quality.shadowSize, quality.shadowSize);
+    sun.shadow.camera.near = 5;
+    sun.shadow.camera.far = 220;
+    const d = opts.shadowSpan ?? 60;
+    sun.shadow.camera.left = -d;
+    sun.shadow.camera.right = d;
+    sun.shadow.camera.top = d;
+    sun.shadow.camera.bottom = -d;
+  }
+  scene.add(sun);
+
+  const onContextLost = (e) => {
+    e.preventDefault();
+  };
+  canvas.addEventListener('webglcontextlost', onContextLost);
+
+  const resize = () => {
+    const cw = canvas.clientWidth || 960;
+    const ch = canvas.clientHeight || 540;
+    if (cw > 0 && ch > 0) {
+      camera.aspect = cw / ch;
+      camera.updateProjectionMatrix();
+      renderer.setSize(cw, ch, false);
+    }
+  };
+
+  return {
+    renderer,
+    scene,
+    camera,
+    hemi,
+    sun,
+    quality,
+    resize,
+    setQuality(q) {
+      const p = getQualityPreset(q);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, p.dprCap));
+      renderer.shadowMap.enabled = p.shadows;
+      sun.castShadow = p.shadows;
+    },
+    cleanup() {
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      disposeThreeScene(scene, renderer);
+    }
+  };
+}
+
+export function disposeThreeScene(scene, renderer) {
+  if (scene) {
+    scene.traverse((obj) => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          for (const k of Object.keys(m)) {
+            const val = m[k];
+            if (val && typeof val === 'object' && val.isTexture) {
+              val.dispose();
+            }
+          }
+          m.dispose();
+        }
+      }
+    });
+    scene.clear();
+  }
+  if (renderer) {
+    renderer.dispose();
+  }
+}
+
+export function createRoadTexture({
+  asphalt = '#1e2430',
+  edge = '#f59e0b',
+  dash = '#e2e8f0',
+  lanes = 3,
+  repeatY = 16
+} = {}) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = asphalt;
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Subtle grain
+  for (let i = 0; i < 400; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.06)';
+    ctx.fillRect((i * 73) % 256, (i * 137) % 256, 3, 3);
+  }
+
+  // Edge lines
+  ctx.fillStyle = edge;
+  ctx.fillRect(6, 0, 8, 256);
+  ctx.fillRect(242, 0, 8, 256);
+
+  // Lane dashes
+  ctx.fillStyle = dash;
+  for (let l = 1; l < lanes; l++) {
+    const x = Math.round((256 / lanes) * l) - 3;
+    ctx.fillRect(x, 16, 6, 96);
+    ctx.fillRect(x, 144, 6, 96);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, repeatY);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createVehicleMesh({
+  bodyColor = 0x38bdf8,
+  accentColor = 0xf43f5e,
+  cabinColor = 0x0f172a,
+  style = 'hypercar'
+} = {}) {
+  const group = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.65, roughness: 0.25 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.35, roughness: 0.3 });
+  const cabinMat = new THREE.MeshStandardMaterial({ color: cabinColor, metalness: 0.85, roughness: 0.15 });
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.2 });
+
+  if (style === 'moto') {
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.7, 2.2), bodyMat);
+    frame.position.y = 0.72;
+    frame.castShadow = true;
+    group.add(frame);
+
+    const fairing = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 0.9), accentMat);
+    fairing.position.set(0, 0.95, 0.65);
+    group.add(fairing);
+
+    const rider = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.85), cabinMat);
+    rider.position.set(0, 1.35, -0.1);
+    rider.rotation.x = 0.45;
+    group.add(rider);
+
+    const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.24, 14);
+    wheelGeo.rotateZ(Math.PI / 2);
+    for (const z of [0.85, -0.85]) {
+      const w = new THREE.Mesh(wheelGeo, wheelMat);
+      w.position.set(0, 0.42, z);
+      group.add(w);
+    }
+    return group;
+  }
+
+  if (style === 'monster') {
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.95, 4.3), bodyMat);
+    chassis.position.y = 1.45;
+    chassis.castShadow = true;
+    group.add(chassis);
+
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.75, 1.9), cabinMat);
+    cab.position.set(0, 2.2, 0.2);
+    group.add(cab);
+
+    const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.35, 0.35), accentMat);
+    bumper.position.set(0, 1.15, 2.2);
+    group.add(bumper);
+
+    const wheelGeo = new THREE.CylinderGeometry(0.85, 0.85, 0.65, 16);
+    wheelGeo.rotateZ(Math.PI / 2);
+    for (const [x, z] of [[-1.35, 1.4], [1.35, 1.4], [-1.35, -1.4], [1.35, -1.4]]) {
+      const w = new THREE.Mesh(wheelGeo, wheelMat);
+      w.position.set(x, 0.85, z);
+      w.castShadow = true;
+      group.add(w);
+    }
+    return group;
+  }
+
+  if (style === 'hover') {
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.5, 4.4), bodyMat);
+    hull.position.y = 0.75;
+    hull.castShadow = true;
+    group.add(hull);
+
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 2.0), cabinMat);
+    canopy.position.set(0, 1.12, 0.15);
+    group.add(canopy);
+
+    for (const x of [-0.95, 0.95]) {
+      const pod = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.3, 2.8), accentMat);
+      pod.position.set(x, 0.68, -0.2);
+      group.add(pod);
+    }
+    return group;
+  }
+
+  // Default hypercar / rally / drift car
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.58, 4.3), bodyMat);
+  chassis.position.y = 0.56;
+  chassis.castShadow = true;
+  group.add(chassis);
+
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.48, 2.0), cabinMat);
+  cabin.position.set(0, 1.02, -0.15);
+  cabin.castShadow = true;
+  group.add(cabin);
+
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 0.42), accentMat);
+  wing.position.set(0, 1.08, -1.95);
+  group.add(wing);
+
+  const noseStrip = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 0.25), accentMat);
+  noseStrip.position.set(0, 0.52, 2.1);
+  group.add(noseStrip);
+
+  const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 14);
+  wheelGeo.rotateZ(Math.PI / 2);
+  const rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.3, 10);
+  rimGeo.rotateZ(Math.PI / 2);
+  for (const [x, z] of [[-0.98, 1.35], [0.98, 1.35], [-0.98, -1.35], [0.98, -1.35]]) {
+    const w = new THREE.Mesh(wheelGeo, wheelMat);
+    w.position.set(x, 0.38, z);
+    w.castShadow = true;
+    const r = new THREE.Mesh(rimGeo, rimMat);
+    r.position.copy(w.position);
+    group.add(w, r);
+  }
+
+  return group;
+}

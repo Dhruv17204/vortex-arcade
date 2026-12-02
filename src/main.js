@@ -6,6 +6,7 @@ import { ArtworkEngine } from './artwork-engine.js';
 import { gameRegistry } from './registry/game-registry.js';
 import { GameRuntime } from './runtime/game-runtime.js';
 import { assetManager, normalizeQualityKey } from './shared/assets/asset-manager.js';
+import { getV2Games, getV2GameById, isV2Implemented, loadV2EngineClass } from './v2/catalogue-loader.js';
 
 const QUALITY_PROFILES = {
   ULTRA: { id: 'ULTRA', label: 'ULTRA 4K', multiplier: 1.0, shadows: true, dpr: window.devicePixelRatio || 2 },
@@ -51,6 +52,7 @@ export class VortexPortal {
     this.initHeroCanvas();
     this.bindEvents();
     this.renderHeroSpotlight();
+    this.renderVortex2Section();
     this.renderTrendingGrid();
     this.renderUniverseTabs();
     this.renderActiveUniverse();
@@ -184,6 +186,11 @@ export class VortexPortal {
     this.touchBtnGas = document.getElementById('touchBtnGas');
     this.touchBtnBrake = document.getElementById('touchBtnBrake');
     this.touchBtnDrift = document.getElementById('touchBtnDrift');
+
+    // Vortex 2.0 Section
+    this.vortex2Grid = document.getElementById('vortex2Grid');
+    this.v2GenreBar = document.getElementById('v2GenreBar');
+    this.v2ActiveGenre = 'ALL';
 
     // 500-Game Registry & Brief Modal
     this.registrySearchInput = document.getElementById('registrySearchInput');
@@ -768,9 +775,88 @@ export class VortexPortal {
     }
   }
 
+  renderVortex2Section() {
+    if (!this.vortex2Grid) return;
+    const allV2 = getV2Games();
+    const genres = ['ALL', ...new Set(allV2.map(g => g.genre))];
+
+    if (this.v2GenreBar) {
+      this.v2GenreBar.innerHTML = genres.map(g => {
+        const active = this.v2ActiveGenre === g;
+        return `<button class="btn-secondary v2-genre-btn" data-v2-genre="${g}" style="padding:5px 11px;font-size:0.75rem;${active ? 'border-color:var(--accent-cyan);color:var(--accent-cyan);background:rgba(56,189,248,0.14);' : ''}">${g}</button>`;
+      }).join('');
+      this.v2GenreBar.querySelectorAll('.v2-genre-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.v2ActiveGenre = btn.dataset.v2Genre;
+          this.renderVortex2Section();
+        });
+      });
+    }
+
+    let list = this.v2ActiveGenre === 'ALL' ? allV2 : allV2.filter(g => g.genre === this.v2ActiveGenre);
+    list = [...list].sort((a, b) => Number(isV2Implemented(b.id)) - Number(isV2Implemented(a.id)));
+    const visible = list.slice(0, 20);
+
+    this.vortex2Grid.innerHTML = visible.map(g => {
+      const ready = isV2Implemented(g.id);
+      const isMultiplayerNote = g.id.startsWith('MUL-') ? ' • Local 2P / AI Bot Party' : '';
+      return `
+        <article class="trending-card-editorial" data-v2-id="${g.id}" style="padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border:1px solid ${ready ? 'rgba(56,189,248,0.35)' : 'rgba(255,255,255,0.08)'};border-radius:14px;background:rgba(15,23,42,0.72);">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent-cyan);">${g.id} • ${g.tier} • ${g.format}</span>
+              <span style="font-size:0.7rem;padding:2px 8px;border-radius:999px;background:${ready ? 'rgba(34,197,94,0.18)' : 'rgba(148,163,184,0.15)'};color:${ready ? '#4ade80' : '#94a3b8'};">${ready ? 'PLAYABLE' : 'PLANNED'}</span>
+            </div>
+            <h3 style="margin:0 0 4px;font-size:1.02rem;color:#f8fafc;">${g.title}</h3>
+            <p style="margin:0;font-size:0.78rem;color:#94a3b8;line-height:1.4;">${g.description}${isMultiplayerNote}</p>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.06);">
+            <span style="font-size:0.72rem;color:#cbd5e1;">${g.genre}</span>
+            ${ready
+              ? `<button class="btn-primary v2-launch-btn" data-v2-launch="${g.id}" style="padding:6px 14px;font-size:0.78rem;">Play</button>`
+              : `<span style="font-size:0.72rem;color:#64748b;">In Queue</span>`
+            }
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    this.vortex2Grid.querySelectorAll('.v2-launch-btn').forEach(btn => {
+      btn.addEventListener('click', () => this.launchV2Game(btn.dataset.v2Launch));
+    });
+  }
+
+  async launchV2Game(gameId) {
+    const entry = getV2GameById(gameId);
+    if (!entry) return;
+    if (!isV2Implemented(gameId)) {
+      this.showToast(`${gameId} (${entry.title}) is scheduled in an upcoming batch.`);
+      return;
+    }
+    try {
+      const EngineClass = await loadV2EngineClass(gameId);
+      const genreSlug = (entry.genre || 'racing').toLowerCase().split('&')[0].trim();
+      this.launchGame({
+        id: entry.id,
+        title: entry.title,
+        category: genreSlug,
+        engine: EngineClass,
+        shortDescription: entry.description
+      });
+    } catch (err) {
+      console.error('Failed to load V2 game:', err);
+      this.showToast(`Failed to load ${entry.title}: ${err.message}`);
+    }
+  }
+
   handleRouteHash() {
     if (typeof window === 'undefined' || !window.location || !window.location.hash) return;
     const hash = window.location.hash;
+    if (hash.startsWith('#v2/')) {
+      const id = hash.slice('#v2/'.length).trim();
+      this.launchV2Game(id);
+      return;
+    }
     if (hash.startsWith('#genre/')) {
       const genreId = hash.slice('#genre/'.length).trim();
       const matched = this.genres.find(g => g.id === genreId);
