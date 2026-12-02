@@ -170,7 +170,17 @@ const V2_LOADERS = {
   'MUL-007': () => import('../games-v2/mul-007.js'),
   'MUL-008': () => import('../games-v2/mul-008.js'),
   'MUL-009': () => import('../games-v2/mul-009.js'),
-  'MUL-010': () => import('../games-v2/mul-010.js')
+  'MUL-010': () => import('../games-v2/mul-010.js'),
+  'MUL-011': () => import('../games-v2/mul-011.js'),
+  'MUL-012': () => import('../games-v2/mul-012.js'),
+  'MUL-013': () => import('../games-v2/mul-013.js'),
+  'MUL-014': () => import('../games-v2/mul-014.js'),
+  'MUL-015': () => import('../games-v2/mul-015.js'),
+  'MUL-016': () => import('../games-v2/mul-016.js'),
+  'MUL-017': () => import('../games-v2/mul-017.js'),
+  'MUL-018': () => import('../games-v2/mul-018.js'),
+  'MUL-019': () => import('../games-v2/mul-019.js'),
+  'MUL-020': () => import('../games-v2/mul-020.js')
 };
 
 const GAMES_200 = Array.isArray(catalogue200)

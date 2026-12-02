@@ -389,6 +389,147 @@ const BATCH_SPECS = {
       }
       return ['', false];
     }
+  },
+  18: {
+    ids: Array.from({ length: 10 }, (_, i) => `MUL-${String(i + 11).padStart(3, '0')}`),
+    limitation: 'Local 2P / AI Bot Party mode and lifecycle verified; no online networking claimed',
+    async test(id) {
+      if (id === 'MUL-011') {
+        await cdp.tapKey('Space', ' '); await cdp.key('keyDown', 'KeyD', 'd'); await sleep(180); await cdp.key('keyUp', 'KeyD', 'd');
+        return ['Local 2P/AI Laser Volleyball move (D) + jump spike (Space)', await cdp.eval(`window.__vortexApp.gameInstance.p1.x > 240`)];
+      }
+      if (id === 'MUL-012') {
+        await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI Paint Turf Splash 3x3 splash (Space)', await cdp.eval(`window.__vortexApp.gameInstance.score >= 270`)];
+      }
+      if (id === 'MUL-013') {
+        await cdp.tapKey('Space', ' '); await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI Tug of War rope pull (Space)', await cdp.eval(`window.__vortexApp.gameInstance.rope < 0`)];
+      }
+      if (id === 'MUL-014') {
+        await sleep(300); await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI High Noon draw reflex (Space)', await cdp.eval(`window.__vortexApp.gameInstance.wins >= 1`)];
+      }
+      if (id === 'MUL-015') {
+        await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI Four-in-a-Row disc drop (Space)', await cdp.eval(`window.__vortexApp.gameInstance.discs >= 1`)];
+      }
+      if (id === 'MUL-016') {
+        await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI Reversi disc placement & flip (Space)', await cdp.eval(`window.__vortexApp.gameInstance.score >= 300`)];
+      }
+      if (id === 'MUL-017') {
+        await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI Slap Hand green reflex slap (Space)', await cdp.eval(`window.__vortexApp.gameInstance.s1 >= 1`)];
+      }
+      if (id === 'MUL-018') {
+        await cdp.key('keyDown', 'KeyW', 'w'); await sleep(200); await cdp.key('keyUp', 'KeyW', 'w');
+        return ['Local 2P/AI Paddle Pong Remix move (W)', await cdp.eval(`window.__vortexApp.gameInstance.p1y < 250`)];
+      }
+      if (id === 'MUL-019') {
+        await cdp.tapKey('Space', ' '); await cdp.key('keyDown', 'KeyD', 'd'); await sleep(180); await cdp.key('keyUp', 'KeyD', 'd');
+        return ['Local 2P/AI Balloon Stomp jump (Space) + move (D)', await cdp.eval(`window.__vortexApp.gameInstance.p1.x > 240`)];
+      }
+      if (id === 'MUL-020') {
+        await cdp.tapKey('Space', ' ');
+        return ['Local 2P/AI Tic-Tac-Toe place X (Space)', await cdp.eval(`window.__vortexApp.gameInstance.moves >= 1`)];
+      }
+      return ['', false];
+    }
+  },
+  19: {
+    ids: Array.from({ length: 10 }, (_, i) => `CAS-${String(i + 1).padStart(3, '0')}`),
+    limitation: 'Core arcade/casual physics, scoring, and lifecycle verified; full endless/high-score runs not automated',
+    async test(id) {
+      if (id === 'CAS-001') {
+        await cdp.tapKey('Space', ' '); await sleep(350); await cdp.tapKey('KeyA', 'a');
+        return ['3D Pinball plunger launch (Space) + flipper (A)', await cdp.eval(`window.__vortexApp.gameInstance.launched === true && window.__vortexApp.gameInstance.bz < 7`)];
+      }
+      if (id === 'CAS-002') {
+        await cdp.tapKey('KeyA', 'a'); await cdp.tapKey('KeyS', 's');
+        return ['3D Rhythm Starlight lane note hits (A,S)', await cdp.eval(`window.__vortexApp.gameInstance.hits >= 1`)];
+      }
+      if (id === 'CAS-003') {
+        await cdp.key('keyDown', 'KeyD', 'd'); await sleep(220); await cdp.key('keyUp', 'KeyD', 'd');
+        return ['Skyward Brick Breaker paddle steering (D)', await cdp.eval(`window.__vortexApp.gameInstance.px > 510`)];
+      }
+      if (id === 'CAS-004') {
+        await cdp.tapKey('Space', ' ');
+        return ['Sushi Slice Dojo katana slash (Space)', await cdp.eval(`window.__vortexApp.gameInstance.sliced >= 1`)];
+      }
+      if (id === 'CAS-005') {
+        await cdp.key('keyDown', 'KeyD', 'd'); await sleep(300); await cdp.key('keyUp', 'KeyD', 'd');
+        return ['3D Spiral Tower helix rotation (D) + plunge', await cdp.eval(`window.__vortexApp.gameInstance.tower.rotation.y > 0.3`)];
+      }
+      if (id === 'CAS-006') {
+        await cdp.tapKey('Space', ' ');
+        return ['Bubble Reef Shooter fire bubble (Space)', await cdp.eval(`window.__vortexApp.gameInstance.shots.length >= 1`)];
+      }
+      if (id === 'CAS-007') {
+        await cdp.tapKey('Space', ' ');
+        return ['3D Stacker Skyscraper drop floor block (Space)', await cdp.eval(`window.__vortexApp.gameInstance.floors >= 2`)];
+      }
+      if (id === 'CAS-008') {
+        await cdp.tapKey('Space', ' ');
+        return ['Color Ring Orbit flip radius (Space)', await cdp.eval(`window.__vortexApp.gameInstance.outer === false`)];
+      }
+      if (id === 'CAS-009') {
+        await cdp.tapKey('Space', ' ');
+        return ['Pinata Smash bat swing (Space)', await cdp.eval(`window.__vortexApp.gameInstance.hits >= 1`)];
+      }
+      if (id === 'CAS-010') {
+        await cdp.tapKey('KeyW', 'w');
+        return ['Neon Snake Evolution direction steer (W)', await cdp.eval(`window.__vortexApp.gameInstance.dy === -1`)];
+      }
+      return ['', false];
+    }
+  },
+  20: {
+    ids: Array.from({ length: 10 }, (_, i) => `CAS-${String(i + 11).padStart(3, '0')}`),
+    limitation: 'Core casual/arcade mechanics and lifecycle verified; full endless progression not automated',
+    async test(id) {
+      if (id === 'CAS-011') {
+        await cdp.tapKey('Space', ' ');
+        return ['Orchard Merge Crate drop & merge fruit (Space)', await cdp.eval(`window.__vortexApp.gameInstance.pts >= 200`)];
+      }
+      if (id === 'CAS-012') {
+        await cdp.tapKey('Space', ' ');
+        return ['Magnet Crane Claw drop & grab prize (Space)', await cdp.eval(`window.__vortexApp.gameInstance.grabbed >= 1`)];
+      }
+      if (id === 'CAS-013') {
+        await cdp.tapKey('Space', ' ');
+        return ['Flappy Sparrow wing flap (Space)', await cdp.eval(`window.__vortexApp.gameInstance.vy < 0`)];
+      }
+      if (id === 'CAS-014') {
+        await cdp.tapKey('Digit1', '1');
+        return ['Piano Keys Rush lane tap (1)', await cdp.eval(`window.__vortexApp.gameInstance.hits >= 1`)];
+      }
+      if (id === 'CAS-015') {
+        await cdp.tapKey('Space', ' ');
+        return ['Knife Wheel Spin throw knife (Space)', await cdp.eval(`window.__vortexApp.gameInstance.thrown >= 1`)];
+      }
+      if (id === 'CAS-016') {
+        await cdp.tapKey('KeyA', 'a');
+        return ['2048 Merge Grid slide & merge (A)', await cdp.eval(`window.__vortexApp.gameInstance.moves >= 1 && window.__vortexApp.gameInstance.pts >= 4`)];
+      }
+      if (id === 'CAS-017') {
+        await cdp.tapKey('Space', ' ');
+        return ['Coin Pusher Carnival drop token (Space)', await cdp.eval(`window.__vortexApp.gameInstance.coins.length >= 2`)];
+      }
+      if (id === 'CAS-018') {
+        await cdp.tapKey('Space', ' ');
+        return ['Whack-a-Gopher hit active gopher (Space)', await cdp.eval(`window.__vortexApp.gameInstance.whacked >= 1`)];
+      }
+      if (id === 'CAS-019') {
+        await cdp.key('keyDown', 'KeyW', 'w'); await sleep(200); await cdp.key('keyUp', 'KeyW', 'w');
+        return ['Paper Plane Glider pitch control (W)', await cdp.eval(`window.__vortexApp.gameInstance.px > 180`)];
+      }
+      if (id === 'CAS-020') {
+        await cdp.tapKey('Space', ' ');
+        return ['Spinning Top Duel spin burst (Space)', await cdp.eval(`window.__vortexApp.gameInstance.p1.vx > 50`)];
+      }
+      return ['', false];
+    }
   }
 };
 
