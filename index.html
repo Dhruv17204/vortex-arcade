@@ -3,381 +3,491 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vortex Arcade | Cinematic AAA Gaming Platform</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23d6a85f'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+  <title>Vortex Arcade 2.0 | Play. Discover. Repeat.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23E95F4F'><rect width='24' height='24' rx='6' fill='%23351714'/><polygon points='13 3 5 14 12 14 11 21 19 10 12 10 13 3' fill='%23FFB36D'/></svg>">
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
-
-  <!-- Main Portal Container -->
   <div class="app-container">
-    
-    <!-- ==========================================================================
-         SECTION A: PREMIUM NAVIGATION BAR
-         ========================================================================== -->
-    <header class="header-nav">
-      <a href="#" class="brand-logo" id="homeLogo">
-        <div class="brand-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d6a85f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </div>
-        <div class="brand-title-wrap">
-          <span class="brand-title">VORTEX</span>
-          <span class="brand-badge">CINEMATIC AAA</span>
-        </div>
-      </a>
 
-      <!-- Nav Links -->
-      <nav class="nav-links">
-        <a href="#heroSection" class="nav-link active">Discover</a>
-        <a href="#trendingSection" class="nav-link">Trending</a>
-        <a href="#universesSection" class="nav-link">10 Universes</a>
-        <a href="#picksSection" class="nav-link">Editor's Picks</a>
-        <a href="#multiplayerSection" class="nav-link">Multiplayer</a>
-        <a href="#journeySection" class="nav-link">Player HUD</a>
-      </nav>
+    <!-- ======================================================================
+         NAVIGATION BAR (#351714 Dark Espresso)
+         ====================================================================== -->
+    <header class="header-nav" id="header">
+      <div class="header-inner">
+        <a href="#heroSection" class="brand-logo" id="homeLogo" aria-label="Vortex Arcade 2.0 Home">
+          <div class="brand-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF0DC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+              <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
+            </svg>
+          </div>
+          <div class="brand-title-wrap">
+            <span class="brand-title">Vortex Arcade <span class="brand-version">2.0</span></span>
+          </div>
+        </a>
 
-      <!-- Search Input -->
-      <div class="search-wrapper">
-        <span class="search-icon-left">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </span>
-        <input type="text" id="searchInput" class="search-input" placeholder="Search 20 AAA games, universes, mechanics..." autocomplete="off">
-        <span class="search-shortcut">/</span>
+        <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+          <a href="#heroSection" class="nav-link active" data-nav="home">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Home</span>
+          </a>
+          <a href="#vortex2Section" class="nav-link" data-nav="games">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"></rect><path d="M6 12h4M8 10v4M15 11h.01M17 13h.01"></path></svg>
+            <span>Games</span>
+          </a>
+          <a href="#browseGenreSection" class="nav-link" data-nav="genres">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+            <span>Genres</span>
+          </a>
+          <a href="#trendingSection" class="nav-link" data-nav="trending">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#FF795C" stroke="#FFC94A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+            <span>Trending</span>
+          </a>
+          <a href="#newGamesSection" class="nav-link" data-nav="new">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC94A" stroke="#FFC94A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"></path></svg>
+            <span>New</span>
+          </a>
+        </nav>
+
+        <div class="nav-right-controls">
+          <div class="search-wrapper">
+            <span class="search-icon-left" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search games, genres..." autocomplete="off" aria-label="Search 200+ games and genres">
+            <kbd class="search-shortcut" id="searchShortcutKey">Ctrl K</kbd>
+          </div>
+
+          <div class="nav-icon-group">
+            <button id="notificationsBtn" class="btn-header-icon" title="Platform Releases & Updates" aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notif-badge-dot" id="notifCountBadge">3</span>
+            </button>
+
+            <button class="player-avatar-btn" id="playerProfileBtn" title="Player Profile & Settings" aria-label="Player Profile">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFF0DC" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
+              </svg>
+            </button>
+
+            <button id="mobileMenuBtn" class="btn-header-icon mobile-menu-btn" title="Open Menu" aria-label="Toggle Navigation Menu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <!-- Header Actions -->
-      <div class="nav-actions">
-        <button id="headerQualityBtn" class="btn-pill btn-quality" title="Toggle Graphics Profile (Ultra / High / Med / Low)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-          <span id="headerQualityText">ULTRA</span>
-        </button>
+      <!-- Mobile Navigation Drawer -->
+      <div class="mobile-nav-drawer" id="mobileNavDrawer">
+        <a href="#heroSection" class="mobile-nav-link" data-nav="home">Home</a>
+        <a href="#vortex2Section" class="mobile-nav-link" data-nav="games">All 200 Games</a>
+        <a href="#browseGenreSection" class="mobile-nav-link" data-nav="genres">Browse Genres</a>
+        <a href="#trendingSection" class="mobile-nav-link" data-nav="trending">Trending</a>
+        <a href="#newGamesSection" class="mobile-nav-link" data-nav="new">New Games</a>
+      </div>
 
-        <button id="randomGameBtn" class="btn-pill" title="Play Random Game">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-            <path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"></path>
-          </svg>
-          Surprise Me
-        </button>
+      <!-- Notifications Popover -->
+      <div class="header-popover" id="notificationsPopover">
+        <div class="popover-head">
+          <span>Vortex Arcade 2.0 Updates</span>
+          <button class="popover-close-btn" id="closeNotificationsBtn" aria-label="Close notifications">✕</button>
+        </div>
+        <div class="popover-list">
+          <button class="popover-item" data-quick-launch="CAS-001">
+            <span class="popover-pill">NEW</span>
+            <div><strong>Zenith Pinball 3D</strong><small>3D WebGL Table • Arcade/Casual</small></div>
+          </button>
+          <button class="popover-item" data-quick-launch="SIM-001">
+            <span class="popover-pill">NEW</span>
+            <div><strong>Skyport Metropolis</strong><small>3D City Simulation • Instant Play</small></div>
+          </button>
+          <button class="popover-item" data-quick-launch="PLA-001">
+            <span class="popover-pill gold">PICK</span>
+            <div><strong>200 / 200 Games Verified</strong><small>All 10 genres live in Headed Chrome</small></div>
+          </button>
+        </div>
+      </div>
 
-        <button id="soundToggleBtn" class="btn-icon" title="Toggle Sound FX (Key: M)">
-          <svg id="soundIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          </svg>
-          <svg id="soundIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-            <line x1="1" y1="1" x2="23" y2="23"></line>
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M23 9l-6 6M17 9l6 6"></path>
-          </svg>
-        </button>
-
-        <button id="favoritesFilterBtn" class="btn-icon" title="View Favorite Games">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-          </svg>
-        </button>
-
-        <!-- Player Profile Mini Pill HUD -->
-        <div class="player-profile-hud" id="playerProfileBtn" title="View Player Profile HUD">
-          <div class="player-avatar-mini">VX</div>
-          <div class="player-hud-meta">
-            <span class="player-hud-rank">ELITE II</span>
-            <span class="player-hud-stars" id="headerTotalStars">★ 142 STARS</span>
+      <!-- Player Profile & Quick Settings Popover (houses Quality, Mute, Favorites & Surprise Me) -->
+      <div class="header-popover profile-popover" id="profilePopover">
+        <div class="popover-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="player-avatar-mini">VX</div>
+            <div>
+              <strong style="display:block;font-size:0.9rem;">Vortex Player</strong>
+              <span class="player-hud-stars" id="headerTotalStars" style="font-size:0.76rem;color:var(--va-gold);">★ 142 STARS</span>
+            </div>
           </div>
+          <button class="popover-close-btn" id="closeProfileBtn" aria-label="Close profile">✕</button>
+        </div>
+        <div class="profile-actions-grid">
+          <button id="headerQualityBtn" class="popover-action-btn" title="Toggle Graphics Profile">
+            <span>Graphics</span>
+            <strong id="headerQualityText">ULTRA</strong>
+          </button>
+          <button id="soundToggleBtn" class="popover-action-btn" title="Toggle Sound FX (M)">
+            <span>Sound FX</span>
+            <span style="display:flex;align-items:center;gap:4px;">
+              <svg id="soundIconOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#32C46A" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+              <svg id="soundIconOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E95F4F" stroke-width="2" style="display:none;"><line x1="1" y1="1" x2="23" y2="23"></line><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon></svg>
+            </span>
+          </button>
+          <button id="favoritesFilterBtn" class="popover-action-btn" title="View Favorite Games">
+            <span>Favorites</span>
+            <strong>★ View</strong>
+          </button>
+          <button id="randomGameBtn" class="popover-action-btn" title="Play Random Game">
+            <span>Random</span>
+            <strong>Surprise Me</strong>
+          </button>
         </div>
       </div>
     </header>
 
-    <!-- ==========================================================================
-         SECTION B: FULL-WIDTH CINEMATIC HERO BANNER
-         ========================================================================== -->
-    <section class="cinematic-hero" id="heroSection">
-      <canvas class="hero-canvas-bg" id="heroCanvasBg" width="1440" height="540"></canvas>
-      <div class="hero-vignette-overlay"></div>
+    <!-- ======================================================================
+         TWO-COLUMN HOMEPAGE WORKSPACE (MAIN LEFT + SIDEBAR RIGHT)
+         ====================================================================== -->
+    <main class="portal-workspace">
+      <div class="portal-main-col">
 
-      <div class="hero-content">
-        <span class="hero-tagline">✦ AAA WORLD PREMIERE • REAL-TIME 60 FPS</span>
-        <h1 class="hero-title" id="heroTitle">NEON DRIFT: APEX CIRCUIT</h1>
-        <p class="hero-desc" id="heroDesc">
-          Experience cinematic highway drift racing. Master counter-steering, handbrake apex clipping, and dynamic tire burnout smoke across 30 world stages.
-        </p>
+        <!-- HERO SECTION -->
+        <section class="hero-banner" id="heroSection">
+          <canvas id="heroCanvasBg" width="960" height="320" aria-hidden="true"></canvas>
 
-        <div class="hero-meta-bar">
-          <span class="hero-meta-item highlight">✓ PUBLISHED</span>
-          <span class="hero-meta-item">⚡ 3D WEBGL + HUD</span>
-          <span class="hero-meta-item">🏆 30 CAMPAIGN STAGES</span>
-        </div>
+          <div class="hero-left">
+            <div class="hero-badge-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC94A"><rect x="2" y="6" width="20" height="12" rx="4"></rect><circle cx="16" cy="11" r="1.5" fill="#24100F"></circle><circle cx="18" cy="13" r="1.5" fill="#24100F"></circle></svg>
+              <span>200+ Free Games</span>
+            </div>
 
-        <div class="hero-actions">
-          <button class="btn-hero-primary" id="heroPlayBtn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
-            </svg>
-            PLAY NOW
-          </button>
-          <button class="btn-hero-secondary" id="heroExploreBtn">
-            EXPLORE INTEL
-          </button>
-        </div>
-      </div>
+            <h1 class="hero-headline">Play. <span class="hero-discover">Discover.</span> Repeat.</h1>
+            <p class="hero-subcopy">Your premium destination for fun, instant and free browser games across 10 genres.</p>
 
-      <!-- Hero Slide Thumbnails Switcher -->
-      <div class="hero-carousel-nav" id="heroCarouselNav">
-        <!-- Rendered dynamically via main.js -->
-      </div>
-    </section>
+            <!-- Hidden compat metadata synced by VortexPortal -->
+            <span id="heroTitle" class="sr-only">NEON DRIFT: APEX CIRCUIT</span>
+            <span id="heroDesc" class="sr-only">Featured 3D browser arcade game</span>
 
-    <!-- ==========================================================================
-         SECTION B2: VORTEX ARCADE 2.0 — 200 ORIGINAL GAMES (LAZY CHUNKS)
-         ========================================================================== -->
-    <section class="section-block" id="vortex2Section">
-      <div class="section-header-editorial">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">VORTEX ARCADE 2.0 • 200 ORIGINAL BROWSER GAMES</span>
-          <h2 class="section-heading-editorial">Vortex 2.0 Originals</h2>
-          <p class="section-subtext">200 newly engineered 3D &amp; 2D titles across 10 genres. Each game loads on demand as its own optimized module.</p>
-        </div>
-        <div class="v2-genre-bar" id="v2GenreBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
-      </div>
-      <div class="trending-editorial-grid" id="vortex2Grid"></div>
-    </section>
+            <div class="hero-actions">
+              <button class="btn-cta-primary" id="heroPlayBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span>Play Now</span>
+              </button>
+              <button class="btn-cta-secondary" id="heroExploreBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                <span>Explore Games</span>
+              </button>
+            </div>
 
-    <!-- ==========================================================================
-         SECTION C: TRENDING NOW (EDITORIAL ASYMMETRICAL COLLECTION)
-         ========================================================================== -->
-    <section class="section-block" id="trendingSection">
-      <div class="section-header-editorial">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">CURATED EDITORIAL COLLECTION</span>
-          <h2 class="section-heading-editorial">Trending Now on Vortex</h2>
-          <p class="section-subtext">The most played AAA titles across racing, action, sports, and puzzle realms this week.</p>
-        </div>
-        <a href="#universesSection" class="section-link-all">View All 10 Universes →</a>
-      </div>
+            <div class="hero-trust-strip">
+              <span class="trust-item"><span class="trust-ico gold">⚡</span> No Download</span>
+              <span class="trust-item"><span class="trust-ico coral">∞</span> Instant Play</span>
+              <span class="trust-item"><span class="trust-ico cream">🖥</span> Works on All Devices</span>
+            </div>
 
-      <div class="trending-editorial-grid" id="trendingGrid">
-        <!-- Rendered dynamically via main.js -->
-      </div>
-    </section>
-
-    <!-- ==========================================================================
-         SECTION D: EXPLORE 10 GENRES (500-GAME CENTRAL REGISTRY)
-         ========================================================================== -->
-    <section class="section-block" id="universesSection">
-      <div class="section-header-editorial">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">CENTRAL 500-GAME REGISTRY • 10 GENRES</span>
-          <h2 class="section-heading-editorial">Explore 10 Genres</h2>
-          <p class="section-subtext">500 original game concepts across 10 genres (50 per genre). Only verified playable &amp; published titles can launch.</p>
-        </div>
-      </div>
-
-      <!-- Registry Filters Bar -->
-      <div class="registry-filters-bar" id="registryFiltersBar">
-        <input type="text" id="registrySearchInput" class="registry-filter-input" placeholder="Filter 500 concepts by title, tag, or mechanic..." autocomplete="off">
-        <select id="registryStatusFilter" class="registry-filter-select" title="Filter by Development Status">
-          <option value="all">ALL STATUSES (500)</option>
-          <option value="launchable">PLAYABLE &amp; PUBLISHED (192)</option>
-          <option value="PUBLISHED">PUBLISHED ONLY (190)</option>
-          <option value="PLAYABLE">PLAYABLE ONLY (2)</option>
-          <option value="PLANNED">PLANNED (308)</option>
-        </select>
-        <select id="registryDifficultyFilter" class="registry-filter-select" title="Filter by Difficulty">
-          <option value="all">ALL DIFFICULTIES</option>
-          <option value="BEGINNER">BEGINNER</option>
-          <option value="EASY">EASY</option>
-          <option value="MEDIUM">MEDIUM</option>
-          <option value="HARD">HARD</option>
-          <option value="EXPERT">EXPERT</option>
-        </select>
-        <select id="registrySortSelect" class="registry-filter-select" title="Sort Games">
-          <option value="playable_first">SORT: PLAYABLE FIRST</option>
-          <option value="catalog">SORT: CATALOG # (001–500)</option>
-          <option value="title_asc">SORT: TITLE (A–Z)</option>
-        </select>
-      </div>
-
-      <!-- Universe / Genre Category Selector Tabs -->
-      <div class="universe-selector-tabs" id="universeTabs">
-        <!-- Rendered dynamically via main.js (10 genres) -->
-      </div>
-
-      <!-- Active Genre Showcase Panel -->
-      <div class="universe-showcase-panel" id="universePanel">
-        <!-- Content injected by main.js -->
-      </div>
-    </section>
-
-    <!-- ==========================================================================
-         SECTION E: EDITOR'S PICKS SPOTLIGHT
-         ========================================================================== -->
-    <section class="section-block" id="picksSection">
-      <div class="section-header-editorial">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">CRITIC'S ACCLAIM</span>
-          <h2 class="section-heading-editorial">Editor's Picks</h2>
-          <p class="section-subtext">Mastercrafted titles recognized for exceptional mechanics, artwork, and technical depth.</p>
-        </div>
-      </div>
-
-      <div class="editors-picks-grid" id="editorsPicksGrid">
-        <!-- 3 Highlighted Editor's Pick Cards -->
-      </div>
-    </section>
-
-    <!-- ==========================================================================
-         SECTION G: MULTIPLAYER ARENA
-         ========================================================================== -->
-    <section class="section-block" id="multiplayerSection">
-      <div class="section-header-editorial">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">SYNCHRONOUS PVP & LOCAL DUELS</span>
-          <h2 class="section-heading-editorial">Multiplayer Arena</h2>
-          <p class="section-subtext">Battle your friends in split-keyboard battles, local duels, and party obstacle courses.</p>
-        </div>
-      </div>
-
-      <div class="multiplayer-arena-wrapper">
-        <div class="multiplayer-grid" id="multiplayerGrid">
-          <!-- Rendered dynamically via main.js -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ==========================================================================
-         SECTION H: CONTINUE YOUR JOURNEY (PLAYER PROFILE HUD)
-         ========================================================================== -->
-    <section class="section-block" id="journeySection">
-      <div class="section-header-editorial">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">PLAYER TELEMETRY & CAMPAIGN PROGRESS</span>
-          <h2 class="section-heading-editorial">Continue Your Journey</h2>
-          <p class="section-subtext">Track your campaign stars, high score records, and unlocked tier achievements.</p>
-        </div>
-      </div>
-
-      <div class="player-journey-card">
-        <div class="player-rank-badge-box">
-          <div class="rank-emblem-large">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-            </svg>
+            <div class="hero-carousel-nav sr-only" id="heroCarouselNav"></div>
           </div>
-          <h3 class="player-rank-title">GRANDMASTER TIER II</h3>
-          <p style="font-size: 0.8rem; color: #9ca3af;">Level 48 • 18,450 XP</p>
-          <div class="player-xp-bar-wrap">
-            <div class="player-xp-fill"></div>
-          </div>
-        </div>
 
-        <div class="player-stats-matrix">
-          <div class="stat-metric-card">
-            <span class="stat-metric-label">TOTAL STARS EARNED</span>
-            <span class="stat-metric-value gold" id="journeyTotalStars">142</span>
+          <div class="hero-right">
+            <canvas id="heroIllustrationCanvas" width="520" height="330" aria-label="Vortex Arcade 3D Gamer Illustration and Game Previews"></canvas>
           </div>
-          <div class="stat-metric-card">
-            <span class="stat-metric-label">CAMPAIGN STAGES UNLOCKED</span>
-            <span class="stat-metric-value" id="journeyStagesUnlocked">186</span>
+        </section>
+
+        <!-- INSTANT SEARCH / FILTER RESULTS (Revealed dynamically when searching or filtering favorites/platform) -->
+        <section class="shelf-section search-results-panel hidden" id="searchResultsSection">
+          <div class="shelf-header">
+            <div class="shelf-title-group">
+              <span class="shelf-icon coral">🔍</span>
+              <h2 class="shelf-heading" id="searchResultsHeading">Search Results</h2>
+            </div>
+            <button class="shelf-view-all" id="clearSearchBtn">Clear Filter ✕</button>
           </div>
-          <div class="stat-metric-card">
-            <span class="stat-metric-label">GAMES MASTERED</span>
-            <span class="stat-metric-value" id="journeyGamesMastered">12</span>
+          <div class="cards-shelf-grid" id="searchResultsGrid"></div>
+        </section>
+
+        <!-- TRENDING RIGHT NOW (6 CARDS + EXPLORE BY GENRES PROMO CARD) -->
+        <section class="shelf-section" id="trendingSection">
+          <div class="shelf-header">
+            <div class="shelf-title-group">
+              <span class="shelf-icon coral" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#FF795C"><path d="M12 2c1 4-2 6-2 9a4 4 0 0 0 8 0c0-3-3-5-2-9 3 2.5 5 5.5 5 9.5a9 9 0 1 1-18 0c0-3.8 2.2-6.8 6-9.5-.5 2 .5 3.5 3 0z"></path></svg>
+              </span>
+              <h2 class="shelf-heading">Trending Right Now</h2>
+            </div>
+            <button class="shelf-view-all" id="trendingViewAllBtn">View All →</button>
           </div>
-          <div class="stat-metric-card">
-            <span class="stat-metric-label">PLAYABLE CATALOG</span>
-            <span class="stat-metric-value gold" id="journeyPlayableCount">20 / 500</span>
+
+          <div class="trending-showcase-row">
+            <div class="trending-editorial-grid" id="trendingGrid">
+              <!-- Populated dynamically with 6 game cards -->
+            </div>
+
+            <!-- Wide Explore by Genres Promo Card matching Reference -->
+            <div class="explore-promo-card" id="explorePromoCard" role="button" tabindex="0" aria-label="Explore by Genres">
+              <div class="promo-copy">
+                <span class="promo-crown" aria-hidden="true">👑</span>
+                <h3 class="promo-title">Explore by Genres</h3>
+                <p class="promo-sub">Find your favorite type of games</p>
+                <span class="promo-arrow-btn" aria-hidden="true">→</span>
+              </div>
+              <div class="promo-art" aria-hidden="true">
+                <svg width="118" height="92" viewBox="0 0 140 110" fill="none">
+                  <defs>
+                    <linearGradient id="padBody" x1="10" y1="20" x2="120" y2="95" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FF795C"/>
+                      <stop offset="55%" stop-color="#E95F4F"/>
+                      <stop offset="100%" stop-color="#8C2A22"/>
+                    </linearGradient>
+                  </defs>
+                  <g transform="rotate(-18 70 55)">
+                    <rect x="20" y="28" width="100" height="52" rx="24" fill="url(#padBody)" stroke="#FFB36D" stroke-width="2.5"/>
+                    <ellipse cx="32" cy="72" rx="14" ry="20" fill="#B83B2E"/>
+                    <ellipse cx="108" cy="72" rx="14" ry="20" fill="#B83B2E"/>
+                    <circle cx="48" cy="52" r="9" fill="#24100F"/>
+                    <rect x="44" y="45" width="8" height="14" rx="2" fill="#FFF0DC"/>
+                    <rect x="41" y="48" width="14" height="8" rx="2" fill="#FFF0DC"/>
+                    <circle cx="94" cy="46" r="4.5" fill="#FFC94A"/>
+                    <circle cx="103" cy="54" r="4.5" fill="#32C46A"/>
+                    <circle cx="85" cy="54" r="4.5" fill="#38BDF8"/>
+                    <circle cx="94" cy="62" r="4.5" fill="#FFF0DC"/>
+                    <circle cx="70" cy="54" r="4" fill="#24100F"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
+
+        <!-- BROWSE BY GENRE (ALL 10 VORTEX GENRES AS COLOURFUL SQUARE TILES) -->
+        <section class="shelf-section" id="browseGenreSection">
+          <div class="shelf-header">
+            <div class="shelf-title-group">
+              <span class="shelf-icon coral" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#E95F4F"><rect x="2" y="6" width="20" height="12" rx="4"></rect><circle cx="8" cy="12" r="2" fill="#FFF0DC"></circle><circle cx="16" cy="11" r="1.4" fill="#FFC94A"></circle><circle cx="18" cy="13" r="1.4" fill="#FFC94A"></circle></svg>
+              </span>
+              <h2 class="shelf-heading">Browse by Genre</h2>
+            </div>
+            <span class="shelf-count-hint" id="activeGenreHint">10 Genres • 200+ Playable Games</span>
+          </div>
+
+          <div class="genre-tiles-grid" id="genreTilesGrid">
+            <!-- Populated dynamically for all 10 Vortex genres -->
+          </div>
+        </section>
+
+        <!-- NEW GAMES HORIZONTAL COLLECTION -->
+        <section class="shelf-section" id="newGamesSection">
+          <div class="shelf-header">
+            <div class="shelf-title-group">
+              <span class="shelf-icon gold" aria-hidden="true">✦</span>
+              <h2 class="shelf-heading">New Games</h2>
+            </div>
+            <button class="shelf-view-all" id="newViewAllBtn">View All →</button>
+          </div>
+          <div class="new-games-row" id="newGamesGrid">
+            <!-- Populated dynamically with newest Batch 15-20 titles & NEW badges -->
+          </div>
+        </section>
+
+        <!-- FULL 200-GAME LIBRARY + CLASSIC REGISTRY -->
+        <section class="shelf-section full-library-section" id="vortex2Section">
+          <div class="shelf-header library-header">
+            <div class="shelf-title-group">
+              <span class="shelf-icon peach" aria-hidden="true">🎮</span>
+              <div>
+                <h2 class="shelf-heading">Complete Vortex 2.0 Game Library</h2>
+                <p class="shelf-subcopy" id="v2LibrarySummary">Showing 200 verified browser games across 10 genres</p>
+              </div>
+            </div>
+            <div class="library-controls">
+              <select id="v2FormatFilter" class="cocoa-select" aria-label="Filter by Engine Format">
+                <option value="ALL">All Formats (2D &amp; 3D)</option>
+                <option value="3D">3D WebGL Only</option>
+                <option value="2D">2D Canvas Only</option>
+              </select>
+              <button class="btn-cta-secondary compact" id="v2ShowAllBtn">Show All 200 Games</button>
+            </div>
+          </div>
+
+          <div class="v2-genre-bar" id="v2GenreBar"></div>
+          <div class="full-catalogue-grid" id="vortex2Grid"></div>
+        </section>
+
+        <!-- CLASSIC 500-CONCEPT ARCHIVE (Collapsible / Accessible via Hash & Explore Tab) -->
+        <section class="shelf-section classic-registry-section" id="universesSection">
+          <div class="shelf-header">
+            <div class="shelf-title-group">
+              <span class="shelf-icon gold">📚</span>
+              <div>
+                <h2 class="shelf-heading">500-Concept Design Registry</h2>
+                <p class="shelf-subcopy">Explore all 500 documented Vortex game blueprints across 10 universes.</p>
+              </div>
+            </div>
+            <button class="btn-cta-secondary compact" id="toggleClassicRegistryBtn">Expand Archive</button>
+          </div>
+
+          <div class="classic-registry-body" id="classicRegistryBody" style="display:none;">
+            <div class="registry-filters-bar" id="registryFiltersBar">
+              <input type="text" id="registrySearchInput" class="cocoa-input" placeholder="Filter 500 concepts by title, tag, or mechanic..." autocomplete="off">
+              <select id="registryStatusFilter" class="cocoa-select" title="Filter by Status">
+                <option value="all">ALL STATUSES (500)</option>
+                <option value="launchable">LAUNCHABLE</option>
+                <option value="PLANNED">PLANNED</option>
+              </select>
+              <select id="registryDifficultyFilter" class="cocoa-select" title="Filter by Difficulty">
+                <option value="all">ALL DIFFICULTIES</option>
+                <option value="BEGINNER">BEGINNER</option>
+                <option value="EASY">EASY</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HARD">HARD</option>
+                <option value="EXPERT">EXPERT</option>
+              </select>
+              <select id="registrySortSelect" class="cocoa-select" title="Sort Games">
+                <option value="playable_first">SORT: PLAYABLE FIRST</option>
+                <option value="catalog">SORT: CATALOG # (001–500)</option>
+                <option value="title_asc">SORT: TITLE (A–Z)</option>
+              </select>
+            </div>
+            <div class="universe-selector-tabs" id="universeTabs"></div>
+            <div class="universe-showcase-panel" id="universePanel"></div>
+          </div>
+
+          <!-- Hidden containers kept cleanly in DOM for backward compatibility with telemetry scripts -->
+          <div class="sr-only" id="editorsPicksGrid"></div>
+          <div class="sr-only" id="multiplayerGrid"></div>
+          <span class="sr-only" id="journeyTotalStars">0</span>
+          <span class="sr-only" id="journeyStagesUnlocked">0</span>
+          <span class="sr-only" id="journeyGamesMastered">0</span>
+          <span class="sr-only" id="journeyPlayableCount">200 / 200</span>
+        </section>
+
       </div>
-    </section>
 
-    <!-- ==========================================================================
-         SECTION I: AAA PLATFORM FOOTER
-         ========================================================================== -->
+      <!-- ======================================================================
+           RIGHT SIDEBAR (Daily Game Pick, Platform, Why Vortex Arcade?)
+           ====================================================================== -->
+      <aside class="portal-sidebar" aria-label="Featured Highlights and Platform Info">
+
+        <!-- 1. DAILY GAME PICK -->
+        <div class="sidebar-panel daily-pick-panel">
+          <div class="sidebar-panel-head">
+            <span class="sidebar-crown" aria-hidden="true">👑</span>
+            <h2 class="sidebar-heading">Daily Game Pick</h2>
+          </div>
+
+          <div class="daily-pick-art-wrap" id="dailyPickCardBtn" role="button" tabindex="0" aria-label="Launch Daily Game Pick Aetherbound Sky Isles">
+            <canvas id="dailyPickCanvas" width="360" height="200"></canvas>
+          </div>
+
+          <div class="daily-pick-footer">
+            <div>
+              <h3 class="daily-pick-title" id="dailyPickTitle">Aetherbound: Sky Isles</h3>
+              <span class="daily-pick-genre" id="dailyPickGenre">Platformer • 3D</span>
+            </div>
+            <button class="daily-pick-play-btn" id="dailyPickPlayBtn" title="Play Daily Pick Now" aria-label="Play Daily Pick Now">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. PLATFORM COMPATIBILITY -->
+        <div class="sidebar-panel platform-panel">
+          <h2 class="sidebar-heading">Platform</h2>
+          <div class="platform-icons-row">
+            <button class="platform-chip active" data-platform="all" title="Show All Desktop &amp; Console-Grade Games">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              <span>Desktop</span>
+            </button>
+            <button class="platform-chip" data-platform="2D" title="Filter Touch &amp; Tablet-Friendly 2D Titles">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+              <span>Tablet</span>
+            </button>
+            <button class="platform-chip" data-platform="CAS" title="Filter Quick Mobile &amp; Casual Games">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+              <span>Mobile</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. WHY VORTEX ARCADE? -->
+        <div class="sidebar-panel why-panel">
+          <div class="sidebar-panel-head">
+            <span class="sidebar-trophy" aria-hidden="true">🏆</span>
+            <h2 class="sidebar-heading">Why Vortex Arcade?</h2>
+          </div>
+
+          <ul class="why-check-list">
+            <li>
+              <span class="check-circle" aria-hidden="true">✓</span>
+              <span>200+ High Quality Games</span>
+            </li>
+            <li>
+              <span class="check-circle" aria-hidden="true">✓</span>
+              <span>Instant Play (No Install)</span>
+            </li>
+            <li>
+              <span class="check-circle" aria-hidden="true">✓</span>
+              <span>10 Game Genres</span>
+            </li>
+            <li>
+              <span class="check-circle" aria-hidden="true">✓</span>
+              <span>Mobile Friendly</span>
+            </li>
+            <li>
+              <span class="check-circle" aria-hidden="true">✓</span>
+              <span>Completely Free</span>
+            </li>
+          </ul>
+        </div>
+
+      </aside>
+    </main>
+
+    <!-- ======================================================================
+         FOOTER (Warm Cocoa Branding)
+         ====================================================================== -->
     <footer class="platform-footer">
-      <div class="footer-top-grid">
-        <div class="footer-brand-col">
-          <div class="brand-logo">
-            <div class="brand-icon-wrap">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d6a85f" stroke-width="2.5">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-            </div>
-            <div class="brand-title-wrap">
-              <span class="brand-title">VORTEX</span>
-              <span class="brand-badge">CINEMATIC AAA</span>
-            </div>
+      <div class="footer-top-bar">
+        <div class="brand-logo">
+          <div class="brand-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF0DC" stroke-width="2.4"><rect x="2" y="6" width="20" height="12" rx="4"></rect><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path></svg>
           </div>
-          <p class="footer-brand-desc">
-            Vortex Arcade is a next-generation browser gaming platform engineering high-fidelity 60FPS titles with procedural audio and modular progression systems.
-          </p>
-          <div class="footer-tech-badges">
-            <span class="tech-badge-item">WebGL 2.0</span>
-            <span class="tech-badge-item">Web Audio API</span>
-            <span class="tech-badge-item">Zero Latency</span>
-            <span class="tech-badge-item">Vite 6</span>
-          </div>
+          <span class="brand-title">Vortex Arcade <span class="brand-version">2.0</span></span>
         </div>
-
-        <div class="footer-links-col">
-          <h4 class="footer-links-heading">10 UNIVERSES</h4>
-          <ul class="footer-links-list">
-            <li><a href="#universesSection" class="footer-link-item">Racing & Driving</a></li>
-            <li><a href="#universesSection" class="footer-link-item">Action & Survival</a></li>
-            <li><a href="#universesSection" class="footer-link-item">Puzzle & Brain</a></li>
-            <li><a href="#universesSection" class="footer-link-item">Sports & Arena</a></li>
-            <li><a href="#universesSection" class="footer-link-item">Multiplayer 2P</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-links-col">
-          <h4 class="footer-links-heading">ENGINEERING</h4>
-          <ul class="footer-links-list">
-            <li><a href="#" class="footer-link-item">Modular Game Architecture</a></li>
-            <li><a href="#" class="footer-link-item">30-Level Progression API</a></li>
-            <li><a href="#" class="footer-link-item">Web Audio Sound Engine</a></li>
-            <li><a href="#" class="footer-link-item">Developer Submissions</a></li>
-            <li><a href="#" class="footer-link-item">Open Source Core</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-links-col">
-          <h4 class="footer-links-heading">POLICIES & LEGAL</h4>
-          <ul class="footer-links-list">
-            <li><a href="#" class="footer-link-item">Privacy Policy</a></li>
-            <li><a href="#" class="footer-link-item">Terms of Service</a></li>
-            <li><a href="#" class="footer-link-item">AdSense Compliant Placement</a></li>
-            <li><a href="#" class="footer-link-item">Cookie Directives</a></li>
-            <li><a href="#" class="footer-link-item">Security Disclosures</a></li>
-          </ul>
+        <div class="footer-links-row">
+          <a href="#heroSection">Home</a>
+          <a href="#trendingSection">Trending</a>
+          <a href="#browseGenreSection">Genres</a>
+          <a href="#newGamesSection">New Games</a>
+          <a href="#vortex2Section">All 200 Games</a>
         </div>
       </div>
-
       <div class="footer-bottom-strip">
-        <span>© 2026 Vortex Arcade Studios Inc. All rights reserved. Cinematic AAA Gaming.</span>
-        <span>Version 2.4.0-CINEMATIC • 100% Free Web Platform</span>
+        <span>© 2026 Vortex Arcade 2.0 • Instant Browser Gaming Across 10 Genres</span>
+        <span>WebGL 2.0 • HTML5 Canvas • Web Audio API • Zero Install</span>
       </div>
     </footer>
-
   </div>
 
-  <!-- ==========================================================================
-       THEATER / GAME MODAL PLAYER
-       ========================================================================== -->
+  <!-- ========================================================================
+       GAME PLAYER MODAL & OVERLAYS (Preserving all IDs & functionality)
+       ======================================================================== -->
   <div class="game-modal-backdrop" id="gameModal">
-    <!-- Header -->
     <div class="modal-header">
       <div class="modal-game-info">
         <h3 class="modal-game-title" id="modalTitle">Game Title</h3>
-        <span class="badge-tag-editorial gold" id="modalCategoryTag">ACTION</span>
+        <span class="badge-tag-editorial" id="modalCategoryTag">ACTION</span>
       </div>
 
       <div class="modal-stats">
@@ -396,81 +506,36 @@
           <span>STAGE <b id="modalLevelNum">1</b> / 30</span>
         </div>
 
-        <button id="modalLevelSelectBtn" class="modal-btn" title="Select Campaign Stage (1-30)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="7" height="7"></rect>
-            <rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="14" y="14" width="7" height="7"></rect>
-            <rect x="3" y="14" width="7" height="7"></rect>
-          </svg>
-          Stages
-        </button>
-
-        <button id="modalQualityBtn" class="modal-btn" title="Toggle Graphics Quality (Ultra / High / Med / Low)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
+        <button id="modalLevelSelectBtn" class="modal-btn" title="Select Campaign Stage (1-30)">Stages</button>
+        <button id="modalQualityBtn" class="modal-btn" title="Toggle Graphics Quality">
           <span id="modalQualityText">ULTRA</span>
         </button>
-
-        <button id="modalFavBtn" class="modal-btn" title="Add to Favorites">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-          </svg>
-          Like
-        </button>
-
-        <button id="modalRestartBtn" class="modal-btn" title="Restart Game">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-          </svg>
-          Restart
-        </button>
-
-        <button id="modalTheaterBtn" class="modal-btn" title="Toggle Theater Mode">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-          Theater
-        </button>
-
-        <button id="modalFullscreenBtn" class="modal-btn" title="Fullscreen (F)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
-          </svg>
-        </button>
-
-        <button id="modalCloseBtn" class="modal-btn btn-close" title="Close (ESC)">
-          ✕ Close
-        </button>
+        <button id="modalFavBtn" class="modal-btn" title="Add to Favorites">Like</button>
+        <button id="modalRestartBtn" class="modal-btn" title="Restart Game (R)">Restart</button>
+        <button id="modalTheaterBtn" class="modal-btn" title="Toggle Theater Mode">Theater</button>
+        <button id="modalFullscreenBtn" class="modal-btn" title="Fullscreen (F)">⛶</button>
+        <button id="modalCloseBtn" class="modal-btn btn-close" title="Close (ESC)">✕ Close</button>
       </div>
     </div>
 
-    <!-- Modal Body -->
     <div class="modal-body">
       <div class="game-stage-container" id="stageContainer">
         <canvas id="activeGameCanvas" width="960" height="540"></canvas>
         <iframe id="activeGameIframe" class="game-iframe hidden" allow="autoplay; fullscreen; gamepad" frameborder="0"></iframe>
 
-        <!-- 30-Level Stage Selector Overlay -->
         <div class="level-select-overlay" id="levelSelectOverlay">
           <div class="level-select-card">
             <div class="level-select-header">
               <div>
                 <h3 class="level-select-title">SELECT CAMPAIGN STAGE</h3>
-                <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem;" id="levelSelectGameTitle">30 UNIQUE LEVELS & BIOMES</p>
+                <p style="font-size:0.85rem;color:var(--va-text-muted);margin-top:0.25rem;" id="levelSelectGameTitle">30 UNIQUE LEVELS</p>
               </div>
               <button class="btn-close-levels" id="closeLevelSelectBtn">✕ Close</button>
             </div>
-            <div class="level-grid-container" id="levelGridContainer">
-              <!-- Dynamically populated stages 1-30 -->
-            </div>
+            <div class="level-grid-container" id="levelGridContainer"></div>
           </div>
         </div>
 
-        <!-- Game Over Interactive Overlay -->
         <div class="game-over-overlay" id="gameOverOverlay">
           <div class="game-over-card">
             <span class="game-over-badge" id="gameOverBadge">RUN COMPLETED</span>
@@ -485,14 +550,11 @@
                 <span class="score-number highlight" id="overlayBestScore">0</span>
               </div>
             </div>
-            <button class="btn-play-again" id="overlayPlayAgainBtn">
-              PLAY AGAIN
-            </button>
-            <span class="restart-hint">Press <kbd style="background:#1e293b; color:#fff; padding:2px 6px; border-radius:4px;">SPACE</kbd> or <kbd style="background:#1e293b; color:#fff; padding:2px 6px; border-radius:4px;">ENTER</kbd> to restart</span>
+            <button class="btn-play-again" id="overlayPlayAgainBtn">PLAY AGAIN</button>
+            <span class="restart-hint">Press SPACE or ENTER to restart</span>
           </div>
         </div>
 
-        <!-- Stage Briefing / Preview Overlay (Shown before starting a stage) -->
         <div class="stage-preview-overlay" id="stagePreviewOverlay">
           <div class="stage-preview-card">
             <div class="stage-preview-top">
@@ -501,67 +563,40 @@
             </div>
             <h2 class="stage-preview-title" id="previewStageTitle">STAGE 1: TOKYO WARMUP</h2>
             <p class="stage-preview-desc" id="previewStageDesc">Wide Tokyo highway straightaways built for beginners.</p>
-
             <div class="stage-preview-grid">
-              <div class="preview-stat">
-                <span class="preview-stat-label">TRACK LENGTH</span>
-                <span class="preview-stat-val" id="previewTrackLength">1,200M • 17.5M WIDE</span>
-              </div>
-              <div class="preview-stat">
-                <span class="preview-stat-label">BEST SCORE</span>
-                <span class="preview-stat-val gold" id="previewBestScore">0</span>
-              </div>
-              <div class="preview-stat">
-                <span class="preview-stat-label">COMPLETION STATUS</span>
-                <span class="preview-stat-val" id="previewCompletionStatus">NOT COMPLETED</span>
-              </div>
-              <div class="preview-stat">
-                <span class="preview-stat-label">PRIMARY OBJECTIVE</span>
-                <span class="preview-stat-val" id="previewPrimaryObjective">Reach Finish &lt; 45s</span>
-              </div>
+              <div class="preview-stat"><span class="preview-stat-label">TRACK LENGTH</span><span class="preview-stat-val" id="previewTrackLength">1,200M</span></div>
+              <div class="preview-stat"><span class="preview-stat-label">BEST SCORE</span><span class="preview-stat-val gold" id="previewBestScore">0</span></div>
+              <div class="preview-stat"><span class="preview-stat-label">STATUS</span><span class="preview-stat-val" id="previewCompletionStatus">NOT COMPLETED</span></div>
+              <div class="preview-stat"><span class="preview-stat-label">OBJECTIVE</span><span class="preview-stat-val" id="previewPrimaryObjective">Reach Finish</span></div>
             </div>
-
             <div class="stage-preview-challenges">
               <span class="preview-stat-label">EXPECTED CHALLENGES</span>
               <p class="preview-challenges-text" id="previewExpectedChallenges">Long straightaways, 2 gentle corners</p>
             </div>
-
-            <div style="display:flex; gap:1rem; width:100%; margin-top:1rem;">
+            <div style="display:flex;gap:1rem;width:100%;margin-top:1rem;">
               <button class="btn-play-again" id="previewStartBtn" style="flex:1.4;">▶ START RACE</button>
               <button class="btn-secondary-overlay" id="previewSelectStageBtn" style="flex:0.8;">STAGES (1–30)</button>
             </div>
-            <span class="restart-hint">Press <kbd style="background:#1e293b; color:#fff; padding:2px 6px; border-radius:4px;">W</kbd> or <kbd style="background:#1e293b; color:#fff; padding:2px 6px; border-radius:4px;">ENTER</kbd> to launch</span>
+            <span class="restart-hint">Press W or ENTER to launch</span>
           </div>
         </div>
 
-        <!-- Stage Complete Interactive Overlay -->
         <div class="stage-complete-overlay" id="stageCompleteOverlay">
           <div class="stage-complete-card">
             <span class="stage-complete-badge">STAGE VICTORY!</span>
             <h2 class="stage-complete-title" id="stageCompleteTitle">STAGE 1 CLEARED</h2>
             <div class="stage-stars-display" id="stageCompleteStars">★★★</div>
             <div class="game-over-scores">
-              <div class="score-metric">
-                <span class="score-label">STAGE SCORE</span>
-                <span class="score-number highlight" id="stageCompleteFinalScore">0</span>
-              </div>
-              <div class="score-metric">
-                <span class="score-label">BEST RECORD</span>
-                <span class="score-number" id="stageCompleteBestScore">0</span>
-              </div>
+              <div class="score-metric"><span class="score-label">STAGE SCORE</span><span class="score-number highlight" id="stageCompleteFinalScore">0</span></div>
+              <div class="score-metric"><span class="score-label">BEST RECORD</span><span class="score-number" id="stageCompleteBestScore">0</span></div>
             </div>
-            <div style="display:flex; gap:1rem; width:100%; justify-content:center; margin-top:0.5rem;">
-              <button class="btn-play-again" id="stageNextBtn" style="flex:1.2;">
-                NEXT STAGE →
-              </button>
-              <button class="btn-secondary-overlay" id="stageReplayBtn" style="flex:0.8;">
-                REPLAY
-              </button>
+            <div style="display:flex;gap:1rem;width:100%;justify-content:center;margin-top:0.5rem;">
+              <button class="btn-play-again" id="stageNextBtn" style="flex:1.2;">NEXT STAGE →</button>
+              <button class="btn-secondary-overlay" id="stageReplayBtn" style="flex:0.8;">REPLAY</button>
             </div>
           </div>
         </div>
 
-        <!-- Mobile Touch Controls -->
         <div class="mobile-touch-controls" id="mobileTouchControls">
           <div class="touch-cluster-left">
             <button class="touch-btn" id="touchBtnLeft" title="Steer Left">◀</button>
@@ -575,7 +610,6 @@
         </div>
       </div>
 
-      <!-- Controls Guide -->
       <div class="controls-guide" id="modalControlsGuide">
         <span>Controls:</span>
         <span id="controlsText">Loading controls guide...</span>
@@ -583,7 +617,7 @@
     </div>
   </div>
 
-  <!-- Production Brief Modal (for Planned Games) -->
+  <!-- Design Brief Modal -->
   <div class="brief-modal-backdrop" id="briefModalOverlay">
     <div class="brief-modal-card">
       <div class="brief-modal-top">
@@ -602,12 +636,11 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div class="vortex-toast" id="toast">
-    <span id="toastMessage">Game saved!</span>
+    <span id="toastMessage">Saved!</span>
   </div>
 
-  <!-- Entry Script -->
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

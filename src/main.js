@@ -7,6 +7,7 @@ import { gameRegistry } from './registry/game-registry.js';
 import { GameRuntime } from './runtime/game-runtime.js';
 import { assetManager, normalizeQualityKey } from './shared/assets/asset-manager.js';
 import { getV2Games, getV2GameById, isV2Implemented, loadV2EngineClass } from './v2/catalogue-loader.js';
+import { drawV2Cover, drawDailySkyIslandsCover, drawHeroIllustration, normalizeGenreKey } from './ui/v2-artwork.js';
 
 const QUALITY_PROFILES = {
   ULTRA: { id: 'ULTRA', label: 'ULTRA 4K', multiplier: 1.0, shadows: true, dpr: window.devicePixelRatio || 2 },
@@ -47,11 +48,18 @@ export class VortexPortal {
     ];
     this.activeHeroIndex = 0;
 
+    this.v2ShowAll = false;
+    this.v2FormatFilterValue = 'ALL';
+    this.activePlatformFilter = 'all';
+
     this.initElements();
     this.applyQuality(this.quality, false);
     this.initHeroCanvas();
     this.bindEvents();
     this.renderHeroSpotlight();
+    this.renderDailyGamePick();
+    this.renderGenreTiles();
+    this.renderNewGamesSection();
     this.renderVortex2Section();
     this.renderTrendingGrid();
     this.renderUniverseTabs();
@@ -187,10 +195,39 @@ export class VortexPortal {
     this.touchBtnBrake = document.getElementById('touchBtnBrake');
     this.touchBtnDrift = document.getElementById('touchBtnDrift');
 
-    // Vortex 2.0 Section
+    // Vortex 2.0 Section & Redesign Controls
+    this.heroIllustrationCanvas = document.getElementById('heroIllustrationCanvas');
+    this.dailyPickCanvas = document.getElementById('dailyPickCanvas');
+    this.dailyPickCardBtn = document.getElementById('dailyPickCardBtn');
+    this.dailyPickPlayBtn = document.getElementById('dailyPickPlayBtn');
+    this.explorePromoCard = document.getElementById('explorePromoCard');
+    this.genreTilesGrid = document.getElementById('genreTilesGrid');
+    this.newGamesGrid = document.getElementById('newGamesGrid');
     this.vortex2Grid = document.getElementById('vortex2Grid');
     this.v2GenreBar = document.getElementById('v2GenreBar');
+    this.v2FormatFilter = document.getElementById('v2FormatFilter');
+    this.v2ShowAllBtn = document.getElementById('v2ShowAllBtn');
+    this.v2LibrarySummary = document.getElementById('v2LibrarySummary');
     this.v2ActiveGenre = 'ALL';
+
+    this.searchResultsSection = document.getElementById('searchResultsSection');
+    this.searchResultsGrid = document.getElementById('searchResultsGrid');
+    this.searchResultsHeading = document.getElementById('searchResultsHeading');
+    this.clearSearchBtn = document.getElementById('clearSearchBtn');
+
+    this.notificationsBtn = document.getElementById('notificationsBtn');
+    this.notificationsPopover = document.getElementById('notificationsPopover');
+    this.closeNotificationsBtn = document.getElementById('closeNotificationsBtn');
+    this.playerProfileBtn = document.getElementById('playerProfileBtn');
+    this.profilePopover = document.getElementById('profilePopover');
+    this.closeProfileBtn = document.getElementById('closeProfileBtn');
+    this.mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    this.mobileNavDrawer = document.getElementById('mobileNavDrawer');
+
+    this.trendingViewAllBtn = document.getElementById('trendingViewAllBtn');
+    this.newViewAllBtn = document.getElementById('newViewAllBtn');
+    this.toggleClassicRegistryBtn = document.getElementById('toggleClassicRegistryBtn');
+    this.classicRegistryBody = document.getElementById('classicRegistryBody');
 
     // 500-Game Registry & Brief Modal
     this.registrySearchInput = document.getElementById('registrySearchInput');
@@ -215,14 +252,17 @@ export class VortexPortal {
     this.toastMsg = document.getElementById('toastMessage');
   }
 
-  // Atmospheric Cinematic Environment for Hero
+  // Atmospheric Cinematic Environment & Hero Mascot Artwork
   initHeroCanvas() {
+    if (this.heroIllustrationCanvas) {
+      drawHeroIllustration(this.heroIllustrationCanvas);
+    }
     if (!this.heroCanvas) return;
     const ctx = this.heroCanvas.getContext('2d');
     this.heroAnimTime = 0;
 
     const render = () => {
-      if (!this.activeGame) {
+      if (!this.activeGame && ctx) {
         const activeHero = this.heroGames[this.activeHeroIndex];
         const heroId = activeHero ? activeHero.id : 'neon-drift';
 
@@ -236,11 +276,152 @@ export class VortexPortal {
   }
 
   bindEvents() {
-    // Search
+    // Search across all 200+ v2 & flagship games
     this.searchInput.addEventListener('input', (e) => {
       this.searchQuery = e.target.value.trim().toLowerCase();
+      this.renderSearchResults();
       this.renderTrendingGrid();
     });
+
+    if (this.clearSearchBtn) {
+      this.clearSearchBtn.addEventListener('click', () => {
+        if (this.searchInput) this.searchInput.value = '';
+        this.searchQuery = '';
+        this.renderSearchResults();
+        this.renderTrendingGrid();
+      });
+    }
+
+    // Top Navigation Active State & Mobile Drawer
+    if (typeof document !== 'undefined' && document.querySelectorAll) {
+      document.querySelectorAll('.nav-link, .mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          document.querySelectorAll('.nav-link').forEach((n) => n.classList.remove('active'));
+          if (link.classList.contains('nav-link')) link.classList.add('active');
+          if (this.mobileNavDrawer) this.mobileNavDrawer.classList.remove('open');
+        });
+      });
+
+      document.querySelectorAll('.platform-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          sound.click();
+          document.querySelectorAll('.platform-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          const pf = chip.dataset ? chip.dataset.platform : 'all';
+          this.activePlatformFilter = pf || 'all';
+          if (this.v2FormatFilter) {
+            this.v2FormatFilter.value = pf === '2D' ? '2D' : 'ALL';
+            this.v2FormatFilterValue = this.v2FormatFilter.value;
+          }
+          if (pf === 'CAS') {
+            this.v2ActiveGenre = 'Casual & Arcade';
+          } else {
+            this.v2ActiveGenre = 'ALL';
+          }
+          this.renderVortex2Section();
+          const label = pf === 'all' ? 'All Desktop & WebGL Games' : (pf === '2D' ? 'Tablet-Friendly 2D Canvas Games' : 'Quick Mobile & Casual Games');
+          this.showToast(`Platform Filter: ${label}`);
+        });
+      });
+
+      document.querySelectorAll('[data-quick-launch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (this.notificationsPopover) this.notificationsPopover.classList.remove('open');
+          this.launchV2Game(btn.dataset.quickLaunch);
+        });
+      });
+    }
+
+    if (this.notificationsBtn) {
+      this.notificationsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.profilePopover) this.profilePopover.classList.remove('open');
+        if (this.notificationsPopover) this.notificationsPopover.classList.toggle('open');
+      });
+    }
+    if (this.closeNotificationsBtn) {
+      this.closeNotificationsBtn.addEventListener('click', () => this.notificationsPopover?.classList.remove('open'));
+    }
+    if (this.playerProfileBtn) {
+      this.playerProfileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.notificationsPopover) this.notificationsPopover.classList.remove('open');
+        if (this.profilePopover) this.profilePopover.classList.toggle('open');
+      });
+    }
+    if (this.closeProfileBtn) {
+      this.closeProfileBtn.addEventListener('click', () => this.profilePopover?.classList.remove('open'));
+    }
+    if (this.mobileMenuBtn && this.mobileNavDrawer) {
+      this.mobileMenuBtn.addEventListener('click', () => {
+        this.mobileNavDrawer.classList.toggle('open');
+      });
+    }
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('click', (e) => {
+        const target = e && e.target;
+        if (this.notificationsPopover && target && !target.closest?.('#notificationsPopover') && !target.closest?.('#notificationsBtn')) {
+          this.notificationsPopover.classList.remove('open');
+        }
+        if (this.profilePopover && target && !target.closest?.('#profilePopover') && !target.closest?.('#playerProfileBtn')) {
+          this.profilePopover.classList.remove('open');
+        }
+      });
+    }
+
+    if (this.dailyPickCardBtn) {
+      this.dailyPickCardBtn.addEventListener('click', () => this.launchV2Game('PLA-001'));
+    }
+    if (this.dailyPickPlayBtn) {
+      this.dailyPickPlayBtn.addEventListener('click', () => this.launchV2Game('PLA-001'));
+    }
+    if (this.explorePromoCard) {
+      const scrollGenres = () => {
+        sound.click();
+        const el = document.getElementById('browseGenreSection');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      };
+      this.explorePromoCard.addEventListener('click', scrollGenres);
+      this.explorePromoCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); scrollGenres(); }
+      });
+    }
+
+    if (this.trendingViewAllBtn) {
+      this.trendingViewAllBtn.addEventListener('click', () => {
+        this.v2ActiveGenre = 'ALL';
+        this.v2ShowAll = true;
+        this.renderVortex2Section();
+        document.getElementById('vortex2Section')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+    if (this.newViewAllBtn) {
+      this.newViewAllBtn.addEventListener('click', () => {
+        this.v2ActiveGenre = 'ALL';
+        this.v2ShowAll = true;
+        this.renderVortex2Section(true);
+        document.getElementById('vortex2Section')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+    if (this.v2FormatFilter) {
+      this.v2FormatFilter.addEventListener('change', (e) => {
+        this.v2FormatFilterValue = e.target.value;
+        this.renderVortex2Section();
+      });
+    }
+    if (this.v2ShowAllBtn) {
+      this.v2ShowAllBtn.addEventListener('click', () => {
+        this.v2ShowAll = !this.v2ShowAll;
+        this.renderVortex2Section();
+      });
+    }
+    if (this.toggleClassicRegistryBtn && this.classicRegistryBody) {
+      this.toggleClassicRegistryBtn.addEventListener('click', () => {
+        const hidden = this.classicRegistryBody.style.display === 'none';
+        this.classicRegistryBody.style.display = hidden ? 'block' : 'none';
+        this.toggleClassicRegistryBtn.textContent = hidden ? 'Collapse Archive' : 'Expand Archive';
+      });
+    }
 
     // 500-Game Registry Filters
     if (this.registrySearchInput) {
@@ -320,7 +501,9 @@ export class VortexPortal {
     this.favoritesFilterBtn.addEventListener('click', () => {
       sound.click();
       this.searchQuery = 'favorite';
+      this.renderSearchResults();
       this.renderTrendingGrid();
+      if (this.profilePopover) this.profilePopover.classList.remove('open');
       this.showToast('Showing Favorited Games');
     });
 
@@ -333,8 +516,10 @@ export class VortexPortal {
 
     this.heroExploreBtn.addEventListener('click', () => {
       sound.click();
-      const targetSec = document.getElementById('universesSection');
-      if (targetSec) targetSec.scrollIntoView({ behavior: 'smooth' });
+      this.v2ShowAll = true;
+      this.renderVortex2Section();
+      const targetSec = document.getElementById('vortex2Section') || document.getElementById('universesSection');
+      if (targetSec && targetSec.scrollIntoView) targetSec.scrollIntoView({ behavior: 'smooth' });
     });
 
     // Level Select Modal Controls
@@ -480,6 +665,9 @@ export class VortexPortal {
       if (e.key === '/' && document.activeElement !== this.searchInput) {
         e.preventDefault();
         this.searchInput.focus();
+      } else if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (this.searchInput) this.searchInput.focus();
       } else if (e.code === 'KeyR' || e.key === 'r' || e.key === 'R') {
         if (this.modal.classList.contains('open') && document.activeElement !== this.searchInput) {
           e.preventDefault();
@@ -560,58 +748,49 @@ export class VortexPortal {
           g.desc.toLowerCase().includes(this.searchQuery)
         );
       }
+    } else {
+      const showcaseOrder = ['neon-drift', 'kingdom-of-emberfall', 'zombie-survival', 'prism-blocks', 'football-stars', 'sky-jump'];
+      const curated = showcaseOrder.map(id => this.games.find(g => g.id === id)).filter(Boolean);
+      filtered = curated.length === 6 ? curated : this.games.slice(0, 6);
     }
 
     this.trendingGrid.innerHTML = '';
     if (filtered.length === 0) {
       this.trendingGrid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: #9ca3af;">
-          <h3>No Games Found</h3>
-          <p>Try searching for a different title or clear filters.</p>
+        <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1rem; color: var(--va-text-muted);">
+          <h3>No Trending Match</h3>
+          <p>See full search results above or clear filter.</p>
         </div>
       `;
       return;
     }
 
-    filtered.forEach(game => {
+    filtered.slice(0, 6).forEach(game => {
       const isFav = this.favorites.includes(game.id);
       const card = document.createElement('div');
-      card.className = `game-card-editorial ${game.gridSpan || 'col-4'}`;
+      card.className = `game-card-editorial ${game.gridSpan || ''}`;
 
-      const regEntry = this.registry.getGameById(game.id);
-      const statusLabel = regEntry ? regEntry.status : 'PLAYABLE';
-      const engineLabel = regEntry ? regEntry.engine : (game.id === 'neon-drift' ? 'Three.js 3D' : 'Canvas 2D');
+      const shortCat = {
+        racing: 'Racing', adventure: 'Adventure', action: 'Adventure',
+        puzzle: 'Puzzle', sports: 'Sports', survival: 'Survival', shooting: 'Survival',
+        platformer: 'Platformer', simulation: 'Simulation',
+        strategy: 'Strategy', multiplayer: 'Multiplayer', arcade: 'Arcade'
+      }[(game.category || '').toLowerCase()] || game.categoryLabel || game.category;
+      const displayTitle = game.title.includes(':') ? game.title.split(':')[0].trim() : game.title;
 
       card.innerHTML = `
         <div class="card-canvas-wrap">
-          <canvas class="card-canvas-editorial" width="600" height="360"></canvas>
-          <div class="card-gradient-editorial"></div>
-
-          <div class="card-top-badges">
-            <span class="badge-tag-editorial ${game.badgeClass || 'gold'}">${game.badge}</span>
-            <button class="card-fav-action ${isFav ? 'active' : ''}" title="Favorite">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="${isFav ? '#ef4444' : 'none'}" stroke="currentColor" stroke-width="2">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-              </svg>
-            </button>
-          </div>
-
-          <div class="card-quickplay-hover">
-            <span>PLAY NOW</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          <canvas class="card-canvas-editorial" width="320" height="200"></canvas>
+          <button class="card-fav-action ${isFav ? 'active' : ''}" title="Favorite">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="${isFav ? '#E95F4F' : 'none'}" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
-          </div>
+          </button>
         </div>
 
         <div class="card-body-editorial">
-          <h3 class="card-title-editorial">${game.title}</h3>
-          <p class="card-desc-editorial">${game.desc}</p>
-          <div class="card-footer-editorial">
-            <span class="card-rating-gold">${statusLabel}</span>
-            <span>${game.categoryLabel}</span>
-            <span>${engineLabel}</span>
-          </div>
+          <h3 class="card-title-editorial" title="${game.title}">${displayTitle}</h3>
+          <span class="card-genre-pill">${shortCat}</span>
         </div>
       `;
 
@@ -619,7 +798,10 @@ export class VortexPortal {
       const canvasEl = card.querySelector('.card-canvas-editorial');
       if (canvasEl && game.drawArtwork) {
         const ctx = canvasEl.getContext('2d');
-        game.drawArtwork(ctx, canvasEl.width, canvasEl.height);
+        if (ctx) game.drawArtwork(ctx, canvasEl.width, canvasEl.height);
+      } else if (canvasEl) {
+        const ctx = canvasEl.getContext('2d');
+        if (ctx) drawV2Cover(ctx, canvasEl.width, canvasEl.height, game);
       }
 
       // Hover & click
@@ -639,6 +821,147 @@ export class VortexPortal {
 
       this.trendingGrid.appendChild(card);
     });
+  }
+
+  renderDailyGamePick() {
+    if (!this.dailyPickCanvas) return;
+    const ctx = this.dailyPickCanvas.getContext('2d');
+    if (ctx) drawDailySkyIslandsCover(ctx, this.dailyPickCanvas.width, this.dailyPickCanvas.height);
+  }
+
+  renderGenreTiles() {
+    if (!this.genreTilesGrid) return;
+    const GENRE_TILES = [
+      { label: 'Racing',        v2Genre: 'Racing & Driving',        icon: '🏁', grad: 'linear-gradient(145deg,#FF5850,#D62E2E)' },
+      { label: 'Adventure',     v2Genre: 'Action & Adventure',      icon: '⛰️', grad: 'linear-gradient(145deg,#48C762,#28943F)' },
+      { label: 'Puzzle',        v2Genre: 'Puzzle & Brain',          icon: '🧩', grad: 'linear-gradient(145deg,#B344EB,#7E1FB8)' },
+      { label: 'Platformer',    v2Genre: 'Platformer & Runner',     icon: '🏃', grad: 'linear-gradient(145deg,#FF8A2B,#DB550F)' },
+      { label: 'Sports',        v2Genre: 'Sports & Competition',    icon: '⚽', grad: 'linear-gradient(145deg,#2CB6FA,#0B7EC4)' },
+      { label: 'Strategy',      v2Genre: 'Strategy & Tower Defense',icon: '♟️', grad: 'linear-gradient(145deg,#5269E8,#2E3FB2)' },
+      { label: 'Simulation',    v2Genre: 'Simulation & Management', icon: '🏙️', grad: 'linear-gradient(145deg,#1AD1A0,#0D8E6B)' },
+      { label: 'Arcade/Casual', v2Genre: 'Casual & Arcade',         icon: '👾', grad: 'linear-gradient(145deg,#F24B8C,#BA1D5E)' },
+      { label: 'Survival',      v2Genre: 'Shooting & Survival',     icon: '🔥', grad: 'linear-gradient(145deg,#FF9B24,#D15C0A)' },
+      { label: 'Multiplayer',   v2Genre: 'Multiplayer & Party',     icon: '👥', grad: 'linear-gradient(145deg,#9E47E8,#6A1EB2)' }
+    ];
+
+    this.genreTilesGrid.innerHTML = GENRE_TILES.map((t) => {
+      const isActive = this.v2ActiveGenre === t.v2Genre;
+      return `
+        <button class="genre-tile-card ${isActive ? 'active' : ''}" data-tile-genre="${t.v2Genre}" style="background:${t.grad};">
+          <span class="genre-tile-icon" aria-hidden="true">${t.icon}</span>
+          <span class="genre-tile-label">${t.label}</span>
+        </button>
+      `;
+    }).join('');
+
+    this.genreTilesGrid.querySelectorAll('.genre-tile-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sound.click();
+        this.v2ActiveGenre = btn.dataset.tileGenre;
+        this.renderGenreTiles();
+        this.renderVortex2Section();
+        document.getElementById('vortex2Section')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  }
+
+  createV2CardElement(g, isNew = false) {
+    const card = document.createElement('article');
+    card.className = 'compact-game-card';
+    if (!card.dataset) card.dataset = {};
+    card.dataset.v2Id = g.id;
+    const genreShort = (g.genre || '').split('&')[0].trim();
+    const isMult = g.id.startsWith('MUL-');
+    card.innerHTML = `
+      <div class="card-canvas-wrap">
+        <canvas class="compact-card-canvas" width="280" height="175"></canvas>
+        ${isNew ? `<span class="card-new-badge">NEW</span>` : ''}
+        <span class="card-format-badge">${g.format || '2D'}</span>
+      </div>
+      <div class="card-body-editorial">
+        <h3 class="card-title-editorial" title="${g.title}">${g.title}</h3>
+        <span class="card-genre-pill">${isMult ? 'Local 2P / AI' : genreShort}</span>
+      </div>
+    `;
+    const cv = card.querySelector('.compact-card-canvas');
+    if (cv) {
+      cv._v2Game = g;
+      if (this.lazyArtObserver) {
+        this.lazyArtObserver.observe(cv);
+      } else {
+        const ctx = cv.getContext('2d');
+        if (ctx) drawV2Cover(ctx, cv.width, cv.height, g);
+      }
+    }
+    card.addEventListener('pointerenter', () => sound.hover());
+    card.addEventListener('click', () => {
+      sound.launch();
+      this.launchV2Game(g.id);
+    });
+    return card;
+  }
+
+  ensureLazyObserver() {
+    if (this.lazyArtObserver || typeof IntersectionObserver === 'undefined') return;
+    this.lazyArtObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const cv = entry.target;
+        if (cv._v2Game && !cv._painted) {
+          cv._painted = true;
+          const ctx = cv.getContext('2d');
+          if (ctx) drawV2Cover(ctx, cv.width, cv.height, cv._v2Game);
+          this.lazyArtObserver.unobserve(cv);
+        }
+      });
+    }, { rootMargin: '120px' });
+  }
+
+  renderNewGamesSection() {
+    if (!this.newGamesGrid) return;
+    this.ensureLazyObserver();
+    const newestIds = ['CAS-001', 'STR-001', 'SIM-001', 'MUL-001', 'PLA-011', 'CAS-016', 'MUL-008'];
+    const allV2 = getV2Games();
+    const picks = newestIds.map(id => allV2.find(g => g.id === id)).filter(Boolean);
+    this.newGamesGrid.innerHTML = '';
+    picks.forEach((g) => this.newGamesGrid.appendChild(this.createV2CardElement(g, true)));
+  }
+
+  renderSearchResults() {
+    if (!this.searchResultsSection || !this.searchResultsGrid) return;
+    const q = (this.searchQuery || '').trim().toLowerCase();
+    if (!q) {
+      this.searchResultsSection.classList.add('hidden');
+      return;
+    }
+    this.searchResultsSection.classList.remove('hidden');
+    this.ensureLazyObserver();
+
+    const allV2 = getV2Games();
+    let matchedV2 = [];
+    if (q === 'favorite') {
+      matchedV2 = allV2.filter(g => this.favorites.includes(g.id));
+    } else {
+      matchedV2 = allV2.filter(g =>
+        g.title.toLowerCase().includes(q) ||
+        g.genre.toLowerCase().includes(q) ||
+        g.id.toLowerCase().includes(q) ||
+        (g.description && g.description.toLowerCase().includes(q))
+      );
+    }
+
+    if (this.searchResultsHeading) {
+      this.searchResultsHeading.textContent = q === 'favorite'
+        ? `Favorite Games (${matchedV2.length})`
+        : `Search Results for "${q}" (${matchedV2.length})`;
+    }
+
+    this.searchResultsGrid.innerHTML = '';
+    if (matchedV2.length === 0) {
+      this.searchResultsGrid.innerHTML = `<p style="color:var(--va-text-muted);padding:12px 0;">No games matched "${q}". Try searching Racing, Pinball, Chess, or Puzzle.</p>`;
+      return;
+    }
+    matchedV2.slice(0, 30).forEach((g) => this.searchResultsGrid.appendChild(this.createV2CardElement(g, false)));
   }
 
   // Section D: Explore 10 Genres / 500-Game Registry
@@ -777,54 +1100,47 @@ export class VortexPortal {
     }
   }
 
-  renderVortex2Section() {
+  renderVortex2Section(newestFirst = false) {
     if (!this.vortex2Grid) return;
+    this.ensureLazyObserver();
     const allV2 = getV2Games();
     const genres = ['ALL', ...new Set(allV2.map(g => g.genre))];
 
     if (this.v2GenreBar) {
       this.v2GenreBar.innerHTML = genres.map(g => {
         const active = this.v2ActiveGenre === g;
-        return `<button class="btn-secondary v2-genre-btn" data-v2-genre="${g}" style="padding:5px 11px;font-size:0.75rem;${active ? 'border-color:var(--accent-cyan);color:var(--accent-cyan);background:rgba(56,189,248,0.14);' : ''}">${g}</button>`;
+        return `<button class="v2-genre-pill ${active ? 'active' : ''}" data-v2-genre="${g}">${g}</button>`;
       }).join('');
-      this.v2GenreBar.querySelectorAll('.v2-genre-btn').forEach(btn => {
+      this.v2GenreBar.querySelectorAll('.v2-genre-pill').forEach(btn => {
         btn.addEventListener('click', () => {
+          sound.click();
           this.v2ActiveGenre = btn.dataset.v2Genre;
+          this.renderGenreTiles();
           this.renderVortex2Section();
         });
       });
     }
 
     let list = this.v2ActiveGenre === 'ALL' ? allV2 : allV2.filter(g => g.genre === this.v2ActiveGenre);
-    list = [...list].sort((a, b) => Number(isV2Implemented(b.id)) - Number(isV2Implemented(a.id)));
-    const visible = list.slice(0, 20);
+    if (this.v2FormatFilterValue && this.v2FormatFilterValue !== 'ALL') {
+      list = list.filter(g => (g.format || '2D') === this.v2FormatFilterValue);
+    }
+    if (newestFirst) list = [...list].reverse();
+    else list = [...list].sort((a, b) => Number(isV2Implemented(b.id)) - Number(isV2Implemented(a.id)));
 
-    this.vortex2Grid.innerHTML = visible.map(g => {
-      const ready = isV2Implemented(g.id);
-      const isMultiplayerNote = g.id.startsWith('MUL-') ? ' • Local 2P / AI Bot Party' : '';
-      return `
-        <article class="trending-card-editorial" data-v2-id="${g.id}" style="padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border:1px solid ${ready ? 'rgba(56,189,248,0.35)' : 'rgba(255,255,255,0.08)'};border-radius:14px;background:rgba(15,23,42,0.72);">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent-cyan);">${g.id} • ${g.tier} • ${g.format}</span>
-              <span style="font-size:0.7rem;padding:2px 8px;border-radius:999px;background:${ready ? 'rgba(34,197,94,0.18)' : 'rgba(148,163,184,0.15)'};color:${ready ? '#4ade80' : '#94a3b8'};">${ready ? 'PLAYABLE' : 'PLANNED'}</span>
-            </div>
-            <h3 style="margin:0 0 4px;font-size:1.02rem;color:#f8fafc;">${g.title}</h3>
-            <p style="margin:0;font-size:0.78rem;color:#94a3b8;line-height:1.4;">${g.description}${isMultiplayerNote}</p>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.06);">
-            <span style="font-size:0.72rem;color:#cbd5e1;">${g.genre}</span>
-            ${ready
-              ? `<button class="btn-primary v2-launch-btn" data-v2-launch="${g.id}" style="padding:6px 14px;font-size:0.78rem;">Play</button>`
-              : `<span style="font-size:0.72rem;color:#64748b;">In Queue</span>`
-            }
-          </div>
-        </article>
-      `;
-    }).join('');
+    const visible = this.v2ShowAll || this.v2ActiveGenre !== 'ALL' ? list : list.slice(0, 18);
 
-    this.vortex2Grid.querySelectorAll('.v2-launch-btn').forEach(btn => {
-      btn.addEventListener('click', () => this.launchV2Game(btn.dataset.v2Launch));
+    if (this.v2LibrarySummary) {
+      this.v2LibrarySummary.textContent = `Showing ${visible.length} of ${list.length} verified browser games`;
+    }
+    if (this.v2ShowAllBtn) {
+      this.v2ShowAllBtn.textContent = this.v2ShowAll ? 'Compact View (18)' : `Show All ${allV2.length} Games`;
+    }
+
+    this.vortex2Grid.innerHTML = '';
+    visible.forEach((g, idx) => {
+      const card = this.createV2CardElement(g, idx < 6 && newestFirst);
+      this.vortex2Grid.appendChild(card);
     });
   }
 
