@@ -1,12 +1,12 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-02T05:59:48.023Z",
+  "updatedAt": "2026-12-02T06:10:24.627Z",
   "summary": {
     "total": 200,
-    "planned": 190,
+    "planned": 180,
     "inProgress": 0,
     "implemented": 0,
-    "verified": 10,
+    "verified": 20,
     "failed": 0
   },
   "games": [
@@ -217,10 +217,17 @@
       "tier": "Advanced",
       "format": "3D",
       "batch": 2,
-      "status": "Planned",
-      "modulePath": null,
-      "verifiedAt": null,
-      "browserChecks": null,
+      "status": "Verified",
+      "modulePath": "src/games-v2/rac-011.js",
+      "verifiedAt": "2026-12-02T06:10:24.627Z",
+      "browserChecks": {
+        "chrome158Cdp": true,
+        "pauseResume": true,
+        "restart": true,
+        "close": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
       "notes": ""
     },
     {
@@ -230,10 +237,17 @@
       "tier": "Advanced",
       "format": "3D",
       "batch": 2,
-      "status": "Planned",
-      "modulePath": null,
-      "verifiedAt": null,
-      "browserChecks": null,
+      "status": "Verified",
+      "modulePath": "src/games-v2/rac-012.js",
+      "verifiedAt": "2026-12-02T06:10:24.627Z",
+      "browserChecks": {
+        "chrome158Cdp": true,
+        "pauseResume": true,
+        "restart": true,
+        "close": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
       "notes": ""
     },
     {
@@ -243,10 +257,17 @@
       "tier": "Quick Play",
       "format": "2D",
       "batch": 2,
-      "status": "Planned",
-      "modulePath": null,
-      "verifiedAt": null,
-      "browserChecks": null,
+      "status": "Verified",
+      "modulePath": "src/games-v2/rac-013.js",
+      "verifiedAt": "2026-12-02T06:10:24.627Z",
+      "browserChecks": {
+        "chrome158Cdp": true,
+        "pauseResume": true,
+        "restart": true,
+        "close": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
       "notes": ""
     },
     {
@@ -256,10 +277,17 @@
       "tier": "Quick Play",
       "format": "2D",
       "batch": 2,
-      "status": "Planned",
-      "modulePath": null,
-      "verifiedAt": null,
-      "browserChecks": null,
+      "status": "Verified",
+      "modulePath": "src/games-v2/rac-014.js",
+      "verifiedAt": "2026-12-02T06:10:24.627Z",
+      "browserChecks": {
+        "chrome158Cdp": true,
+        "pauseResume": true,
+        "restart": true,
+        "close": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
       "notes": ""
     },
     {
@@ -269,10 +297,17 @@
       "tier": "Quick Play",
       "format": "2D",
       "batch": 2,
-      "status": "Planned",
-      "modulePath": null,
-      "verifiedAt": null,
-      "browserChecks": null,
+      "status": "Verified",
+      "modulePath": "src/games-v2/rac-015.js",
+      "verifiedAt": "2026-12-02T06:10:24.627Z",
+      "browserChecks": {
+        "chrome158Cdp": true,
+        "pauseResume": true,
+        "restart": true,
+        "close": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
       "notes": ""
     },
     {
@@ -282,10 +317,17 @@
       "tier": "Quick Play",
       "format": "2D",
       "batch": 2,
-      "status": "Planned",
-      "modulePath": null,
-      "verifiedAt": null,
-      "browserChecks": null,
+      "status": "Verified",
+      "modulePath": "src/games-v2/rac-016.js",
+      "verifiedAt": "2026-12-02T06:10:24.627Z",
+      "browserChecks": {
+        "chrome158Cdp": true,
+        "pauseResume": true,
+        "restart": true,
+        "close": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
       "notes": ""
     },
     {
@@ -295,10 +337,17 @@
       "tier": "Quick Play",
       "format": "2D",
       "batch": 2,
-      "status": "Planned",
-      "modulePath": null,
-      "verifiedAt": null,
-      "browserChecks": null,
+      "status": "Verified",
+      "modulePath": "src/games-v2/rac-017.js",
+      "verifiedAt": "2026-12-02T06:10:24.627Z",
+      "browserChecks": {
+        "chrome158Cdp": true,
+        "pauseResume": true,
+        "restart": true,
+        "close": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
       "notes": ""
     },
     {
@@ -308,10 +357,17 @@
       "tier": "Quick Play",
       "format": "2D",
       "batch": 2,
-      "status": "Planned",
-      "modulePath": null,
-      "verifiedAt": null,
-      "browserChecks": null,
+      "status": "Verified",
+      "modulePath": "src/games-v2/rac-018.js",
+      "verifiedAt": "2026-12-02T06:10:24.627Z",
+      "browserChecks": {
+        "chrome158Cdp": true,
+        "pauseResume": true,
+        "restart": true,
+        "close": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
       "notes": ""
     },
     {
@@ -321,10 +377,17 @@
       "tier": "Quick Play",
       "format": "2D",
       "batch": 2,
-      "status": "Planned",
-      "modulePath": null,
-      "verifiedAt": null,
-      "browserChecks": null,
+      "status": "Verified",
+      "modulePath": "src/games-v2/rac-019.js",
+      "verifiedAt": "2026-12-02T06:10:24.627Z",
+      "browserChecks": {
+        "chrome158Cdp": true,
+        "pauseResume": true,
+        "restart": true,
+        "close": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
       "notes": ""
     },
     {
@@ -334,10 +397,17 @@
       "tier": "Quick Play",
       "format": "2D",
       "batch": 2,
-      "status": "Planned",
-      "modulePath": null,
-      "verifiedAt": null,
-      "browserChecks": null,
+      "status": "Verified",
+      "modulePath": "src/games-v2/rac-020.js",
+      "verifiedAt": "2026-12-02T06:10:24.627Z",
+      "browserChecks": {
+        "chrome158Cdp": true,
+        "pauseResume": true,
+        "restart": true,
+        "close": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      },
       "notes": ""
     },
     {

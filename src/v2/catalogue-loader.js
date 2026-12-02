@@ -10,7 +10,17 @@ const V2_LOADERS = {
   'RAC-007': () => import('../games-v2/rac-007.js'),
   'RAC-008': () => import('../games-v2/rac-008.js'),
   'RAC-009': () => import('../games-v2/rac-009.js'),
-  'RAC-010': () => import('../games-v2/rac-010.js')
+  'RAC-010': () => import('../games-v2/rac-010.js'),
+  'RAC-011': () => import('../games-v2/rac-011.js'),
+  'RAC-012': () => import('../games-v2/rac-012.js'),
+  'RAC-013': () => import('../games-v2/rac-013.js'),
+  'RAC-014': () => import('../games-v2/rac-014.js'),
+  'RAC-015': () => import('../games-v2/rac-015.js'),
+  'RAC-016': () => import('../games-v2/rac-016.js'),
+  'RAC-017': () => import('../games-v2/rac-017.js'),
+  'RAC-018': () => import('../games-v2/rac-018.js'),
+  'RAC-019': () => import('../games-v2/rac-019.js'),
+  'RAC-020': () => import('../games-v2/rac-020.js')
 };
 
 const GAMES_200 = Array.isArray(catalogue200)

@@ -1032,6 +1032,9 @@ export class VortexPortal {
       this.gameIframe.src = 'about:blank';
     }
     if (this.gameCanvas) {
+      const freshCanvas = this.gameCanvas.cloneNode(false);
+      this.gameCanvas.replaceWith(freshCanvas);
+      this.gameCanvas = freshCanvas;
       this.gameCanvas.classList.remove('hidden');
     }
 
