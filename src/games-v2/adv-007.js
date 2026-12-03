@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class ClockworkCourier extends BaseThreeGame {
   getControls() {
@@ -30,13 +31,14 @@ export class ClockworkCourier extends BaseThreeGame {
 
     // Rooftop platforms
     this.roofs = [
-      { x: 0, y: 4, z: 16, w: 14, d: 16 },
+      { x: 0, y: 4, z: 10, w: 16, d: 26 },
       { x: -16, y: 6, z: -2, w: 14, d: 14 },
       { x: 16, y: 7, z: -4, w: 14, d: 14 },
       { x: 0, y: 9, z: -22, w: 16, d: 16 },
       { x: 0, y: 11, z: -42, w: 16, d: 14 }
     ];
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 });
+    const roofTex = createSurfaceTexture('stone', 4, 4);
+    const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, color: 0x64748b, roughness: 0.72 });
     for (const r of this.roofs) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(r.w, r.y, r.d), roofMat);
       m.position.set(r.x, r.y / 2, r.z);
@@ -81,6 +83,7 @@ export class ClockworkCourier extends BaseThreeGame {
     const floorY = this.getFloorY(this.px, this.pz);
     if (this.input.consumePress('Space') && this.py <= floorY + 0.3 && floorY > 0) {
       this.vy = 14.5;
+      this.fx3d?.spawn(this.px, floorY + 0.5, this.pz, { count: 12, color: '#facc15', speed: 8 });
       if (this.sound?.jump) this.sound.jump();
     }
 
@@ -102,6 +105,7 @@ export class ClockworkCourier extends BaseThreeGame {
           b.done = true;
           b.mesh.visible = false;
           this.deliveries++;
+          this.fx3d?.spawn(b.x, b.y + 1.5, b.z, { count: 22, color: '#facc15', speed: 12 });
           this.reportScore(this.score + 350);
           if (this.sound?.score) this.sound.score();
         }

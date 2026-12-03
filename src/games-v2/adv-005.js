@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class AshfallCitadel extends BaseThreeGame {
   getControls() {
@@ -26,10 +27,11 @@ export class AshfallCitadel extends BaseThreeGame {
     this.stamina = 100;
     this.rollTimer = 0;
 
-    // Obsidian arena + magma ring
+    // Obsidian textured arena + pulsing magma ring
+    const obsTex = createSurfaceTexture('stone', 8, 8);
     const floor = new THREE.Mesh(
       new THREE.CylinderGeometry(36, 36, 1, 24),
-      new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 })
+      new THREE.MeshStandardMaterial({ map: obsTex, color: 0x27272a, roughness: 0.7 })
     );
     floor.position.y = -0.5;
     const magma = new THREE.Mesh(
@@ -76,6 +78,7 @@ export class AshfallCitadel extends BaseThreeGame {
     if (this.input.consumePress('ShiftLeft') && this.stamina >= 25 && this.rollTimer <= 0) {
       this.stamina -= 25;
       this.rollTimer = 0.35;
+      this.fx3d?.spawn(this.px, 0.8, this.pz, { count: 12, color: '#fb923c', speed: 8 });
     } else {
       this.stamina = Math.min(100, this.stamina + 22 * dt);
     }
@@ -84,6 +87,7 @@ export class AshfallCitadel extends BaseThreeGame {
       this.stamina -= 20;
       if (Math.hypot(this.bossX - this.px, this.bossZ - this.pz) < 6.5) {
         this.bossStagger = 2.5;
+        this.fx3d?.spawn(this.bossX, 2.5, this.bossZ, { count: 22, color: '#38bdf8', speed: 12 });
         this.reportScore(this.score + 120);
         if (this.sound?.hit) this.sound.hit();
       }
@@ -93,6 +97,7 @@ export class AshfallCitadel extends BaseThreeGame {
       if (Math.hypot(this.bossX - this.px, this.bossZ - this.pz) < 6.5) {
         const dmg = this.bossStagger > 0 ? 22 : 10;
         this.bossHp = Math.max(0, this.bossHp - dmg);
+        this.fx3d?.spawn(this.bossX, 2.2, this.bossZ, { count: 18, color: '#f97316', speed: 11 });
         this.reportScore(this.score + dmg * 10);
         if (this.sound?.score) this.sound.score();
       }

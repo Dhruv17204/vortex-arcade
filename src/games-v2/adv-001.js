@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class SandsOfSolara extends BaseThreeGame {
   getControls() {
@@ -28,18 +29,20 @@ export class SandsOfSolara extends BaseThreeGame {
     this.totalMirrors = 3;
     this.swingCd = 0;
 
-    // Sandstone archipelago ground
+    // Sandstone archipelago ground with procedural desert sand texture
+    const sandTex = createSurfaceTexture('sand', 16, 16);
     const sand = new THREE.Mesh(
       new THREE.PlaneGeometry(240, 240),
-      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.92 })
+      new THREE.MeshStandardMaterial({ map: sandTex, color: 0xe68a3c, roughness: 0.9 })
     );
     sand.rotation.x = -Math.PI / 2;
     scene.add(sand);
 
-    // Oasis pool
+    // Oasis pool with procedural water shader texture
+    const oasisTex = createSurfaceTexture('water', 3, 3);
     const oasis = new THREE.Mesh(
       new THREE.CircleGeometry(14, 24),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2, metalness: 0.4 })
+      new THREE.MeshStandardMaterial({ map: oasisTex, color: 0x38bdf8, roughness: 0.16, metalness: 0.4 })
     );
     oasis.rotation.x = -Math.PI / 2;
     oasis.position.set(-28, 0.05, 10);
@@ -107,6 +110,7 @@ export class SandsOfSolara extends BaseThreeGame {
           m.crystal.material.emissiveIntensity = 1.2;
           this.mirrorsLit++;
           interacted = true;
+          this.fx3d?.spawn(m.x, 7.6, m.z, { count: 24, color: '#facc15', speed: 12 });
           this.reportScore(this.score + 400);
           if (this.sound?.score) this.sound.score();
         }
@@ -114,6 +118,7 @@ export class SandsOfSolara extends BaseThreeGame {
       if (!interacted) {
         this.onSkiff = !this.onSkiff;
         this.skiffMesh.visible = this.onSkiff;
+        this.fx3d?.spawn(this.px, 1.0, this.pz, { count: 14, color: '#38bdf8', speed: 9 });
         if (this.sound?.click) this.sound.click();
       }
     }
@@ -137,6 +142,7 @@ export class SandsOfSolara extends BaseThreeGame {
           if (e.hp <= 0) {
             e.alive = false;
             e.mesh.visible = false;
+            this.fx3d?.spawn(e.x, 1.8, e.z, { count: 20, color: '#ef4444', speed: 11 });
             this.reportScore(this.score + 200);
           }
           if (this.sound?.hit) this.sound.hit();

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class AbyssalTrenchLeviathanWake extends BaseThreeGame {
   getControls() {
@@ -29,9 +30,10 @@ export class AbyssalTrenchLeviathanWake extends BaseThreeGame {
     this.targetSamples = 4;
     this.sonarPulse = 0;
 
+    const abyssTex = createSurfaceTexture('stone', 18, 18);
     const seabed = new THREE.Mesh(
       new THREE.PlaneGeometry(220, 220),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ map: abyssTex, color: 0x0f172a, roughness: 0.9 })
     );
     seabed.rotation.x = -Math.PI / 2;
     scene.add(seabed);
@@ -75,6 +77,7 @@ export class AbyssalTrenchLeviathanWake extends BaseThreeGame {
 
     if (this.input.consumePress('KeyF')) {
       this.sonarPulse = 1.5;
+      this.fx3d?.spawn(this.px, this.py, this.pz, { count: 24, color: '#22d3ee', speed: 14, gravity: 0 });
       if (this.sound?.click) this.sound.click();
     }
     if (this.sonarPulse > 0) this.sonarPulse -= dt;
@@ -102,6 +105,7 @@ export class AbyssalTrenchLeviathanWake extends BaseThreeGame {
         r.taken = true;
         r.mesh.visible = false;
         this.samples++;
+        this.fx3d?.spawn(r.x, r.y, r.z, { count: 22, color: '#f43f5e', speed: 12, gravity: 0 });
         this.reportScore(this.score + 350);
         if (this.sound?.score) this.sound.score();
       }

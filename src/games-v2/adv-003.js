@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class IroncladOdyssey extends BaseThreeGame {
   getControls() {
@@ -28,9 +29,10 @@ export class IroncladOdyssey extends BaseThreeGame {
     this.targetRelics = 4;
     this.shots = [];
 
-    // Floating brass-and-stone sky islands
+    // Floating brass-and-stone sky islands with carved masonry texture
     this.islands = [];
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+    const stoneTex = createSurfaceTexture('stone', 4, 4);
+    const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x94a3b8, roughness: 0.85 });
     const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.7, roughness: 0.3 });
     for (const [ix, iy, iz] of [[-25, 10, -10], [28, 14, -18], [-18, 16, -42], [22, 12, -48]]) {
       const rock = new THREE.Mesh(new THREE.ConeGeometry(9, 10, 7), stoneMat);
@@ -86,6 +88,7 @@ export class IroncladOdyssey extends BaseThreeGame {
       const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.45, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
       bolt.position.set(this.px, this.py, this.pz);
       this.ctx3d.scene.add(bolt);
+      this.fx3d?.spawn(this.px, this.py, this.pz, { count: 10, color: '#facc15', speed: 8, gravity: 2 });
       this.shots.push({ mesh: bolt, vx: -Math.sin(this.yaw) * 48, vz: -Math.cos(this.yaw) * 48, life: 1.4 });
     }
 
@@ -111,6 +114,7 @@ export class IroncladOdyssey extends BaseThreeGame {
         isl.claimed = true;
         isl.beacon.visible = false;
         this.relics++;
+        this.fx3d?.spawn(isl.x, isl.y, isl.z, { count: 24, color: '#facc15', speed: 12 });
         this.reportScore(this.score + 400);
         if (this.sound?.score) this.sound.score();
       }

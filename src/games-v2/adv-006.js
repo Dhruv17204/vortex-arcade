@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class WhisperingFjord extends BaseThreeGame {
   getControls() {
@@ -27,9 +28,10 @@ export class WhisperingFjord extends BaseThreeGame {
     this.targetShrines = 3;
     this.axes = [];
 
+    const fjordTex = createSurfaceTexture('water', 18, 18);
     const water = new THREE.Mesh(
       new THREE.PlaneGeometry(240, 240),
-      new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.2, metalness: 0.5 })
+      new THREE.MeshStandardMaterial({ map: fjordTex, color: 0x0284c7, roughness: 0.18, metalness: 0.45 })
     );
     water.rotation.x = -Math.PI / 2;
     scene.add(water);
@@ -77,6 +79,7 @@ export class WhisperingFjord extends BaseThreeGame {
       const axe = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, 1.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
       axe.position.set(this.px, 1.4, this.pz);
       this.ctx3d.scene.add(axe);
+      this.fx3d?.spawn(this.px, 1.4, this.pz, { count: 8, color: '#bae6fd', speed: 7 });
       this.axes.push({ mesh: axe, vx: -Math.sin(this.yaw) * 38, vz: -Math.cos(this.yaw) * 38, life: 1.4 });
     }
 
@@ -87,6 +90,7 @@ export class WhisperingFjord extends BaseThreeGame {
           s.mesh.material.emissive.setHex(0xf97316);
           this.shrines++;
           this.warmth = Math.min(100, this.warmth + 35);
+          this.fx3d?.spawn(s.x, 4.0, s.z, { count: 22, color: '#f97316', speed: 12 });
           this.reportScore(this.score + 400);
           if (this.sound?.score) this.sound.score();
         }

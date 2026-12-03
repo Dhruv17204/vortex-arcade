@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class VerdantCrownWildsOfAethel extends BaseThreeGame {
   getControls() {
@@ -31,9 +32,10 @@ export class VerdantCrownWildsOfAethel extends BaseThreeGame {
     this.hp = 100;
     this.arrows = [];
 
+    const turfTex = createSurfaceTexture('turf', 16, 16);
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(220, 220),
-      new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.92 })
+      new THREE.MeshStandardMaterial({ map: turfTex, color: 0x16a34a, roughness: 0.9 })
     );
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
@@ -96,6 +98,7 @@ export class VerdantCrownWildsOfAethel extends BaseThreeGame {
         arrow.position.set(this.px, this.py + 1.4, this.pz);
         arrow.rotation.y = this.yaw;
         this.ctx3d.scene.add(arrow);
+        this.fx3d?.spawn(this.px, this.py + 1.4, this.pz, { count: 8, color: '#facc15', speed: 7, gravity: 2 });
         this.arrows.push({ mesh: arrow, vx: -Math.sin(this.yaw) * 42, vz: -Math.cos(this.yaw) * 42, life: 1.5 });
       } else {
         if (this.py <= 0.05) this.vy = 9;
@@ -132,6 +135,7 @@ export class VerdantCrownWildsOfAethel extends BaseThreeGame {
         if (s.alive && Math.hypot(s.x - a.mesh.position.x, s.z - a.mesh.position.z) < 2.2) {
           s.hp--;
           a.life = 0;
+          this.fx3d?.spawn(s.x, 1.5, s.z, { count: 16, color: '#22d3ee', speed: 10 });
           if (s.hp <= 0) { s.alive = false; s.mesh.visible = false; this.reportScore(this.score + 250); }
         }
       }
