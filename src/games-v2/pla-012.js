@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawParallaxHills, drawBevelBlock, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class MinecartMayhem2D extends BaseCanvas2DGame {
   getControls() {
@@ -29,6 +30,7 @@ export class MinecartMayhem2D extends BaseCanvas2DGame {
     }
     if (this.input.consumePress('Space') && this.jumpY === 0) {
       this.vy = 470; this.sound?.jump?.();
+      this.fx.burst(180, [240, 390][this.track], { count: 8, colors: ['#facc15', '#38bdf8'], speed: 90 });
     }
     if (this.duck > 0) this.duck -= dt;
     if (this.jumpY > 0 || this.vy > 0) {
@@ -40,6 +42,7 @@ export class MinecartMayhem2D extends BaseCanvas2DGame {
     this.speed = Math.min(480, 320 + this.dist * 0.02);
 
     const cartX = 180;
+    this.fx.trail(154, [240, 390][this.track] - this.jumpY - 4, { color: 'rgba(250, 204, 21, 0.35)', size: 4, life: 0.16 });
     for (const h of this.hazards) {
       h.x -= this.speed * dt;
       if (!h.hit && Math.abs(h.x - cartX) < 28 && h.track === this.track) {
@@ -47,6 +50,7 @@ export class MinecartMayhem2D extends BaseCanvas2DGame {
         if (!cleared) {
           h.hit = true;
           this.hp--;
+          this.fx.burst(cartX, [240, 390][this.track] - 20, { count: 14, colors: ['#ef4444', '#f97316'], speed: 150 });
           this.sound?.hit?.();
           if (this.hp <= 0) { this.failGame('Cart derailed!'); return; }
         }
@@ -57,6 +61,8 @@ export class MinecartMayhem2D extends BaseCanvas2DGame {
       if (!g.got && Math.abs(g.x - cartX) < 32 && g.track === this.track) {
         g.got = true;
         this.score += 120;
+        this.fx.burst(g.x, [240, 390][g.track] - 28, { count: 12, colors: ['#facc15', '#ffffff'], speed: 130 });
+        this.fx.floatText(g.x, [240, 390][g.track] - 40, '+120 GOLD!', '#facc15', 15);
         this.sound?.collect?.();
       }
     }
@@ -66,35 +72,45 @@ export class MinecartMayhem2D extends BaseCanvas2DGame {
     }
   }
   draw(ctx) {
-    ctx.fillStyle = '#120d16'; ctx.fillRect(0, 0, this.W, this.H);
+    // Deep Subterranean Mine Cavern & Rock Strata
+    const bg = ctx.createLinearGradient(0, 0, 0, this.H);
+    bg.addColorStop(0, '#0c0a09'); bg.addColorStop(1, '#1c1917');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, this.W, this.H);
+    drawParallaxHills(ctx, this.W, 460, this.dist * 0.35, [{ yBase: 410, amp: 35, freq: 0.008, speed: 0.4, color: '#292524' }]);
+
+    // Dual Elevated Steel Mine Tracks & Timber Ties
     const ys = [240, 390];
-    ctx.strokeStyle = '#78716c'; ctx.lineWidth = 5;
     for (const y of ys) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(this.W, y); ctx.stroke();
+      ctx.fillStyle = '#451a03';
+      for (let tx = -(this.dist % 42); tx < this.W; tx += 42) ctx.fillRect(tx, y - 2, 16, 8);
+      drawBevelBlock(ctx, 0, y - 3, this.W, 6, '#cbd5e1', '#64748b', 0);
     }
+
     for (const g of this.gems) {
       if (g.got || g.x < -30 || g.x > this.W + 30) continue;
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath(); ctx.arc(g.x, ys[g.track] - 28, 10, 0, Math.PI * 2); ctx.fill();
+      drawOrb(ctx, g.x, ys[g.track] - 28, 12, '#fef9c3', '#facc15', '#b45309');
     }
     for (const h of this.hazards) {
       if (h.x < -40 || h.x > this.W + 40) continue;
       const y = ys[h.track];
       if (h.type === 'beam') {
-        ctx.fillStyle = '#b45309'; ctx.fillRect(h.x - 16, y - 78, 32, 42);
+        drawBevelBlock(ctx, h.x - 16, y - 80, 32, 44, '#d97706', '#78350f', 4, '#f59e0b');
       } else {
-        ctx.fillStyle = '#ef4444'; ctx.fillRect(h.x - 14, y - 34, 28, 34);
+        drawBevelBlock(ctx, h.x - 15, y - 36, 30, 36, '#ef4444', '#7f1d1d', 4, '#fca5a5');
       }
     }
+
+    // Steel Minecart + Glowing Headlamp + Wheels
     const cy = ys[this.track] - this.jumpY;
     const ch = this.duck > 0 ? 18 : 30;
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(156, cy - ch, 48, ch);
-    ctx.fillStyle = '#94a3b8';
-    ctx.beginPath(); ctx.arc(168, cy, 8, 0, Math.PI * 2); ctx.arc(192, cy, 8, 0, Math.PI * 2); ctx.fill();
+    drawBevelBlock(ctx, 154, cy - ch - 4, 52, ch, '#38bdf8', '#0284c7', 5, '#bae6fd');
+    drawOrb(ctx, 168, cy, 8, '#cbd5e1', '#64748b', '#0f172a');
+    drawOrb(ctx, 192, cy, 8, '#cbd5e1', '#64748b', '#0f172a');
 
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`MINECART MAYHEM • DIST: ${Math.round(this.dist)}/3600M • HP: ${this.hp} • SCORE: ${Math.round(this.dist * 0.1 + this.score)}`, 20, 30);
+    drawGlassHud(ctx, this.W, 'MINECART MAYHEM', [
+      { label: 'DIST', value: `${Math.round(this.dist)}/3600m`, color: '#38bdf8' },
+      { label: 'HP', value: `${this.hp}/3`, color: '#4ade80' }
+    ], `SCORE ${Math.round(this.dist * 0.1 + this.score)}`);
   }
 }
 export default MinecartMayhem2D;

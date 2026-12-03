@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawNeonGrid, drawBevelBlock, drawOrb, drawCharacterSprite, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class ShadowTwin extends BaseCanvas2DGame {
   getControls() {
@@ -102,6 +103,8 @@ export class ShadowTwin extends BaseCanvas2DGame {
         c.got = true;
         this.score += 150;
         this.reportScore(this.score);
+        this.fx.burst(c.x, c.y, { count: 14, colors: [c.side === 'L' ? '#38bdf8' : '#c084fc', '#ffffff'], speed: 140 });
+        this.fx.floatText(c.x, c.y - 20, '+150', '#facc15', 15);
         this.sound?.collect?.();
       }
     }
@@ -116,16 +119,20 @@ export class ShadowTwin extends BaseCanvas2DGame {
     }
   }
   draw(ctx) {
-    ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, this.W, this.H);
-    ctx.fillStyle = '#111827'; ctx.fillRect(480, 0, 480, this.H);
-    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+    // Dual Light / Shadow Mirrored Sanctuaries
+    ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, 480, this.H);
+    ctx.fillStyle = '#150b24'; ctx.fillRect(480, 0, 480, this.H);
+    drawNeonGrid(ctx, this.W, this.H, 60, 'rgba(56, 189, 248, 0.14)', 0);
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.28)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(480, 0); ctx.lineTo(480, this.H); ctx.stroke();
 
-    ctx.fillStyle = '#334155';
-    for (const p of this.platforms) ctx.fillRect(p.x, p.y, p.w, p.h);
+    for (const p of this.platforms) {
+      const rightSide = p.x >= 480;
+      drawBevelBlock(ctx, p.x, p.y, p.w, p.h, rightSide ? '#6d28d9' : '#1d4ed8', '#1e293b', 4, rightSide ? '#c084fc' : '#38bdf8');
+    }
 
-    ctx.fillStyle = '#ef4444';
     for (const s of this.spikes) {
+      ctx.fillStyle = '#ef4444';
       ctx.beginPath();
       ctx.moveTo(s.x, s.y + s.h);
       ctx.lineTo(s.x + s.w / 2, s.y);
@@ -135,22 +142,26 @@ export class ShadowTwin extends BaseCanvas2DGame {
 
     for (const c of this.crystals) {
       if (c.got) continue;
-      ctx.fillStyle = c.side === 'L' ? '#38bdf8' : '#c084fc';
-      ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, Math.PI * 2); ctx.fill();
+      if (c.side === 'L') drawOrb(ctx, c.x, c.y, 10, '#ffffff', '#38bdf8', '#0284c7');
+      else drawOrb(ctx, c.x, c.y, 10, '#ffffff', '#c084fc', '#6b21a8');
     }
 
     const unlocked = this.crystals.every(c => c.got);
-    ctx.strokeStyle = unlocked ? '#22c55e' : '#64748b'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(this.portals.lx, this.portals.ly, 18, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(this.portals.rx, this.portals.ry, 18, 0, Math.PI * 2); ctx.stroke();
+    for (const [px, py, col] of [[this.portals.lx, this.portals.ly, '#38bdf8'], [this.portals.rx, this.portals.ry, '#c084fc']]) {
+      ctx.strokeStyle = unlocked ? '#4ade80' : col; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(px, py, 20, 0, Math.PI * 2); ctx.stroke();
+      if (unlocked) {
+        ctx.fillStyle = 'rgba(74, 222, 128, 0.25)'; ctx.fill();
+      }
+    }
 
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(this.hero.x - 12, this.hero.y - 30, 24, 30);
-    ctx.fillStyle = '#c084fc';
-    ctx.fillRect(this.shadow.x - 12, this.shadow.y - 30, 24, 30);
+    drawCharacterSprite(ctx, this.hero.x, this.hero.y, { scale: 1.05, bodyCol: '#38bdf8', trimCol: '#facc15', facing: 1, shadow: false });
+    drawCharacterSprite(ctx, this.shadow.x, this.shadow.y, { scale: 1.05, bodyCol: '#c084fc', trimCol: '#f8fafc', facing: -1, shadow: false });
 
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`SHADOW TWIN • STAGE ${this.stage}/2 • CRYSTALS: ${this.crystals.filter(c => c.got).length}/${this.crystals.length} • SCORE: ${this.score}`, 20, 30);
+    drawGlassHud(ctx, this.W, 'SHADOW TWIN', [
+      { label: 'STAGE', value: `${this.stage}/2`, color: '#c084fc' },
+      { label: 'CRYSTALS', value: `${this.crystals.filter(c => c.got).length}/${this.crystals.length}`, color: '#38bdf8' }
+    ], `SCORE ${this.score}`);
   }
 }
 export default ShadowTwin;

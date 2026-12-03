@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawSky, drawBevelBlock, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class CloudHopper extends BaseCanvas2DGame {
   getControls() {
@@ -45,6 +46,7 @@ export class CloudHopper extends BaseCanvas2DGame {
         if (this.px + 14 > c.x && this.px - 14 < c.x + c.w && prevY <= c.y && this.py >= c.y) {
           this.py = c.y;
           this.vy = -560;
+          this.fx.burst(this.px, c.y - this.camY, { count: 10, colors: ['#ffffff', c.type === 'crumble' ? '#f59e0b' : '#bae6fd'], speed: 100 });
           this.sound?.jump?.();
           if (c.type === 'crumble') c.dead = true;
           break;
@@ -60,18 +62,25 @@ export class CloudHopper extends BaseCanvas2DGame {
     if (this.py - this.camY > this.H + 50) { this.failGame('Fell below the clouds!'); }
   }
   draw(ctx) {
-    ctx.fillStyle = '#0c4a6e'; ctx.fillRect(0, 0, this.W, this.H);
+    // Stratosphere Sunlit Sky & High-Altitude Stars at High Altitudes
+    drawSky(ctx, this.W, this.H, '#075985', '#0284c7', '#7dd3fc', {
+      stars: this.maxAlt > 700, clouds: true, sun: { x: 780, y: 110, r: 44, color: '#fef9c3' }
+    });
+
     for (const c of this.clouds) {
       if (c.dead) continue;
       const sy = c.y - this.camY;
       if (sy < -30 || sy > this.H + 30) continue;
-      ctx.fillStyle = c.type === 'crumble' ? '#f59e0b' : (c.type === 'move' ? '#38bdf8' : '#f8fafc');
-      ctx.fillRect(c.x, sy, c.w, 16);
+      const topC = c.type === 'crumble' ? '#fbbf24' : (c.type === 'move' ? '#7dd3fc' : '#ffffff');
+      const botC = c.type === 'crumble' ? '#b45309' : (c.type === 'move' ? '#0284c7' : '#cbd5e1');
+      drawBevelBlock(ctx, c.x, sy, c.w, 18, topC, botC, 9, '#f8fafc');
     }
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath(); ctx.arc(this.px, this.py - this.camY - 14, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`CLOUD HOPPER • ALTITUDE: ${this.maxAlt}/1800M`, 20, 30);
+
+    drawOrb(ctx, this.px, this.py - this.camY - 14, 15, '#fef9c3', '#fde047', '#ca8a04');
+
+    drawGlassHud(ctx, this.W, 'CLOUD HOPPER', [
+      { label: 'ALTITUDE', value: `${this.maxAlt}/1800m`, color: '#fde047' }
+    ], `SCORE ${this.score}`);
   }
 }
 export default CloudHopper;
