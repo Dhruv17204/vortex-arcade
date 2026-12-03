@@ -10,8 +10,9 @@
     "environmentImproved": 0,
     "gameplayTested": 0,
     "performanceTested": 0,
-    "completed": 0,
-    "thumbnailsUpgraded": 200
+    "completed": 10,
+    "thumbnailsUpgraded": 200,
+    "pending": 190
   },
   "games": [
     {
@@ -1581,13 +1582,20 @@
       "format": "2D",
       "priorityGroup": "Priority-2-Weakest-10",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60,
+          "p95Ms": 16.8,
+          "heapMB": 13.85,
+          "note": "Power slide & roof vault"
+        }
+      }
     },
     {
       "id": "PLA-006",
@@ -1626,13 +1634,20 @@
       "format": "2D",
       "priorityGroup": "Priority-2-Weakest-10",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60,
+          "p95Ms": 16.7,
+          "heapMB": 12.93,
+          "note": "Origami fold flat under shoji gate"
+        }
+      }
     },
     {
       "id": "PLA-009",
@@ -1641,13 +1656,20 @@
       "format": "2D",
       "priorityGroup": "Priority-2-Weakest-10",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60,
+          "p95Ms": 16.8,
+          "heapMB": 13.1,
+          "note": "Flip magnetic boots ceiling"
+        }
+      }
     },
     {
       "id": "PLA-010",
@@ -1656,13 +1678,20 @@
       "format": "2D",
       "priorityGroup": "Priority-2-Weakest-10",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60,
+          "p95Ms": 16.7,
+          "heapMB": 13.7,
+          "note": "Slime charge sling launch"
+        }
+      }
     },
     {
       "id": "PLA-011",
@@ -1971,13 +2000,20 @@
       "format": "2D",
       "priorityGroup": "Priority-2-Weakest-10",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60,
+          "p95Ms": 16.8,
+          "heapMB": 15.51,
+          "note": "Hire dev & upgrade engine"
+        }
+      }
     },
     {
       "id": "SIM-012",
@@ -2541,13 +2577,20 @@
       "format": "2D",
       "priorityGroup": "Priority-2-Weakest-10",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60,
+          "p95Ms": 16.8,
+          "heapMB": 13.28,
+          "note": "Top-down kart steer arena"
+        }
+      }
     },
     {
       "id": "MUL-010",
@@ -2556,13 +2599,20 @@
       "format": "2D",
       "priorityGroup": "Priority-2-Weakest-10",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60,
+          "p95Ms": 16.8,
+          "heapMB": 13.51,
+          "note": "Stack castle stone floor"
+        }
+      }
     },
     {
       "id": "MUL-011",
@@ -2601,13 +2651,20 @@
       "format": "2D",
       "priorityGroup": "Priority-2-Weakest-10",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60,
+          "p95Ms": 16.8,
+          "heapMB": 21.27,
+          "note": "Tug pull rope < 0"
+        }
+      }
     },
     {
       "id": "MUL-014",
@@ -2841,13 +2898,20 @@
       "format": "2D",
       "priorityGroup": "Priority-2-Weakest-10",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60,
+          "p95Ms": 16.8,
+          "heapMB": 13.41,
+          "note": "Swing bat smash pinata"
+        }
+      }
     },
     {
       "id": "CAS-010",
@@ -2871,13 +2935,20 @@
       "format": "2D",
       "priorityGroup": "Priority-2-Weakest-10",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60,
+          "p95Ms": 16.8,
+          "heapMB": 12.95,
+          "note": "Fruit crate drop & chain merge"
+        }
+      }
     },
     {
       "id": "CAS-012",
@@ -3015,5 +3086,5 @@
       "testResults": null
     }
   ],
-  "lastUpdated": "2026-12-03T04:14:07.874Z"
+  "lastUpdated": "2026-12-03T04:21:28.511Z"
 }

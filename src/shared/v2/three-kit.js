@@ -274,3 +274,152 @@ export function createVehicleMesh({
 
   return group;
 }
+
+/**
+ * Reusable procedural PBR CanvasTextures for Three.js environments without heavy external assets.
+ * Automatically repeats cleanly and uses hardware anisotropy when supported.
+ */
+export function createSurfaceTexture(kind = 'turf', repeatX = 8, repeatY = 8) {
+  const cv = document.createElement('canvas');
+  cv.width = 256;
+  cv.height = 256;
+  const ctx = cv.getContext('2d');
+
+  if (kind === 'turf') {
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 650; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(74, 222, 128, 0.28)' : 'rgba(6, 78, 59, 0.35)';
+      ctx.fillRect((i * 73) % 254, (i * 139) % 254, 3, 7);
+    }
+  } else if (kind === 'stone') {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    for (let y = 0; y < 256; y += 32) {
+      const off = (y / 32) % 2 === 0 ? 0 : 32;
+      for (let x = -32; x < 256; x += 64) {
+        ctx.fillStyle = ((x + y) % 96 === 0) ? '#475569' : '#3b485b';
+        ctx.fillRect(x + off + 2, y + 2, 60, 28);
+        ctx.strokeRect(x + off, y, 64, 32);
+      }
+    }
+  } else if (kind === 'water') {
+    const g = ctx.createLinearGradient(0, 0, 256, 256);
+    g.addColorStop(0, '#0284c7');
+    g.addColorStop(1, '#0369a1');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.25)';
+    ctx.lineWidth = 2;
+    for (let y = 16; y < 256; y += 28) {
+      ctx.beginPath();
+      for (let x = 0; x <= 256; x += 16) ctx.lineTo(x, y + Math.sin(x * 0.08 + y) * 5);
+      ctx.stroke();
+    }
+  } else if (kind === 'cyber') {
+    ctx.fillStyle = '#090d1a';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 256; i += 32) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.2)';
+    ctx.fillRect(120, 120, 16, 16);
+  } else {
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 420; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(217, 119, 6, 0.28)' : 'rgba(69, 26, 3, 0.35)';
+      ctx.fillRect((i * 89) % 250, (i * 151) % 250, 6, 4);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Lightweight instanced/point 3D particle burst pool cleaned up automatically via disposeThreeScene.
+ */
+export function createThreeParticlePool(scene, maxCount = 180) {
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(maxCount * 3);
+  const colors = new Float32Array(maxCount * 3);
+  const velocities = new Float32Array(maxCount * 3);
+  const life = new Float32Array(maxCount);
+
+  for (let i = 0; i < maxCount; i++) {
+    positions[i * 3 + 1] = -999;
+    life[i] = 0;
+  }
+
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const mat = new THREE.PointsMaterial({
+    size: 0.42,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+  });
+
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  scene.add(points);
+
+  let cursor = 0;
+  const cTmp = new THREE.Color();
+
+  return {
+    points,
+    spawn(x, y, z, { count = 12, color = '#facc15', speed = 6, gravity = 9 } = {}) {
+      cTmp.set(color);
+      for (let i = 0; i < count; i++) {
+        const idx = cursor;
+        cursor = (cursor + 1) % maxCount;
+        const idx3 = idx * 3;
+        positions[idx3] = x + (Math.random() - 0.5) * 0.4;
+        positions[idx3 + 1] = y + (Math.random() - 0.5) * 0.4;
+        positions[idx3 + 2] = z + (Math.random() - 0.5) * 0.4;
+        const a = Math.random() * Math.PI * 2;
+        const spd = speed * (0.4 + Math.random() * 0.7);
+        velocities[idx3] = Math.cos(a) * spd;
+        velocities[idx3 + 1] = (0.35 + Math.random() * 0.8) * spd;
+        velocities[idx3 + 2] = Math.sin(a) * spd;
+        colors[idx3] = cTmp.r;
+        colors[idx3 + 1] = cTmp.g;
+        colors[idx3 + 2] = cTmp.b;
+        life[idx] = 0.5 + Math.random() * 0.35;
+      }
+      geo.attributes.position.needsUpdate = true;
+      geo.attributes.color.needsUpdate = true;
+    },
+    update(dt, gravity = 9.5) {
+      let dirty = false;
+      for (let i = 0; i < maxCount; i++) {
+        if (life[i] <= 0) continue;
+        dirty = true;
+        life[i] -= dt;
+        const i3 = i * 3;
+        if (life[i] <= 0) {
+          positions[i3 + 1] = -999;
+          continue;
+        }
+        velocities[i3 + 1] -= gravity * dt;
+        positions[i3] += velocities[i3] * dt;
+        positions[i3 + 1] += velocities[i3 + 1] * dt;
+        positions[i3 + 2] += velocities[i3 + 2] * dt;
+      }
+      if (dirty) geo.attributes.position.needsUpdate = true;
+    },
+  };
+}

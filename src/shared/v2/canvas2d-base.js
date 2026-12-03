@@ -1,4 +1,5 @@
 import { createInputController } from './canvas-kit.js';
+import { VisualFX } from './visual-fx.js';
 
 export class BaseCanvas2DGame {
   constructor() {
@@ -9,6 +10,7 @@ export class BaseCanvas2DGame {
     this.onGameOver = null;
     this.onStageComplete = null;
     this.input = null;
+    this.fx = new VisualFX();
     this.rafId = 0;
     this.lastTs = 0;
     this.paused = false;
@@ -76,14 +78,19 @@ export class BaseCanvas2DGame {
 
       if (this.input.consumePress('KeyP')) this.togglePause();
       if (this.input.consumePress('KeyR')) {
+        this.fx?.reset();
         this.restart();
         return;
       }
 
       if (!this.paused && !this.ended) {
         this.update(dt);
+        this.fx?.update(dt);
       }
+      const shaken = this.fx ? this.fx.applyShake(this.ctx) : false;
       this.draw(this.ctx);
+      this.fx?.draw(this.ctx);
+      if (shaken) this.ctx.restore();
       if (this.paused) {
         this.drawPauseOverlay(this.ctx);
       }
