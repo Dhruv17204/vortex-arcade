@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class ArchitectOfMirrors extends BaseThreeGame {
   getControls() {
@@ -27,8 +28,9 @@ export class ArchitectOfMirrors extends BaseThreeGame {
     this.history = [];
     this.hintText = '';
 
-    // Start & Goal marble platforms
-    const marbleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 });
+    // Start & Goal carved marble platforms
+    const marbleTex = createSurfaceTexture('stone', 3, 3);
+    const marbleMat = new THREE.MeshStandardMaterial({ map: marbleTex, color: 0xe2e8f0, roughness: 0.35 });
     const startPlat = new THREE.Mesh(new THREE.BoxGeometry(10, 1, 10), marbleMat);
     startPlat.position.set(0, -0.5, 12);
     const goalPlat = new THREE.Mesh(new THREE.BoxGeometry(10, 1, 10), marbleMat);
@@ -91,9 +93,11 @@ export class ArchitectOfMirrors extends BaseThreeGame {
       const p = this.prisms[this.selected];
       p.step = (p.step + 1) % 4;
       p.mesh.rotation.y = p.step * (Math.PI / 2);
+      this.fx3d?.spawn(p.mesh.position.x, 2.4, p.mesh.position.z, { count: 14, color: this.selected === 0 ? '#22d3ee' : '#e879f9', speed: 8 });
     } else {
       this.bridgeStep = (this.bridgeStep + 1) % 2;
       this.bridgeMesh.rotation.y = this.bridgeStep * (Math.PI / 2);
+      this.fx3d?.spawn(0, 1.0, -1, { count: 18, color: '#38bdf8', speed: 10 });
     }
     this.reportScore(this.prisms.filter((x) => x.step === x.target).length * 250 + (this.bridgeStep === 0 ? 300 : 0));
     if (this.sound?.click) this.sound.click();

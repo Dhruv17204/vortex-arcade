@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class ChronosObservatory extends BaseThreeGame {
   getControls() {
@@ -26,10 +27,11 @@ export class ChronosObservatory extends BaseThreeGame {
     this.history = [];
     this.hintText = '';
 
-    // Planetarium marble floor
+    // Planetarium patterned marble floor
+    const floorTex = createSurfaceTexture('stone', 6, 6);
     const floor = new THREE.Mesh(
       new THREE.CylinderGeometry(24, 24, 0.8, 32),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.3 })
+      new THREE.MeshStandardMaterial({ map: floorTex, color: 0x334155, roughness: 0.45, metalness: 0.35 })
     );
     floor.position.y = -0.4;
     scene.add(floor);
@@ -82,6 +84,7 @@ export class ChronosObservatory extends BaseThreeGame {
     d.step = (d.step + 1) % 4;
     d.pointer.rotation.y = d.step * (Math.PI / 2);
     this.movesLeft--;
+    this.fx3d?.spawn(d.x, 2.4, d.z, { count: 16, color: d.step === d.target ? '#4ade80' : '#38bdf8', speed: 9 });
     this.reportScore(this.dials.filter((x) => x.step === x.target).length * 300);
     if (this.sound?.click) this.sound.click();
 
