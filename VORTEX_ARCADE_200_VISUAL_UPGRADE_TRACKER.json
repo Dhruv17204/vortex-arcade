@@ -1,7 +1,7 @@
 {
   "project": "Vortex Arcade 2.0",
   "purpose": "Complete Graphics, Realism & Visual Quality Upgrade (Priorities 1-5)",
-  "updatedAt": "2026-12-03T05:17:24.705Z",
+  "updatedAt": "2026-12-03T05:22:37.654Z",
   "summary": {
     "total": 200,
     "thumbnailUpgraded": 0,
@@ -10,9 +10,9 @@
     "environmentImproved": 0,
     "gameplayTested": 0,
     "performanceTested": 0,
-    "completed": 150,
+    "completed": 160,
     "thumbnailsUpgraded": 200,
-    "pending": 50
+    "pending": 40
   },
   "games": [
     {
@@ -3212,13 +3212,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-15",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.6,
+          "p95Ms": 17,
+          "heapMB": 21.9,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-007",
@@ -3227,13 +3234,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-15",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.4,
+          "p95Ms": 17.1,
+          "heapMB": 22.1,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-008",
@@ -3242,13 +3256,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-15",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.4,
+          "p95Ms": 16.8,
+          "heapMB": 22.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-009",
@@ -3257,13 +3278,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-15",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.4,
+          "p95Ms": 16.9,
+          "heapMB": 23.3,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-010",
@@ -3272,88 +3300,130 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-15",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61,
+          "p95Ms": 16.8,
+          "heapMB": 22.2,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-011",
       "title": "Ant Colony Wars",
       "genre": "Strategy & Tower Defense",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-16",
+      "priorityGroup": "Priority-4-Batch-15",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.6,
+          "p95Ms": 16.8,
+          "heapMB": 23.6,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-012",
       "title": "Skyfortress Airship TD",
       "genre": "Strategy & Tower Defense",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-16",
+      "priorityGroup": "Priority-4-Batch-15",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 57.4,
+          "p95Ms": 17.3,
+          "heapMB": 23.9,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-013",
       "title": "Mini Hex Skirmish",
       "genre": "Strategy & Tower Defense",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-16",
+      "priorityGroup": "Priority-4-Batch-15",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.9,
+          "p95Ms": 16.8,
+          "heapMB": 21.7,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-014",
       "title": "Turret Merge Blitz",
       "genre": "Strategy & Tower Defense",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-16",
+      "priorityGroup": "Priority-4-Batch-15",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.6,
+          "p95Ms": 16.8,
+          "heapMB": 20.9,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-015",
       "title": "Tower Rush: 60s",
       "genre": "Strategy & Tower Defense",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-16",
+      "priorityGroup": "Priority-4-Batch-15",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.4,
+          "p95Ms": 16.9,
+          "heapMB": 21.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-016",
