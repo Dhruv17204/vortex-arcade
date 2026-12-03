@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class DeadzoneQuarantineZero extends BaseThreeGame {
   getControls() {
@@ -7,7 +8,7 @@ export class DeadzoneQuarantineZero extends BaseThreeGame {
   }
 
   getSceneOptions() {
-    return { bg: 0x1e293b, fogColor: 0x0f172a, fogDensity: 0.01, skyColor: 0x94a3b8, groundColor: 0x1e293b, sunColor: 0xfde68a };
+    return { bg: 0x1e293b, fogColor: 0x0f172a, fogDensity: 0.009, skyColor: 0x94a3b8, groundColor: 0x1e293b, sunColor: 0xfde68a };
   }
 
   setupWorld() {
@@ -16,26 +17,54 @@ export class DeadzoneQuarantineZero extends BaseThreeGame {
     this.hp = 100; this.scrap = 0; this.noise = 0;
     this.shots = [];
 
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 }));
+    const roadTex = createSurfaceTexture('stone', 16, 16);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: roadTex, color: 0x334155, roughness: 0.9 }));
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
 
+    // Concrete Quarantine Barricades & Abandoned Ruin Blocks
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+    const warnMat = new THREE.MeshStandardMaterial({ color: 0xeab308 });
+    for (const [wx, wz, ww, wd] of [[-18, 6, 8, 1.8], [18, -8, 8, 1.8], [-22, -22, 10, 6], [24, -26, 10, 8], [0, -38, 28, 3]]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(ww, 3.2, wd), wallMat);
+      b.position.set(wx, 1.6, wz);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.1, 0.35, wd + 0.1), warnMat);
+      stripe.position.set(wx, 2.4, wz);
+      scene.add(b, stripe);
+    }
+
     this.crates = [[-12, 0], [12, -4], [0, -18]].map(([x, z]) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.8, 1.8), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-      m.position.set(x, 0.9, z);
-      scene.add(m);
-      return { mesh: m, x, z, taken: false };
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.7, 1.9), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 }));
+      const band = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.3, 2.0), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      g.add(box, band);
+      g.position.set(x, 0.85, z);
+      scene.add(g);
+      return { mesh: g, x, z, taken: false };
     });
 
     this.zombies = [[-8, -14], [10, -16], [0, -26]].map(([x, z]) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.1, 1.0), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-      m.position.set(x, 1.05, z);
-      scene.add(m);
-      return { mesh: m, x, z, hp: 2, alive: true };
+      const g = new THREE.Group();
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 0.75), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.7 }));
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshStandardMaterial({ color: 0x4ade80 }));
+      head.position.y = 1.0;
+      const arms = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.3, 1.1), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+      arms.position.set(0, 0.4, 0.45);
+      g.add(torso, head, arms);
+      g.position.set(x, 0.9, z);
+      scene.add(g);
+      return { mesh: g, x, z, hp: 2, alive: true };
     });
 
-    this.player = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.0, 1.0), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
-    this.player.position.y = 1;
+    // Armored Tactical Survivor
+    this.player = new THREE.Group();
+    const vest = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.35, 0.75), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5 }));
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    helm.position.y = 0.95;
+    const rifle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 1.4), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    rifle.position.set(0.45, 0.25, -0.6);
+    this.player.add(vest, helm, rifle);
+    this.player.position.y = 0.9;
     scene.add(this.player);
     camera.position.set(0, 11, 24);
   }
@@ -66,6 +95,7 @@ export class DeadzoneQuarantineZero extends BaseThreeGame {
       b.position.set(this.px, 1.3, this.pz);
       this.ctx3d.scene.add(b);
       this.shots.push({ mesh: b, vx: -Math.sin(this.yaw) * 45, vz: -Math.cos(this.yaw) * 45, life: 1.2 });
+      this.fx3d?.spawn(this.px - Math.sin(this.yaw) * 1.2, 1.3, this.pz - Math.cos(this.yaw) * 1.2, { count: 5, color: 0xfacc15, speed: 6 });
       if (this.sound?.hit) this.sound.hit();
     }
 
@@ -74,6 +104,7 @@ export class DeadzoneQuarantineZero extends BaseThreeGame {
       for (const z of this.zombies) {
         if (z.alive && Math.hypot(z.x - s.mesh.position.x, z.z - s.mesh.position.z) < 2.2) {
           z.hp--; s.life = 0;
+          this.fx3d?.spawn(z.x, 1.2, z.z, { count: 10, color: 0x22c55e, speed: 7 });
           if (z.hp <= 0) { z.alive = false; z.mesh.visible = false; this.reportScore(this.score + 250); }
         }
       }

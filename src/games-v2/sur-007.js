@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class SkylineSniperOverwatch extends BaseThreeGame {
   getControls() {
@@ -7,7 +8,7 @@ export class SkylineSniperOverwatch extends BaseThreeGame {
   }
 
   getSceneOptions() {
-    return { bg: 0x090d16, fogColor: 0x0f172a, fogDensity: 0.005, skyColor: 0x38bdf8, groundColor: 0x1e293b, sunColor: 0xe0f2fe };
+    return { bg: 0x090d16, fogColor: 0x0f172a, fogDensity: 0.0045, skyColor: 0x38bdf8, groundColor: 0x1e293b, sunColor: 0xe0f2fe };
   }
 
   setupWorld() {
@@ -16,18 +17,41 @@ export class SkylineSniperOverwatch extends BaseThreeGame {
     this.thermal = false; this.ammo = 8; this.wind = 0.6;
     this.shots = [];
 
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(60, 2, 40), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+    const roofTex = createSurfaceTexture('stone', 6, 4);
+    const roof = new THREE.Mesh(
+      new THREE.BoxGeometry(60, 2, 40),
+      new THREE.MeshStandardMaterial({ map: roofTex, color: 0x334155, roughness: 0.85 })
+    );
     roof.position.set(0, 0, -25);
-    scene.add(roof);
+    const ledge = new THREE.Mesh(new THREE.BoxGeometry(60, 1.2, 0.8), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+    ledge.position.set(0, 1.6, -5.4);
+    scene.add(roof, ledge);
+
+    // Rooftop Vent Units, Radio Antenna & Distant Night City Towers
+    const bldgMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+    const winMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    for (const [bx, bz, bh] of [[-38, -55, 34], [-14, -62, 44], [14, -60, 39], [38, -54, 30]]) {
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(14, bh, 14), bldgMat);
+      tower.position.set(bx, bh * 0.5 - 12, bz);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(14.3, 0.6, 14.3), winMat);
+      band.position.set(bx, bh * 0.4, bz);
+      scene.add(tower, band);
+    }
+    const ac = new THREE.Mesh(new THREE.BoxGeometry(4, 2.2, 3), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+    ac.position.set(-18, 2.1, -18);
+    scene.add(ac);
 
     this.targets = [[-12, 2.5, -24], [0, 2.5, -26], [12, 2.5, -22]].map(([x, y, z]) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.6, 1.4), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.6, 1.4), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 }));
       m.position.set(x, y, z);
       scene.add(m);
       return { mesh: m, x, y, z, alive: true };
     });
 
-    this.reticle = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.8, 16), new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide }));
+    this.reticle = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.85, 24), new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide }));
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.14, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+    this.reticle.add(ring, dot);
     this.reticle.position.set(0, 3, -18);
     scene.add(this.reticle);
     camera.position.set(0, 6, 12);
@@ -60,6 +84,7 @@ export class SkylineSniperOverwatch extends BaseThreeGame {
         if (t.alive && Math.hypot(t.x - s.mesh.position.x, t.z - s.mesh.position.z) < 3.2) {
           t.alive = false; t.mesh.visible = false; s.life = 0;
           this.reportScore(this.score + 400);
+          this.fx3d?.spawn(t.x, t.y, t.z, { count: 16, color: 0xf97316, speed: 9 });
           if (this.sound?.score) this.sound.score();
         }
       }

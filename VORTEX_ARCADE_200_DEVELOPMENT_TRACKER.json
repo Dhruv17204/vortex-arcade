@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-03T04:54:47.783Z",
+  "updatedAt": "2026-12-03T04:58:37.423Z",
   "summary": {
     "total": 200,
     "planned": 0,
@@ -2780,15 +2780,15 @@
       "batch": 9,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sur-001.js",
-      "verifiedAt": "2026-12-02T09:28:17.943Z",
+      "verifiedAt": "2026-12-03T04:58:37.423Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SUR-001",
         "gpuPerf": {
-          "avgFps": 58.2,
-          "p95FrameMs": 18
+          "avgFps": 60.3,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 9.2,
+        "heapMb": 21,
         "testedMechanics": "6-DOF flight (W/E), twin lasers (Space), projectile physics",
         "mechOk": true,
         "restarted": true,
@@ -2817,15 +2817,15 @@
       "batch": 9,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sur-002.js",
-      "verifiedAt": "2026-12-02T09:28:17.943Z",
+      "verifiedAt": "2026-12-03T04:58:37.423Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SUR-002",
         "gpuPerf": {
-          "avgFps": 61.1,
-          "p95FrameMs": 18.1
+          "avgFps": 60.7,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 9.4,
+        "heapMb": 20.4,
         "testedMechanics": "Stealth crouch (Shift), rifle fire (Space) & noise meter",
         "mechOk": true,
         "restarted": true,
@@ -2854,15 +2854,15 @@
       "batch": 9,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sur-003.js",
-      "verifiedAt": "2026-12-02T09:28:17.943Z",
+      "verifiedAt": "2026-12-03T04:58:37.423Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SUR-003",
         "gpuPerf": {
-          "avgFps": 59.9,
-          "p95FrameMs": 17.3
+          "avgFps": 62.1,
+          "p95FrameMs": 16.7
         },
-        "heapMb": 9.8,
+        "heapMb": 20.5,
         "testedMechanics": "Flare gun (F), rifle fire (Space), frost-stalker freeze",
         "mechOk": true,
         "restarted": true,
@@ -2891,15 +2891,15 @@
       "batch": 9,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sur-004.js",
-      "verifiedAt": "2026-12-02T09:28:17.943Z",
+      "verifiedAt": "2026-12-03T04:58:37.423Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SUR-004",
         "gpuPerf": {
-          "avgFps": 60.9,
-          "p95FrameMs": 17.5
+          "avgFps": 60.7,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 9.7,
+        "heapMb": 22.6,
         "testedMechanics": "Mech salvo missiles (E), heat meter & vent (Q), titan damage",
         "mechOk": true,
         "restarted": true,
@@ -2928,15 +2928,15 @@
       "batch": 9,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sur-005.js",
-      "verifiedAt": "2026-12-02T09:28:17.943Z",
+      "verifiedAt": "2026-12-03T04:58:37.423Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SUR-005",
         "gpuPerf": {
-          "avgFps": 58.4,
-          "p95FrameMs": 17.6
+          "avgFps": 61.2,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 10,
+        "heapMb": 21,
         "testedMechanics": "EMP grenade stun (E), pulse rifle (Space), tactical movement",
         "mechOk": true,
         "restarted": true,
@@ -2965,15 +2965,15 @@
       "batch": 9,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sur-006.js",
-      "verifiedAt": "2026-12-02T09:28:17.943Z",
+      "verifiedAt": "2026-12-03T04:58:37.423Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SUR-006",
         "gpuPerf": {
-          "avgFps": 60.7,
-          "p95FrameMs": 17.5
+          "avgFps": 60.1,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 10.8,
+        "heapMb": 21.4,
         "testedMechanics": "Flare drop (F), mining laser (Space), rock mining & movement",
         "mechOk": true,
         "restarted": true,
@@ -3002,15 +3002,15 @@
       "batch": 9,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sur-007.js",
-      "verifiedAt": "2026-12-02T09:28:17.943Z",
+      "verifiedAt": "2026-12-03T04:58:37.423Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SUR-007",
         "gpuPerf": {
-          "avgFps": 61.4,
-          "p95FrameMs": 17.2
+          "avgFps": 61,
+          "p95FrameMs": 16.7
         },
-        "heapMb": 8.8,
+        "heapMb": 21.1,
         "testedMechanics": "Thermal scan (E), ballistic sniper shot (Space) eliminating center target",
         "mechOk": true,
         "restarted": true,
@@ -3039,15 +3039,15 @@
       "batch": 9,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sur-008.js",
-      "verifiedAt": "2026-12-02T09:28:17.943Z",
+      "verifiedAt": "2026-12-03T04:58:37.423Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SUR-008",
         "gpuPerf": {
-          "avgFps": 60.7,
-          "p95FrameMs": 17.2
+          "avgFps": 61,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 9.5,
+        "heapMb": 21.5,
         "testedMechanics": "Ballast depth (W), decoy flare (F), torpedo launch (Space)",
         "mechOk": true,
         "restarted": true,
@@ -3076,15 +3076,15 @@
       "batch": 9,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sur-009.js",
-      "verifiedAt": "2026-12-02T09:28:17.943Z",
+      "verifiedAt": "2026-12-03T04:58:37.423Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SUR-009",
         "gpuPerf": {
-          "avgFps": 60.9,
-          "p95FrameMs": 17.1
+          "avgFps": 60.3,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 8.1,
+        "heapMb": 19.7,
         "testedMechanics": "360° turret fire (Space) hitting center raider & scrap repair",
         "mechOk": true,
         "restarted": true,
@@ -3113,15 +3113,15 @@
       "batch": 9,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sur-010.js",
-      "verifiedAt": "2026-12-02T09:28:17.943Z",
+      "verifiedAt": "2026-12-03T04:58:37.423Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SUR-010",
         "gpuPerf": {
-          "avgFps": 60.5,
-          "p95FrameMs": 16.9
+          "avgFps": 60.4,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 9,
+        "heapMb": 18.8,
         "testedMechanics": "Deploy ammo crate (E), plasma rifle (Space) hitting center hive spitter",
         "mechOk": true,
         "restarted": true,

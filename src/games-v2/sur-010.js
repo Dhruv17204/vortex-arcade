@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawNeonGrid, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class HivePerimeter extends BaseCanvas2DGame {
   getControls() {
@@ -20,7 +21,12 @@ export class HivePerimeter extends BaseCanvas2DGame {
       this.px = Math.max(30, Math.min(this.W - 30, this.px + mx * 210 * dt));
       this.py = Math.max(30, Math.min(this.H - 30, this.py + my * 210 * dt));
     }
-    if (this.input.consumePress('KeyE') && this.crates > 0) { this.crates--; this.ammo += 20; if (this.sound?.score) this.sound.score(); }
+    if (this.input.consumePress('KeyE') && this.crates > 0) {
+      this.crates--; this.ammo += 20;
+      this.fx.burst(this.px, this.py, { count: 14, colors: ['#38bdf8', '#facc15'], speed: 120 });
+      this.fx.floatText(this.px, this.py - 22, '+20 AMMO!', '#38bdf8', 15);
+      if (this.sound?.score) this.sound.score();
+    }
     if (this.input.consumePress('Space') && this.ammo > 0) {
       this.ammo--;
       this.shots.push({ x: this.px, y: this.py, vx: Math.cos(this.facing) * 460, vy: Math.sin(this.facing) * 460, life: 1.5 });
@@ -29,10 +35,17 @@ export class HivePerimeter extends BaseCanvas2DGame {
 
     for (const s of this.shots) {
       s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      this.fx.trail(s.x, s.y, { color: 'rgba(34, 211, 238, 0.55)', size: 5, life: 0.16 });
       for (const sp of this.spitters) {
         if (sp.alive && Math.hypot(sp.x - s.x, sp.y - s.y) < 26) {
           sp.hp--; s.life = 0;
-          if (sp.hp <= 0) { sp.alive = false; this.reportScore(this.score + 350); if (this.sound?.score) this.sound.score(); }
+          this.fx.burst(sp.x, sp.y, { count: 14, colors: ['#4ade80', '#bef264'], speed: 150 });
+          if (sp.hp <= 0) {
+            sp.alive = false;
+            this.reportScore(this.score + 350);
+            this.fx.floatText(sp.x, sp.y - 22, '+350', '#4ade80', 16);
+            if (this.sound?.score) this.sound.score();
+          }
         }
       }
     }
@@ -49,13 +62,41 @@ export class HivePerimeter extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
+    // Sci-Fi Perimeter Steel Deck & Neon Tactical Grid
     ctx.fillStyle = '#090d16';
     ctx.fillRect(0, 0, this.W, this.H);
-    for (const sp of this.spitters) if (sp.alive) { ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(sp.x, sp.y, 16, 0, Math.PI * 2); ctx.fill(); }
-    for (const s of this.shots) { ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(this.px, this.py, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`HIVE PERIMETER • SPITTERS: ${this.spitters.filter((s) => s.alive).length}/3 • AMMO: ${this.ammo} • CRATES: ${this.crates} (E)`, 20, 30);
+    drawNeonGrid(ctx, this.W, this.H, 60, 'rgba(34, 211, 238, 0.18)', 0);
+
+    // Outpost Hazard Perimeter Line
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(24, 58, this.W - 48, this.H - 78);
+
+    // Acidic Bio-Luminescent Hive Spitters
+    for (const sp of this.spitters) {
+      if (!sp.alive) continue;
+      ctx.strokeStyle = '#15803d'; ctx.lineWidth = 3;
+      for (const a of [-0.6, 0.6]) {
+        ctx.beginPath(); ctx.moveTo(sp.x - 18, sp.y + a * 18); ctx.lineTo(sp.x + 18, sp.y - a * 18); ctx.stroke();
+      }
+      drawOrb(ctx, sp.x, sp.y, 17, '#bef264', '#22c55e', '#14532d');
+    }
+
+    for (const s of this.shots) drawOrb(ctx, s.x, s.y, 6, '#ffffff', '#22d3ee', '#0284c7');
+
+    // Armored Colonial Marine + Rifle Aim Barrel
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(this.px, this.py);
+    ctx.lineTo(this.px + Math.cos(this.facing) * 24, this.py + Math.sin(this.facing) * 24);
+    ctx.stroke();
+    drawOrb(ctx, this.px, this.py, 15, '#93c5fd', '#38bdf8', '#1e3a8a');
+
+    drawGlassHud(ctx, this.W, 'HIVE PERIMETER', [
+      { label: 'SPITTERS', value: `${this.spitters.filter((s) => s.alive).length}/3`, color: '#4ade80' },
+      { label: 'AMMO', value: `${this.ammo}`, color: '#22d3ee' },
+      { label: 'CRATES', value: `${this.crates} (E)`, color: '#facc15' }
+    ], `HP ${Math.round(this.hp)}%`);
   }
 }
 
