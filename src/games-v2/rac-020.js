@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawNeonGrid, drawBevelBlock, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class NitroDashMidnight extends BaseCanvas2DGame {
   getControls() {
@@ -6,6 +7,7 @@ export class NitroDashMidnight extends BaseCanvas2DGame {
   }
 
   setupWorld() {
+    this.time = 0;
     this.lanes = [270, 390, 510, 630];
     this.px = 450;
     this.py = 435;
@@ -19,16 +21,20 @@ export class NitroDashMidnight extends BaseCanvas2DGame {
   }
 
   update(dt) {
+    this.time += dt;
     const steer = (this.input.anyDown(['KeyD', 'ArrowRight']) ? 1 : 0) - (this.input.anyDown(['KeyA', 'ArrowLeft']) ? 1 : 0);
     const boosting = this.input.anyDown(['Space', 'ShiftLeft', 'KeyW', 'ArrowUp']) && !this.overheated;
 
     if (boosting) {
       this.speed = Math.min(540, this.speed + 260 * dt);
       this.heat = Math.min(100, this.heat + 34 * dt);
+      this.fx.trail(this.px - 9, this.py + 28, { color: '#22d3ee', size: 5, life: 0.22, vy: 160 });
+      this.fx.trail(this.px + 9, this.py + 28, { color: '#22d3ee', size: 5, life: 0.22, vy: 160 });
       if (this.heat >= 100) this.overheated = true;
     } else {
       this.speed = Math.max(250, this.speed - 140 * dt);
       this.heat = Math.max(0, this.heat - 24 * dt);
+      this.fx.trail(this.px, this.py + 28, { color: '#a855f7', size: 3.5, life: 0.16, vy: 120 });
       if (this.heat < 35) this.overheated = false;
     }
 
@@ -45,6 +51,8 @@ export class NitroDashMidnight extends BaseCanvas2DGame {
     for (const b of this.blocks) {
       b.y += this.speed * dt;
       if (Math.abs(b.x - this.px) < 34 && Math.abs(b.y - this.py) < 28) {
+        this.fx.burst(this.px, this.py, { count: 24, colors: ['#ef4444', '#facc15', '#fff'], speed: 240 });
+        this.fx.shake(8, 0.25);
         this.failGame();
         return;
       }
@@ -58,29 +66,35 @@ export class NitroDashMidnight extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#050816';
-    ctx.fillRect(0, 0, this.W, this.H);
+    const w = this.W, h = this.H;
+    // Cyber night sky + scrolling synthwave neon rails
+    ctx.fillStyle = '#050816'; ctx.fillRect(0, 0, w, h);
+    drawNeonGrid(ctx, w, h, 80, 'rgba(168, 85, 247, 0.22)', this.dist * 0.05);
 
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(210, 0, 540, this.H);
+    drawBevelBlock(ctx, 206, -10, 548, h + 20, '#0f172a', '#020617', 0, '#22d3ee');
+    ctx.fillStyle = '#22d3ee'; ctx.fillRect(202, 0, 6, h); ctx.fillRect(752, 0, 6, h);
 
-    // Neon tunnel rails
-    ctx.fillStyle = '#22d3ee';
-    ctx.fillRect(204, 0, 6, this.H);
-    ctx.fillRect(750, 0, 6, this.H);
+    const scroll = (this.dist * 12) % 44;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)'; ctx.lineWidth = 2;
+    ctx.setLineDash([20, 24]); ctx.lineDashOffset = -scroll;
+    for (const lx of [330, 450, 570]) { ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, h); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
 
     for (const b of this.blocks) {
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(b.x - 24, b.y - 12, 48, 24);
+      drawBevelBlock(ctx, b.x - 24, b.y - 12, 48, 24, '#ef4444', '#7f1d1d', 6, '#fca5a5');
     }
 
-    ctx.fillStyle = this.overheated ? '#f97316' : '#a855f7';
-    ctx.fillRect(this.px - 16, this.py - 26, 32, 52);
+    // Player Neon Hypercar
+    ctx.save(); ctx.translate(this.px, this.py);
+    drawBevelBlock(ctx, -17, -27, 34, 54, this.overheated ? '#f97316' : '#a855f7', '#3b0764', 8, '#22d3ee');
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(-12, -14, 24, 22, 4); ctx.fill();
+    ctx.fillStyle = '#22d3ee'; ctx.fillRect(-13, -27, 8, 4); ctx.fillRect(5, -27, 8, 4);
+    ctx.restore();
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 15px Inter, sans-serif';
-    ctx.fillText(`DIST: ${Math.round(this.dist)}/${this.targetDist}m • ${Math.round(this.speed)} KM/H`, 20, 30);
-    ctx.fillText(`BOOST HEAT: ${Math.round(this.heat)}% ${this.overheated ? '(OVERHEATED!)' : ''}`, 20, 54);
+    drawGlassHud(ctx, w, 'Nitro Dash Midnight', [
+      { text: `${Math.round(this.dist)}/${this.targetDist}m`, color: '#22d3ee' },
+      { text: `Heat ${Math.round(this.heat)}%${this.overheated ? ' HOT!' : ''}`, color: this.overheated ? '#ef4444' : '#a855f7' },
+    ], '[A/D] Lane Switch • [SPACE] Nitro Boost');
   }
 }
 

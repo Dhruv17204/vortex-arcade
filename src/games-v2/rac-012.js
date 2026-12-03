@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createRoadTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createRoadTexture, createSurfaceTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
 
 export class CargoKingsSummitHaul extends BaseThreeGame {
   getControls() {
@@ -28,6 +28,15 @@ export class CargoKingsSummitHaul extends BaseThreeGame {
     this.cargoIntegrity = 100;
     this.cargoTilt = 0;
     this.timeLeft = 92;
+
+    const valleyTex = createSurfaceTexture('turf', 16, 90);
+    const valley = new THREE.Mesh(
+      new THREE.PlaneGeometry(280, this.trackLength + 300),
+      new THREE.MeshStandardMaterial({ map: valleyTex, color: 0x365314, roughness: 0.92 })
+    );
+    valley.rotation.x = -Math.PI / 2;
+    valley.position.set(0, -0.05, -this.trackLength / 2);
+    scene.add(valley);
 
     const roadTex = createRoadTexture({ asphalt: '#44403c', edge: '#f59e0b', dash: '#a8a29e', lanes: 2, repeatY: 95 });
     const road = new THREE.Mesh(
@@ -94,6 +103,9 @@ export class CargoKingsSummitHaul extends BaseThreeGame {
 
     this.truck.position.set(this.x, 0, this.z);
     this.crate.rotation.z = -this.cargoTilt * 0.4;
+    if (this.lowGear && this.speed > 10 && Math.random() < 0.4) {
+      this.fx3d?.spawn(this.x, 0.35, this.z + 2.4, { count: 2, color: '#d97706', speed: 5, gravity: 5 });
+    }
 
     this.ctx3d.camera.position.set(this.x * 0.6, 5.8, this.z + 11.5);
     this.ctx3d.camera.lookAt(this.x * 0.85, 2.0, this.z - 18);

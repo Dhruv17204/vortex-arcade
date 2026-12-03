@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawBevelBlock, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class PocketKartClash extends BaseCanvas2DGame {
   getControls() {
@@ -6,6 +7,7 @@ export class PocketKartClash extends BaseCanvas2DGame {
   }
 
   setupWorld() {
+    this.time = 0;
     this.cx = this.W / 2;
     this.cy = this.H / 2;
     this.rx = 340;
@@ -22,10 +24,14 @@ export class PocketKartClash extends BaseCanvas2DGame {
   }
 
   update(dt) {
+    this.time += dt;
     const gas = this.input.anyDown(['KeyW', 'ArrowUp']);
     const steer = (this.input.anyDown(['KeyD', 'ArrowRight']) ? 1 : 0) - (this.input.anyDown(['KeyA', 'ArrowLeft']) ? 1 : 0);
     if (this.input.consumePress('Space') && this.boostTimer <= 0) {
       this.boostTimer = 1.1;
+      const px = this.cx + Math.cos(this.angle) * (this.rx + this.radOffset);
+      const py = this.cy + Math.sin(this.angle) * (this.ry + this.radOffset);
+      this.fx.burst(px, py, { count: 14, colors: ['#22d3ee', '#facc15'], speed: 160 });
     }
     if (this.boostTimer > 0) this.boostTimer -= dt;
 
@@ -38,15 +44,22 @@ export class PocketKartClash extends BaseCanvas2DGame {
     this.angle = (this.angle + this.speed * dt) % (Math.PI * 2);
     if (this.angle < this.prevAngle) {
       this.laps++;
+      this.fx.floatText(this.cx, this.cy + 140, `LAP ${this.laps}!`, '#4ade80', 18);
       if (this.sound?.score) this.sound.score();
     }
 
     this.aiAngle = (this.aiAngle + (0.95 + this.level * 0.03) * dt) % (Math.PI * 2);
 
+    const px = this.cx + Math.cos(this.angle) * (this.rx + this.radOffset);
+    const py = this.cy + Math.sin(this.angle) * (this.ry + this.radOffset);
+    if (this.boostTimer > 0) this.fx.trail(px, py, { color: '#22d3ee', size: 5, life: 0.22 });
+
     for (const p of this.pads) {
       if (p.active && Math.abs(this.angle - p.a) < 0.14) {
         p.active = false;
         this.boostTimer = 1.4;
+        this.fx.burst(px, py, { count: 18, colors: ['#facc15', '#ffffff'], speed: 180 });
+        this.fx.ring(px, py, { color: '#facc15', maxRadius: 48 });
         if (this.sound?.score) this.sound.score();
       }
     }
@@ -57,52 +70,56 @@ export class PocketKartClash extends BaseCanvas2DGame {
     }
   }
 
+  _drawMicroKart(ctx, x, y, ang, c1, c2) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.roundRect(-14, -10, 30, 22, 6); ctx.fill();
+    drawBevelBlock(ctx, -14, -10, 28, 20, c1, c2, 6, '#fff');
+    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   draw(ctx) {
-    // Tabletop desk mat
-    ctx.fillStyle = '#fef3c7';
-    ctx.fillRect(0, 0, this.W, this.H);
+    const w = this.W, h = this.H;
+    // Warm Wooden Architect Desk Mat with blueprint grid lines
+    ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(180, 83, 9, 0.14)'; ctx.lineWidth = 1.5;
+    for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-    // Track loop
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 84;
-    ctx.beginPath();
-    ctx.ellipse(this.cx, this.cy, this.rx, this.ry, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    // Red/White Cardboard Kerb Track Oval + Asphalt ribbon
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 96; ctx.setLineDash([22, 22]);
+    ctx.beginPath(); ctx.ellipse(this.cx, this.cy, this.rx, this.ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 82;
+    ctx.beginPath(); ctx.ellipse(this.cx, this.cy, this.rx, this.ry, 0, 0, Math.PI * 2); ctx.stroke();
 
-    // Pencil bridge decoration
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(this.cx - 40, this.cy + this.ry - 42, 80, 84);
-
-    // Item pads
-    for (const p of this.pads) {
-      if (!p.active) continue;
-      const px = this.cx + Math.cos(p.a) * this.rx;
-      const py = this.cy + Math.sin(p.a) * this.ry;
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(px, py, 10, 0, Math.PI * 2);
-      ctx.fill();
+    // Giant Wooden Pencil Overpass Bridge & Checkered Finish Line
+    drawBevelBlock(ctx, this.cx - 46, this.cy + this.ry - 48, 92, 96, '#f59e0b', '#b45309', 8, '#fde68a');
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#f8fafc' : '#0f172a';
+      ctx.fillRect(this.cx + this.rx - 40 + i * 13, this.cy - 4, 13, 12);
     }
 
-    // AI Kart
+    // Glowing Star Boost Pads
+    for (const p of this.pads) {
+      if (!p.active) continue;
+      const sx = this.cx + Math.cos(p.a) * this.rx;
+      const sy = this.cy + Math.sin(p.a) * this.ry;
+      drawOrb(ctx, sx, sy, 12 + Math.sin(this.time * 6) * 2, '#fef08a', '#facc15', '#b45309');
+    }
+
     const ax = this.cx + Math.cos(this.aiAngle) * (this.rx - 14);
     const ay = this.cy + Math.sin(this.aiAngle) * (this.ry - 14);
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath();
-    ctx.arc(ax, ay, 11, 0, Math.PI * 2);
-    ctx.fill();
+    this._drawMicroKart(ctx, ax, ay, this.aiAngle, '#ef4444', '#991b1b');
 
-    // Player Kart
     const px = this.cx + Math.cos(this.angle) * (this.rx + this.radOffset);
     const py = this.cy + Math.sin(this.angle) * (this.ry + this.radOffset);
-    ctx.fillStyle = this.boostTimer > 0 ? '#22d3ee' : '#2563eb';
-    ctx.beginPath();
-    ctx.arc(px, py, 12, 0, Math.PI * 2);
-    ctx.fill();
+    this._drawMicroKart(ctx, px, py, this.angle, this.boostTimer > 0 ? '#22d3ee' : '#2563eb', '#1e3a8a');
 
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '800 16px Inter, sans-serif';
-    ctx.fillText(`LAP ${Math.min(this.targetLaps, this.laps + 1)}/${this.targetLaps}`, 20, 30);
+    drawGlassHud(ctx, w, 'Pocket Kart Clash', [
+      { text: `Lap ${Math.min(this.targetLaps, this.laps + 1)}/${this.targetLaps}`, color: '#facc15' },
+      { text: this.boostTimer > 0 ? 'TURBO BOOST!' : 'READY', color: '#22d3ee' },
+    ], '[W] Gas • [A/D] Steer • [SPACE] Power-Slide Boost');
   }
 }
 

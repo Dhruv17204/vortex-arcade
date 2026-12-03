@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class AquaRushArchipelagoGP extends BaseThreeGame {
   getControls() {
@@ -28,9 +29,10 @@ export class AquaRushArchipelagoGP extends BaseThreeGame {
     this.slalomChain = 0;
     this.timeLeft = 78;
 
+    const waterTex = createSurfaceTexture('water', 24, 95);
     const ocean = new THREE.Mesh(
       new THREE.PlaneGeometry(420, this.trackLength + 400),
-      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.18, metalness: 0.45 })
+      new THREE.MeshStandardMaterial({ map: waterTex, color: 0x0ea5e9, roughness: 0.16, metalness: 0.45 })
     );
     ocean.rotation.x = -Math.PI / 2;
     ocean.position.set(0, 0, -this.trackLength / 2);
@@ -95,6 +97,7 @@ export class AquaRushArchipelagoGP extends BaseThreeGame {
 
     if (jump && this.y <= 0.1 && this.speed > 20) {
       this.vy = 8.5;
+      this.fx3d?.spawn(this.x, 0.4, this.z + 2, { count: 14, color: '#e0f2fe', speed: 8 });
       if (this.sound?.jump) this.sound.jump();
     }
     this.vy -= 22 * dt;
@@ -105,6 +108,9 @@ export class AquaRushArchipelagoGP extends BaseThreeGame {
     this.z -= this.speed * dt;
 
     const waveBob = Math.sin(performance.now() * 0.008 + this.z * 0.1) * 0.16;
+    if (this.y <= 0.15 && this.speed > 28 && Math.random() < 0.45) {
+      this.fx3d?.spawn(this.x, 0.25, this.z + 2.6, { count: 2, color: '#bae6fd', speed: 5 });
+    }
     this.boat.position.set(this.x, this.y + waveBob, this.z);
     this.boat.rotation.z = -steer * 0.18;
     this.boat.rotation.x = this.y > 0 ? this.vy * 0.03 : 0.04;
@@ -115,6 +121,7 @@ export class AquaRushArchipelagoGP extends BaseThreeGame {
         b.mesh.material.color.setHex(0x22c55e);
         this.slalomChain++;
         this.speed = Math.min(96, this.speed + 12);
+        this.fx3d?.spawn(this.x, 1.0, this.z, { count: 14, color: '#facc15', speed: 10 });
         if (this.sound?.score) this.sound.score();
       }
     }

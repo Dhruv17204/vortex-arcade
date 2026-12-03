@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawBevelBlock, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class DriftCircuitX extends BaseCanvas2DGame {
   getControls() {
@@ -6,6 +7,7 @@ export class DriftCircuitX extends BaseCanvas2DGame {
   }
 
   setupWorld() {
+    this.time = 0;
     this.cx = this.W / 2;
     this.cy = this.H / 2;
     this.rx = 320;
@@ -16,6 +18,7 @@ export class DriftCircuitX extends BaseCanvas2DGame {
     this.targetPts = 1800 + this.level * 400;
     this.timeLeft = 65;
     this.smoke = [];
+    this.skids = [];
     this.clips = [
       { x: this.cx + this.rx, y: this.cy, r: 44 },
       { x: this.cx - this.rx, y: this.cy, r: 44 },
@@ -24,6 +27,7 @@ export class DriftCircuitX extends BaseCanvas2DGame {
   }
 
   update(dt) {
+    this.time += dt;
     const throttle = this.input.anyDown(['KeyW', 'ArrowUp']);
     const brake = this.input.anyDown(['KeyS', 'ArrowDown']);
     const steer = (this.input.anyDown(['KeyD', 'ArrowRight']) ? 1 : 0) - (this.input.anyDown(['KeyA', 'ArrowLeft']) ? 1 : 0);
@@ -48,7 +52,10 @@ export class DriftCircuitX extends BaseCanvas2DGame {
     if (drifting && Math.abs(steer) > 0 && this.car.speed > 110) {
       this.combo = Math.min(5, this.combo + (inZone ? 1.5 : 0.4) * dt);
       this.driftPts += (inZone ? 220 : 95) * this.combo * dt;
-      this.smoke.push({ x: this.car.x, y: this.car.y, life: 0.6 });
+      this.smoke.push({ x: this.car.x, y: this.car.y, life: 0.65 });
+      if (this.skids.length > 90) this.skids.shift();
+      this.skids.push({ x: this.car.x, y: this.car.y });
+      if (inZone && Math.random() < 0.3) this.fx.trail(this.car.x, this.car.y, { color: '#f43f5e', size: 4, life: 0.25 });
     } else {
       this.combo = Math.max(1, this.combo - 0.5 * dt);
     }
@@ -58,7 +65,6 @@ export class DriftCircuitX extends BaseCanvas2DGame {
 
     this.timeLeft -= dt;
     this.reportScore(this.driftPts);
-
     if (this.driftPts >= this.targetPts) {
       this.finishStage(this.timeLeft > 20 ? 3 : 2);
     } else if (this.timeLeft <= 0) {
@@ -67,55 +73,56 @@ export class DriftCircuitX extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, this.W, this.H);
+    const w = this.W, h = this.H;
+    // Outer circuit turf + floodlit twilight shadows
+    ctx.fillStyle = '#0f291e'; ctx.fillRect(0, 0, w, h);
 
-    // Oval proving track
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 86;
-    ctx.beginPath();
-    ctx.ellipse(this.cx, this.cy, this.rx, this.ry, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    // Track kerbs & asphalt oval
+    ctx.lineWidth = 98; ctx.setLineDash([24, 24]);
+    ctx.strokeStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(this.cx, this.cy, this.rx, this.ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineDashOffset = 24;
+    ctx.strokeStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(this.cx, this.cy, this.rx, this.ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
 
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([14, 14]);
-    ctx.beginPath();
-    ctx.ellipse(this.cx, this.cy, this.rx, this.ry, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 84;
+    ctx.beginPath(); ctx.ellipse(this.cx, this.cy, this.rx, this.ry, 0, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.strokeStyle = '#facc15aa'; ctx.lineWidth = 3; ctx.setLineDash([14, 14]);
+    ctx.beginPath(); ctx.ellipse(this.cx, this.cy, this.rx, this.ry, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Clipping zones
+    // Skid marks
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    for (const sk of this.skids) ctx.fillRect(sk.x - 2, sk.y - 2, 5, 5);
+
+    // Animated glowing Clipping Zones
     for (const c of this.clips) {
+      const pulse = c.r + Math.sin(this.time * 6) * 4;
       ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(c.x, c.y, pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5; ctx.stroke();
     }
 
     for (const s of this.smoke) {
-      ctx.fillStyle = `rgba(226,232,240,${s.life * 0.5})`;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, (1 - s.life) * 14 + 4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = `rgba(226,232,240,${s.life * 0.55})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, (1 - s.life) * 16 + 5, 0, Math.PI * 2); ctx.fill();
     }
 
+    // Detailed top-down drift coupe
     ctx.save();
     ctx.translate(this.car.x, this.car.y);
     ctx.rotate(this.car.angle + this.car.drift);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(-16, -9, 32, 18);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-4, -7, 14, 14);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.roundRect(-20, -10, 40, 22, 6); ctx.fill();
+    drawBevelBlock(ctx, -20, -11, 38, 22, '#38bdf8', '#0284c7', 6, '#e0f2fe');
+    ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.roundRect(-6, -8, 16, 16, 4); ctx.fill();
+    ctx.fillStyle = '#fef08a'; ctx.fillRect(15, -9, 4, 5); ctx.fillRect(15, 4, 4, 5);
     ctx.restore();
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 15px Inter, sans-serif';
-    ctx.fillText(`DRIFT: ${Math.round(this.driftPts)} / ${this.targetPts} (x${this.combo.toFixed(1)})`, 20, 30);
-    ctx.fillText(`TIME: ${Math.max(0, this.timeLeft).toFixed(1)}s`, this.W - 140, 30);
+    drawGlassHud(ctx, w, 'Drift Circuit X', [
+      { text: `${Math.round(this.driftPts)} / ${this.targetPts}`, color: '#f43f5e' },
+      { text: `Combo x${this.combo.toFixed(1)}`, color: '#facc15' },
+      { text: `${Math.max(0, this.timeLeft).toFixed(1)}s`, color: '#38bdf8' },
+    ], '[W] Gas • [SPACE + A/D] Clip-Zone Drift');
   }
 }
 
