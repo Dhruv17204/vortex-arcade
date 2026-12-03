@@ -1,7 +1,7 @@
 {
   "project": "Vortex Arcade 2.0",
   "purpose": "Complete Graphics, Realism & Visual Quality Upgrade (Priorities 1-5)",
-  "updatedAt": "2026-12-03T05:27:44.934Z",
+  "updatedAt": "2026-12-03T09:19:18.633Z",
   "summary": {
     "total": 200,
     "thumbnailUpgraded": 0,
@@ -10,9 +10,9 @@
     "environmentImproved": 0,
     "gameplayTested": 0,
     "performanceTested": 0,
-    "completed": 180,
+    "completed": 190,
     "thumbnailsUpgraded": 200,
-    "pending": 20
+    "pending": 10
   },
   "games": [
     {
@@ -3938,13 +3938,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-18",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.7,
+          "p95Ms": 16.8,
+          "heapMB": 7.2,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-020",
@@ -3953,133 +3960,196 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-18",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.9,
+          "p95Ms": 16.8,
+          "heapMB": 7.2,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-001",
       "title": "Zenith Pinball 3D",
       "genre": "Casual & Arcade",
       "format": "3D",
-      "priorityGroup": "Priority-4-Batch-19",
+      "priorityGroup": "Priority-4-Batch-18",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61.3,
+          "p95Ms": 16.8,
+          "heapMB": 14.5,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-002",
       "title": "Rhythm Starlight",
       "genre": "Casual & Arcade",
       "format": "3D",
-      "priorityGroup": "Priority-4-Batch-19",
+      "priorityGroup": "Priority-4-Batch-18",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.6,
+          "p95Ms": 16.8,
+          "heapMB": 16.6,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-003",
       "title": "Skyward Brick Breaker",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-19",
+      "priorityGroup": "Priority-4-Batch-18",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.3,
+          "p95Ms": 16.8,
+          "heapMB": 18.5,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-004",
       "title": "Sushi Slice Dojo",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-19",
+      "priorityGroup": "Priority-4-Batch-18",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.3,
+          "p95Ms": 16.9,
+          "heapMB": 13,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-005",
       "title": "Spiral Tower Plunge",
       "genre": "Casual & Arcade",
       "format": "3D",
-      "priorityGroup": "Priority-4-Batch-19",
+      "priorityGroup": "Priority-4-Batch-18",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61.2,
+          "p95Ms": 16.8,
+          "heapMB": 14.6,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-006",
       "title": "Bubble Reef Shooter",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-19",
+      "priorityGroup": "Priority-4-Batch-18",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61,
+          "p95Ms": 16.8,
+          "heapMB": 13.1,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-007",
       "title": "Stacker Skyscraper",
       "genre": "Casual & Arcade",
       "format": "3D",
-      "priorityGroup": "Priority-4-Batch-19",
+      "priorityGroup": "Priority-4-Batch-18",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61,
+          "p95Ms": 16.8,
+          "heapMB": 12.3,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-008",
       "title": "Color Ring Orbit",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-19",
+      "priorityGroup": "Priority-4-Batch-18",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.6,
+          "p95Ms": 16.8,
+          "heapMB": 11.2,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-009",

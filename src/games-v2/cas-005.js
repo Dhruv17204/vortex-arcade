@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class SpiralTowerPlunge extends BaseThreeGame {
   getControls() {
@@ -10,15 +11,20 @@ export class SpiralTowerPlunge extends BaseThreeGame {
   }
   setupWorld() {
     const { scene, camera } = this.ctx3d;
+    const stoneTex = createSurfaceTexture('stone', 4, 8);
     this.tower = new THREE.Group();
     scene.add(this.tower);
+    // Central core spire column
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 24, 16), new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x475569, roughness: 0.7 }));
+    core.position.y = -8;
+    this.tower.add(core);
     for (let i = 0; i < 6; i++) {
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.4, 16, 1, false, 0, Math.PI * 1.4), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xa855f7 }));
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 4.1, 0.45, 24, 1, false, 0, Math.PI * 1.4), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xa855f7, emissive: i % 2 === 0 ? 0x075985 : 0x581c87, emissiveIntensity: 0.35, roughness: 0.35 }));
       disc.position.y = -i * 3;
       disc.rotation.y = i * 1.1;
       this.tower.add(disc);
     }
-    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.35, metalness: 0.3, roughness: 0.2 }));
     this.by = 2; this.vy = 0; this.floors = 0;
     scene.add(this.ball);
     camera.position.set(0, 6, 13); camera.lookAt(0, 0, 0);
@@ -32,8 +38,10 @@ export class SpiralTowerPlunge extends BaseThreeGame {
       const ang = ((this.tower.rotation.y + this.floors * 1.1) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
       if (ang > Math.PI * 1.2 || rot !== 0) {
         this.floors++; this.sound?.collect?.();
+        this.fx3d?.spawn(0, this.by, 2.2, { count: 16, color: 0x38bdf8, speed: 6 });
       } else {
         this.by = floorY; this.vy = 6.5; this.sound?.jump?.();
+        this.fx3d?.spawn(0, floorY, 2.2, { count: 6, color: 0xfacc15, speed: 4 });
       }
     }
     this.ball.position.set(0, this.by, 2.2);
