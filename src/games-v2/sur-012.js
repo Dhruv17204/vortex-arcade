@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawSky, drawBevelBlock, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class SolarFlareStation9 extends BaseCanvas2DGame {
   getControls() {
@@ -18,12 +19,16 @@ export class SolarFlareStation9 extends BaseCanvas2DGame {
       this.shots.push({ x: this.px, y: this.py, vx: Math.cos(this.ang) * 460, vy: Math.sin(this.ang) * 460, life: 1.4 });
       this.vx -= Math.cos(this.ang) * 140;
       this.vy -= Math.sin(this.ang) * 140;
+      this.fx.burst(this.px, this.py, { count: 7, colors: ['#38bdf8', '#facc15'], speed: 95 });
       if (this.sound?.hit) this.sound.hit();
     }
     if (this.input.consumePress('KeyE')) {
       for (const b of this.breaches) {
         if (!b.sealed && Math.hypot(b.x - this.px, b.y - this.py) < 55) {
-          b.sealed = true; this.reportScore(this.score + 350); if (this.sound?.score) this.sound.score();
+          b.sealed = true; this.reportScore(this.score + 350);
+          this.fx.burst(b.x, b.y, { count: 16, colors: ['#4ade80', '#38bdf8'], speed: 140 });
+          this.fx.floatText(b.x, b.y - 20, 'SEALED +350', '#4ade80', 15);
+          if (this.sound?.score) this.sound.score();
         }
       }
     }
@@ -33,9 +38,12 @@ export class SolarFlareStation9 extends BaseCanvas2DGame {
 
     for (const s of this.shots) {
       s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      this.fx.trail(s.x, s.y, { color: 'rgba(56, 189, 248, 0.5)', size: 4, life: 0.16 });
       for (const d of this.drones) {
         if (d.alive && Math.hypot(d.x - s.x, d.y - s.y) < 24) {
-          d.hp--; s.life = 0; if (d.hp <= 0) { d.alive = false; this.reportScore(this.score + 300); }
+          d.hp--; s.life = 0;
+          this.fx.burst(d.x, d.y, { count: 14, colors: ['#f97316', '#ef4444', '#facc15'], speed: 150 });
+          if (d.hp <= 0) { d.alive = false; this.reportScore(this.score + 300); }
         }
       }
     }
@@ -44,15 +52,35 @@ export class SolarFlareStation9 extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, this.W, this.H);
-    for (const b of this.breaches) { ctx.fillStyle = b.sealed ? '#22c55e' : '#f97316'; ctx.fillRect(b.x - 16, b.y - 16, 32, 32); }
-    for (const d of this.drones) if (d.alive) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(d.x, d.y, 14, 0, Math.PI * 2); ctx.fill(); }
-    for (const s of this.shots) { ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill(); }
+    // Space Station Bay with Solar Flare Starfield Backdrop
+    drawSky(ctx, this.W, this.H, '#020617', '#0f172a', '#1e1b4b', { stars: true, sun: { x: 800, y: 120, r: 52, color: '#f97316' } });
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)'; ctx.lineWidth = 2;
+    ctx.strokeRect(36, 56, this.W - 72, this.H - 76);
+
+    // Hull Breaches (Hazard vs Welded Seal)
+    for (const b of this.breaches) {
+      drawBevelBlock(ctx, b.x - 19, b.y - 19, 38, 38, b.sealed ? '#4ade80' : '#f97316', b.sealed ? '#15803d' : '#9a3412', 6, '#fde68a');
+    }
+    // Rogue Security Drones with Sensor Halos
+    for (const d of this.drones) {
+      if (!d.alive) continue;
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(d.x, d.y, 20, 0, Math.PI * 2); ctx.stroke();
+      drawOrb(ctx, d.x, d.y, 14, '#fca5a5', '#ef4444', '#7f1d1d');
+    }
+    for (const s of this.shots) drawOrb(ctx, s.x, s.y, 5.5, '#ffffff', '#38bdf8', '#0284c7');
+
+    // Zero-G Astronaut EVA Suit + Jet Pack + Thruster Cannon
     ctx.save(); ctx.translate(this.px, this.py); ctx.rotate(this.ang);
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(-14, -10, 28, 20);
+    drawBevelBlock(ctx, -16, -12, 32, 24, '#f8fafc', '#94a3b8', 7, '#38bdf8');
+    ctx.fillStyle = '#0284c7'; ctx.fillRect(4, -5, 10, 10);
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(14, -2, 10, 4);
     ctx.restore();
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`SOLAR FLARE STATION 9 • BREACHES: ${this.breaches.filter((b) => !b.sealed).length} • DRONES: ${this.drones.filter((d) => d.alive).length}`, 20, 30);
+
+    drawGlassHud(ctx, this.W, 'SOLAR FLARE STATION 9', [
+      { label: 'BREACHES', value: `${this.breaches.filter((b) => !b.sealed).length} OPEN`, color: '#f97316' },
+      { label: 'DRONES', value: `${this.drones.filter((d) => d.alive).length} LEFT`, color: '#ef4444' }
+    ], `SCORE ${this.score}`);
   }
 }
 
