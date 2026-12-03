@@ -1,7 +1,7 @@
 {
   "project": "Vortex Arcade 2.0",
   "purpose": "Complete Graphics, Realism & Visual Quality Upgrade (Priorities 1-5)",
-  "updatedAt": "2026-12-03T05:14:56.085Z",
+  "updatedAt": "2026-12-03T05:17:24.705Z",
   "summary": {
     "total": 200,
     "thumbnailUpgraded": 0,
@@ -10,9 +10,9 @@
     "environmentImproved": 0,
     "gameplayTested": 0,
     "performanceTested": 0,
-    "completed": 140,
+    "completed": 150,
     "thumbnailsUpgraded": 200,
-    "pending": 60
+    "pending": 50
   },
   "games": [
     {
@@ -2992,13 +2992,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-14",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.5,
+          "p95Ms": 16.8,
+          "heapMB": 27.6,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SIM-017",
@@ -3007,13 +3014,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-14",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.5,
+          "p95Ms": 17.2,
+          "heapMB": 28.2,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SIM-018",
@@ -3022,13 +3036,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-14",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.5,
+          "p95Ms": 16.9,
+          "heapMB": 21.2,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SIM-019",
@@ -3037,13 +3058,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-14",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.4,
+          "p95Ms": 16.9,
+          "heapMB": 20.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SIM-020",
@@ -3052,88 +3080,130 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-14",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.9,
+          "p95Ms": 17,
+          "heapMB": 21.5,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-001",
       "title": "Bastion of the Ancients",
       "genre": "Strategy & Tower Defense",
       "format": "3D",
-      "priorityGroup": "Priority-4-Batch-15",
+      "priorityGroup": "Priority-4-Batch-14",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.5,
+          "p95Ms": 16.8,
+          "heapMB": 27.4,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-002",
       "title": "Solaris Fleet Command",
       "genre": "Strategy & Tower Defense",
       "format": "3D",
-      "priorityGroup": "Priority-4-Batch-15",
+      "priorityGroup": "Priority-4-Batch-14",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.4,
+          "p95Ms": 17.2,
+          "heapMB": 23.5,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-003",
       "title": "Crown & Banner: Hex",
       "genre": "Strategy & Tower Defense",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-15",
+      "priorityGroup": "Priority-4-Batch-14",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.3,
+          "p95Ms": 17,
+          "heapMB": 24.5,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-004",
       "title": "Mecha Bastion: Grid",
       "genre": "Strategy & Tower Defense",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-15",
+      "priorityGroup": "Priority-4-Batch-14",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61,
+          "p95Ms": 17,
+          "heapMB": 24.2,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-005",
       "title": "Corsair Armada: Tactics",
       "genre": "Strategy & Tower Defense",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-15",
+      "priorityGroup": "Priority-4-Batch-14",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61,
+          "p95Ms": 17.3,
+          "heapMB": 22,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "STR-006",

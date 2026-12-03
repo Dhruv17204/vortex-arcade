@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-03T05:13:24.964Z",
+  "updatedAt": "2026-12-03T05:16:34.340Z",
   "summary": {
     "total": 200,
     "planned": 0,
@@ -4630,13 +4630,13 @@
       "batch": 14,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sim-011.js",
-      "verifiedAt": "2026-12-03T05:13:24.964Z",
+      "verifiedAt": "2026-12-03T05:16:14.282Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SIM-011",
         "gpuPerf": {
-          "avgFps": 60.5,
-          "p95FrameMs": 17.1
+          "avgFps": 61.1,
+          "p95FrameMs": 16.9
         },
         "heapMb": 23.5,
         "testedMechanics": "Hire artist (1) + upgrade engine (2) + dev progress",
@@ -4667,7 +4667,7 @@
       "batch": 14,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sim-012.js",
-      "verifiedAt": "2026-12-03T05:13:24.964Z",
+      "verifiedAt": "2026-12-03T05:16:14.282Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SIM-012",
@@ -4675,7 +4675,7 @@
           "avgFps": 61,
           "p95FrameMs": 16.8
         },
-        "heapMb": 23.3,
+        "heapMb": 24.4,
         "testedMechanics": "Water bomber drop (1) + firebreak (Space)",
         "mechOk": true,
         "restarted": true,
@@ -4704,15 +4704,15 @@
       "batch": 14,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sim-013.js",
-      "verifiedAt": "2026-12-03T05:13:24.964Z",
+      "verifiedAt": "2026-12-03T05:16:14.282Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SIM-013",
         "gpuPerf": {
-          "avgFps": 60.4,
-          "p95FrameMs": 17
+          "avgFps": 60.9,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 20.7,
+        "heapMb": 25.3,
         "testedMechanics": "Espresso + Milk (1,2) + serve order (Space)",
         "mechOk": true,
         "restarted": true,
@@ -4741,15 +4741,15 @@
       "batch": 14,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sim-014.js",
-      "verifiedAt": "2026-12-03T05:13:24.964Z",
+      "verifiedAt": "2026-12-03T05:16:14.282Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SIM-014",
         "gpuPerf": {
-          "avgFps": 60.9,
-          "p95FrameMs": 16.8
+          "avgFps": 60.5,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 21.5,
+        "heapMb": 26.1,
         "testedMechanics": "Scan produce/dairy (1,2) + bag items (Space)",
         "mechOk": true,
         "restarted": true,
@@ -4778,15 +4778,15 @@
       "batch": 14,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sim-015.js",
-      "verifiedAt": "2026-12-03T05:13:24.964Z",
+      "verifiedAt": "2026-12-03T05:16:14.282Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SIM-015",
         "gpuPerf": {
-          "avgFps": 60.7,
-          "p95FrameMs": 16.8
+          "avgFps": 60.4,
+          "p95FrameMs": 17
         },
-        "heapMb": 20.3,
+        "heapMb": 26.8,
         "testedMechanics": "Select sushi type (2) + place plate on belt (Space)",
         "mechOk": true,
         "restarted": true,
@@ -4815,15 +4815,15 @@
       "batch": 14,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sim-016.js",
-      "verifiedAt": "2026-12-03T05:13:24.964Z",
+      "verifiedAt": "2026-12-03T05:16:14.282Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SIM-016",
         "gpuPerf": {
-          "avgFps": 60.4,
-          "p95FrameMs": 16.9
+          "avgFps": 60.5,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 20.8,
+        "heapMb": 27.6,
         "testedMechanics": "Foam/Brush/Dry cycle (1,2,3) + advance car (Space)",
         "mechOk": true,
         "restarted": true,
@@ -4852,15 +4852,15 @@
       "batch": 14,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sim-017.js",
-      "verifiedAt": "2026-12-03T05:13:24.964Z",
+      "verifiedAt": "2026-12-03T05:16:14.282Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SIM-017",
         "gpuPerf": {
-          "avgFps": 60.4,
-          "p95FrameMs": 16.8
+          "avgFps": 60.5,
+          "p95FrameMs": 17.2
         },
-        "heapMb": 21.4,
+        "heapMb": 28.2,
         "testedMechanics": "Route parcels to Local/Express bins (1,2)",
         "mechOk": true,
         "restarted": true,
@@ -4889,15 +4889,15 @@
       "batch": 14,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sim-018.js",
-      "verifiedAt": "2026-12-03T05:13:24.964Z",
+      "verifiedAt": "2026-12-03T05:16:14.282Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SIM-018",
         "gpuPerf": {
-          "avgFps": 60.3,
-          "p95FrameMs": 17.1
+          "avgFps": 60.5,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 21.6,
+        "heapMb": 21.2,
         "testedMechanics": "Pull baked pizza in green zone (1)",
         "mechOk": true,
         "restarted": true,
@@ -4926,15 +4926,15 @@
       "batch": 14,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sim-019.js",
-      "verifiedAt": "2026-12-03T05:13:24.964Z",
+      "verifiedAt": "2026-12-03T05:16:14.282Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SIM-019",
         "gpuPerf": {
-          "avgFps": 61,
-          "p95FrameMs": 17
+          "avgFps": 60.4,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 22.3,
+        "heapMb": 20.8,
         "testedMechanics": "Feed lions/penguins enclosures (1,2)",
         "mechOk": true,
         "restarted": true,
@@ -4963,15 +4963,15 @@
       "batch": 14,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/sim-020.js",
-      "verifiedAt": "2026-12-03T05:13:24.964Z",
+      "verifiedAt": "2026-12-03T05:16:14.282Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SIM-020",
         "gpuPerf": {
-          "avgFps": 60.7,
-          "p95FrameMs": 17.1
+          "avgFps": 60.9,
+          "p95FrameMs": 17
         },
-        "heapMb": 20.8,
+        "heapMb": 21.5,
         "testedMechanics": "Toggle substation reroute node 2 (2)",
         "mechOk": true,
         "restarted": true,
@@ -5000,15 +5000,15 @@
       "batch": 15,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/str-001.js",
-      "verifiedAt": "2026-12-02T15:34:41.618Z",
+      "verifiedAt": "2026-12-03T05:16:34.340Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "STR-001",
         "gpuPerf": {
-          "avgFps": 61.6,
-          "p95FrameMs": 16.7
+          "avgFps": 60.5,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 9.4,
+        "heapMb": 27.4,
         "testedMechanics": "3D arcane tower placement (1) + bastion pulse (Space)",
         "mechOk": true,
         "restarted": true,
@@ -5037,15 +5037,15 @@
       "batch": 15,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/str-002.js",
-      "verifiedAt": "2026-12-02T15:34:41.618Z",
+      "verifiedAt": "2026-12-03T05:16:34.340Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "STR-002",
         "gpuPerf": {
-          "avgFps": 60.8,
-          "p95FrameMs": 16.8
+          "avgFps": 60.4,
+          "p95FrameMs": 17.2
         },
-        "heapMb": 9.1,
+        "heapMb": 23.5,
         "testedMechanics": "3D fleet stance switch (1) + broadside salvo (Space)",
         "mechOk": true,
         "restarted": true,
@@ -5074,15 +5074,15 @@
       "batch": 15,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/str-003.js",
-      "verifiedAt": "2026-12-02T15:34:41.618Z",
+      "verifiedAt": "2026-12-03T05:16:34.340Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "STR-003",
         "gpuPerf": {
-          "avgFps": 60.8,
-          "p95FrameMs": 16.8
+          "avgFps": 60.3,
+          "p95FrameMs": 17
         },
-        "heapMb": 9.9,
+        "heapMb": 24.5,
         "testedMechanics": "Hex tactical cursor move (D) + squad attack (Space)",
         "mechOk": true,
         "restarted": true,
@@ -5111,15 +5111,15 @@
       "batch": 15,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/str-004.js",
-      "verifiedAt": "2026-12-02T15:34:41.618Z",
+      "verifiedAt": "2026-12-03T05:16:34.340Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "STR-004",
         "gpuPerf": {
-          "avgFps": 60.9,
-          "p95FrameMs": 16.8
+          "avgFps": 61,
+          "p95FrameMs": 17
         },
-        "heapMb": 10.7,
+        "heapMb": 24.2,
         "testedMechanics": "Deploy mecha unit (1) + overcharge salvo (Space)",
         "mechOk": true,
         "restarted": true,
@@ -5148,15 +5148,15 @@
       "batch": 15,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/str-005.js",
-      "verifiedAt": "2026-12-02T15:34:41.618Z",
+      "verifiedAt": "2026-12-03T05:16:34.340Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "STR-005",
         "gpuPerf": {
-          "avgFps": 60.8,
-          "p95FrameMs": 16.9
+          "avgFps": 61,
+          "p95FrameMs": 17.3
         },
-        "heapMb": 7.1,
+        "heapMb": 22,
         "testedMechanics": "Naval helm sail (W) + broadside cannon range check (Space)",
         "mechOk": true,
         "restarted": true,
@@ -5185,15 +5185,15 @@
       "batch": 15,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/str-006.js",
-      "verifiedAt": "2026-12-02T15:34:41.618Z",
+      "verifiedAt": "2026-12-03T05:16:34.340Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "STR-006",
         "gpuPerf": {
-          "avgFps": 61,
-          "p95FrameMs": 16.8
+          "avgFps": 60.8,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 7.7,
+        "heapMb": 21,
         "testedMechanics": "Ballista volley (Space) damaging siege raiders",
         "mechOk": true,
         "restarted": true,
@@ -5222,15 +5222,15 @@
       "batch": 15,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/str-007.js",
-      "verifiedAt": "2026-12-02T15:34:41.618Z",
+      "verifiedAt": "2026-12-03T05:16:34.340Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "STR-007",
         "gpuPerf": {
-          "avgFps": 60.8,
-          "p95FrameMs": 16.8
+          "avgFps": 61,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 8.5,
+        "heapMb": 21.7,
         "testedMechanics": "Drone swarm formation toggle (E) + move (D)",
         "mechOk": true,
         "restarted": true,
@@ -5259,15 +5259,15 @@
       "batch": 15,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/str-008.js",
-      "verifiedAt": "2026-12-02T15:34:41.618Z",
+      "verifiedAt": "2026-12-03T05:16:34.340Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "STR-008",
         "gpuPerf": {
-          "avgFps": 60.6,
-          "p95FrameMs": 16.8
+          "avgFps": 60.8,
+          "p95FrameMs": 17.1
         },
-        "heapMb": 8.4,
+        "heapMb": 21.7,
         "testedMechanics": "Arm dungeon trap (1) + trigger trap (Space)",
         "mechOk": true,
         "restarted": true,
@@ -5296,15 +5296,15 @@
       "batch": 15,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/str-009.js",
-      "verifiedAt": "2026-12-02T15:34:41.618Z",
+      "verifiedAt": "2026-12-03T05:16:34.340Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "STR-009",
         "gpuPerf": {
-          "avgFps": 61,
-          "p95FrameMs": 16.8
+          "avgFps": 60.5,
+          "p95FrameMs": 17
         },
-        "heapMb": 9,
+        "heapMb": 22.3,
         "testedMechanics": "Deploy rifle squad (1) + artillery barrage (Space)",
         "mechOk": true,
         "restarted": true,
@@ -5333,15 +5333,15 @@
       "batch": 15,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/str-010.js",
-      "verifiedAt": "2026-12-02T15:34:41.618Z",
+      "verifiedAt": "2026-12-03T05:16:34.340Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "STR-010",
         "gpuPerf": {
-          "avgFps": 60.8,
-          "p95FrameMs": 16.8
+          "avgFps": 60.4,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 7.5,
+        "heapMb": 21.1,
         "testedMechanics": "Cast elemental counter Fireball vs Frost (1)",
         "mechOk": true,
         "restarted": true,

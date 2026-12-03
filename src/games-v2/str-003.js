@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class CrownAndBannerHex extends BaseCanvas2DGame {
   getControls() {
@@ -18,30 +19,57 @@ export class CrownAndBannerHex extends BaseCanvas2DGame {
     if (this.input.consumePress('Space')) {
       this.units[0].x = this.cx; this.units[0].y = this.cy;
       const e = this.enemies.find(en => en.hp > 0 && Math.abs(en.x - this.cx) <= 1 && Math.abs(en.y - this.cy) <= 1);
-      if (e) { e.hp -= 10; this.kills++; this.sound?.collect?.(); }
-      else this.sound?.click?.();
+      if (e) {
+        e.hp -= 10; this.kills++; this.sound?.collect?.();
+        const px = 140 + e.x * 115 + (e.y % 2) * 50;
+        const py = 160 + e.y * 110;
+        this.fx.burst(px, py, { count: 16, colors: ['#facc15', '#ef4444'], speed: 150 });
+      } else this.sound?.click?.();
     }
     this.reportScore(this.kills * 250);
     if (this.kills >= 3) this.finishStage(3);
   }
+  _hexPath(ctx, cx, cy, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
   draw(ctx) {
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, this.W, this.H);
+    // Tabletop Strategy War-Room Map
+    const bg = ctx.createRadialGradient(480, 270, 60, 480, 270, 560);
+    bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#090d16');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, this.W, this.H);
+
     for (let y = 0; y < 3; y++) {
       for (let x = 0; x < 6; x++) {
         const px = 140 + x * 115 + (y % 2) * 50;
-        const py = 150 + y * 110;
-        ctx.strokeStyle = (x === this.cx && y === this.cy) ? '#facc15' : '#334155';
-        ctx.lineWidth = (x === this.cx && y === this.cy) ? 4 : 2;
-        ctx.beginPath(); ctx.arc(px, py, 44, 0, Math.PI * 2); ctx.stroke();
+        const py = 160 + y * 110;
+        const sel = x === this.cx && y === this.cy;
+        this._hexPath(ctx, px, py, 50);
+        ctx.fillStyle = sel ? 'rgba(250, 204, 21, 0.14)' : 'rgba(15, 23, 42, 0.72)';
+        ctx.fill();
+        ctx.strokeStyle = sel ? '#facc15' : '#475569';
+        ctx.lineWidth = sel ? 4 : 2;
+        ctx.stroke();
+
         if (this.units[0].x === x && this.units[0].y === y) {
-          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(px, py, 20, 0, Math.PI * 2); ctx.fill();
+          drawOrb(ctx, px, py, 20, '#bae6fd', '#38bdf8', '#0284c7');
         }
         const e = this.enemies.find(en => en.hp > 0 && en.x === x && en.y === y);
-        if (e) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(px, py, 20, 0, Math.PI * 2); ctx.fill(); }
+        if (e) {
+          drawOrb(ctx, px, py, 20, '#fca5a5', '#ef4444', '#7f1d1d');
+        }
       }
     }
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`CROWN & BANNER: HEX • DEFEATED: ${this.kills}/3 • WASD: MOVE • SPACE: ATTACK`, 20, 30);
+
+    drawGlassHud(ctx, this.W, 'CROWN & BANNER HEX', [
+      { label: 'SQUADS ROUTED', value: `${this.kills}/3`, color: '#facc15' }
+    ], 'WASD: MOVE • SPACE: ATTACK');
   }
 }
 export default CrownAndBannerHex;
