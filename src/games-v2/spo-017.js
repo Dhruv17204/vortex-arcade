@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawBevelBlock, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class PocketBilliards8 extends BaseCanvas2DGame {
   getControls() {
@@ -35,6 +36,7 @@ export class PocketBilliards8 extends BaseCanvas2DGame {
         this.shots++;
         this.cue.vx = Math.cos(this.aim) * 480;
         this.cue.vy = Math.sin(this.aim) * 480;
+        this.fx.burst(this.cue.x, this.cue.y, { count: 7, colors: ['#f8fafc', '#38bdf8'], speed: 80 });
         if (this.sound?.hit) this.sound.hit();
       }
     }
@@ -63,6 +65,7 @@ export class PocketBilliards8 extends BaseCanvas2DGame {
           if (dv > 0) {
             a.vx -= dv * nx; a.vy -= dv * ny;
             b.vx += dv * nx; b.vy += dv * ny;
+            this.fx.burst((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, { count: 6, colors: ['#f8fafc', '#fde047'], speed: 90 });
             if (this.sound?.click) this.sound.click();
           }
         }
@@ -75,6 +78,8 @@ export class PocketBilliards8 extends BaseCanvas2DGame {
       if (this.pockets.some((p) => Math.hypot(p.x - b.x, p.y - b.y) < 26)) {
         b.sunk = true;
         this.reportScore(this.score + 400);
+        this.fx.burst(b.x, b.y, { count: 16, colors: [b.color, '#facc15', '#ffffff'], speed: 140 });
+        this.fx.floatText(b.x, b.y - 20, 'POCKET +400!', '#4ade80', 15);
         if (this.sound?.score) this.sound.score();
       }
     }
@@ -87,45 +92,82 @@ export class PocketBilliards8 extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#451a03';
+    // Pool Hall Carpet + Mahogany Rails with Brass Diamonds
+    ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, this.W, this.H);
-    ctx.fillStyle = '#15803d';
+    drawBevelBlock(ctx, 64, 56, 832, 428, '#78350f', '#451a03', 18, '#b45309');
+
+    // Tournament Green Baize Felt with Overhead Lamp Spotlight
+    drawBevelBlock(ctx, 90, 80, 780, 380, '#16a34a', '#14532d', 8, '#166534');
+    const spot = ctx.createRadialGradient(480, 270, 40, 480, 270, 420);
+    spot.addColorStop(0, 'rgba(254, 249, 195, 0.14)');
+    spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = spot;
     ctx.fillRect(90, 80, 780, 380);
 
-    for (const p of this.pockets) {
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 18, 0, Math.PI * 2);
-      ctx.fill();
+    // Rail Sight Diamonds & Baulk Line
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(260, 84); ctx.lineTo(260, 456); ctx.stroke();
+    ctx.fillStyle = '#facc15';
+    for (let dx = 185; dx <= 775; dx += 98) {
+      if (Math.abs(dx - 480) < 25) continue;
+      ctx.beginPath(); ctx.arc(dx, 68, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(dx, 472, 3, 0, Math.PI * 2); ctx.fill();
     }
 
+    // Leather & Brass Corner/Side Pockets
+    for (const p of this.pockets) {
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 21, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 17, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Aiming Guide + Hardwood Pool Cue Stick
     if (!this.isMoving()) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 2;
       ctx.setLineDash([8, 8]);
       ctx.beginPath();
       ctx.moveTo(this.cue.x, this.cue.y);
-      ctx.lineTo(this.cue.x + Math.cos(this.aim) * 160, this.cue.y + Math.sin(this.aim) * 160);
+      ctx.lineTo(this.cue.x + Math.cos(this.aim) * 165, this.cue.y + Math.sin(this.aim) * 165);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Cue stick behind cue ball
+      ctx.save();
+      ctx.translate(this.cue.x, this.cue.y);
+      ctx.rotate(this.aim);
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-140, 0); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(-24, -3, 5, 6);
+      ctx.restore();
     }
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.arc(this.cue.x, this.cue.y, 12, 0, Math.PI * 2);
-    ctx.fill();
+    // Cue Ball & Glossy Object Balls
+    drawOrb(ctx, this.cue.x, this.cue.y, 12, '#ffffff', '#f8fafc', '#94a3b8');
+    if (this.spin !== 0) {
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(this.cue.x + this.spin * 16, this.cue.y, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
 
     for (const b of this.balls) {
       if (b.sunk) continue;
-      ctx.fillStyle = b.color;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, 12, 0, Math.PI * 2);
-      ctx.fill();
+      if (b.color === '#111827') {
+        drawOrb(ctx, b.x, b.y, 12, '#64748b', '#1e293b', '#020617');
+      } else if (b.color === '#ef4444') {
+        drawOrb(ctx, b.x, b.y, 12, '#fca5a5', '#ef4444', '#991b1b');
+      } else {
+        drawOrb(ctx, b.x, b.y, 12, '#fef9c3', '#facc15', '#a16207');
+      }
     }
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '800 16px Inter, sans-serif';
     const rem = this.balls.filter((b) => !b.sunk).length;
-    ctx.fillText(`POCKET BILLIARDS 8 • BALLS LEFT: ${rem} • SHOTS: ${this.shots}/12`, 24, 34);
+    drawGlassHud(ctx, this.W, 'POCKET BILLIARDS 8', [
+      { label: 'BALLS LEFT', value: `${rem}`, color: '#facc15' },
+      { label: 'SHOTS', value: `${this.shots}/12`, color: '#38bdf8' }
+    ], `SCORE ${this.score}`);
   }
 }
 

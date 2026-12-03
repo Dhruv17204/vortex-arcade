@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-03T04:50:33.366Z",
+  "updatedAt": "2026-12-03T04:54:47.783Z",
   "summary": {
     "total": 200,
     "planned": 0,
@@ -2410,15 +2410,15 @@
       "batch": 8,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/spo-011.js",
-      "verifiedAt": "2026-12-02T09:23:28.194Z",
+      "verifiedAt": "2026-12-03T04:54:47.783Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SPO-011",
         "gpuPerf": {
-          "avgFps": 58.2,
-          "p95FrameMs": 16.8
+          "avgFps": 60.7,
+          "p95FrameMs": 17.3
         },
-        "heapMb": 6,
+        "heapMb": 18,
         "testedMechanics": "Left/right paddle (D), burst (W), eddy turn (Space), slalom distance",
         "mechOk": true,
         "restarted": true,
@@ -2447,7 +2447,7 @@
       "batch": 8,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/spo-012.js",
-      "verifiedAt": "2026-12-02T09:23:28.194Z",
+      "verifiedAt": "2026-12-03T04:54:47.783Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SPO-012",
@@ -2455,7 +2455,7 @@
           "avgFps": 60.7,
           "p95FrameMs": 16.8
         },
-        "heapMb": 6.7,
+        "heapMb": 19,
         "testedMechanics": "Kumite footsies (D), high kick (Space), point-stop scoring",
         "mechOk": true,
         "restarted": true,
@@ -2484,15 +2484,15 @@
       "batch": 8,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/spo-013.js",
-      "verifiedAt": "2026-12-02T09:23:28.194Z",
+      "verifiedAt": "2026-12-03T04:54:47.783Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SPO-013",
         "gpuPerf": {
-          "avgFps": 60.6,
+          "avgFps": 60.4,
           "p95FrameMs": 16.8
         },
-        "heapMb": 7.3,
+        "heapMb": 19.9,
         "testedMechanics": "Aim shot (D), swerve curve (E), penalty kick (Space)",
         "mechOk": true,
         "restarted": true,
@@ -2521,15 +2521,15 @@
       "batch": 8,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/spo-014.js",
-      "verifiedAt": "2026-12-02T09:23:28.194Z",
+      "verifiedAt": "2026-12-03T04:54:47.783Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SPO-014",
         "gpuPerf": {
           "avgFps": 60.6,
-          "p95FrameMs": 16.7
+          "p95FrameMs": 16.8
         },
-        "heapMb": 5.6,
+        "heapMb": 15.6,
         "testedMechanics": "Paddle movement (S/W), smash return (Space), ball/AI rally",
         "mechOk": true,
         "restarted": true,
@@ -2558,15 +2558,15 @@
       "batch": 8,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/spo-015.js",
-      "verifiedAt": "2026-12-02T09:23:28.194Z",
+      "verifiedAt": "2026-12-03T04:54:47.783Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SPO-015",
         "gpuPerf": {
-          "avgFps": 60.8,
+          "avgFps": 61,
           "p95FrameMs": 16.8
         },
-        "heapMb": 6.3,
+        "heapMb": 15.8,
         "testedMechanics": "Dual-axis rhythm lock (Space X -> Space Y) & dartboard scoring",
         "mechOk": true,
         "restarted": true,
@@ -2595,15 +2595,15 @@
       "batch": 8,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/spo-016.js",
-      "verifiedAt": "2026-12-02T09:23:28.194Z",
+      "verifiedAt": "2026-12-03T04:54:47.783Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SPO-016",
         "gpuPerf": {
-          "avgFps": 60.4,
-          "p95FrameMs": 17.2
+          "avgFps": 60.2,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 6.9,
+        "heapMb": 15.5,
         "testedMechanics": "Adjust arc power (D), shoot basketball (Space), projectile arc",
         "mechOk": true,
         "restarted": true,
@@ -2632,15 +2632,15 @@
       "batch": 8,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/spo-017.js",
-      "verifiedAt": "2026-12-02T09:23:28.194Z",
+      "verifiedAt": "2026-12-03T04:54:47.783Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SPO-017",
         "gpuPerf": {
-          "avgFps": 60.6,
-          "p95FrameMs": 16.9
+          "avgFps": 60.4,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 6.2,
+        "heapMb": 15.8,
         "testedMechanics": "Aim cue (D), spin english (E), strike cue ball (Space), table physics",
         "mechOk": true,
         "restarted": true,
@@ -2669,15 +2669,15 @@
       "batch": 8,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/spo-018.js",
-      "verifiedAt": "2026-12-02T09:23:28.194Z",
+      "verifiedAt": "2026-12-03T04:54:47.783Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SPO-018",
         "gpuPerf": {
-          "avgFps": 61.3,
-          "p95FrameMs": 17.2
+          "avgFps": 60.9,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 6.8,
+        "heapMb": 16.9,
         "testedMechanics": "Aim elevation (S), draw & fire arrow (Space) with wind compensation",
         "mechOk": true,
         "restarted": true,
@@ -2706,15 +2706,15 @@
       "batch": 8,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/spo-019.js",
-      "verifiedAt": "2026-12-02T09:23:28.194Z",
+      "verifiedAt": "2026-12-03T04:54:47.783Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SPO-019",
         "gpuPerf": {
-          "avgFps": 60.4,
-          "p95FrameMs": 17.1
+          "avgFps": 60.6,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 6.1,
+        "heapMb": 16.9,
         "testedMechanics": "Position ball (D), hook spin (E), release bowl (Space) & knock pins",
         "mechOk": true,
         "restarted": true,
@@ -2743,15 +2743,15 @@
       "batch": 8,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/spo-020.js",
-      "verifiedAt": "2026-12-02T09:23:28.194Z",
+      "verifiedAt": "2026-12-03T04:54:47.783Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "SPO-020",
         "gpuPerf": {
-          "avgFps": 60.6,
-          "p95FrameMs": 16.8
+          "avgFps": 60.8,
+          "p95FrameMs": 16.7
         },
-        "heapMb": 6.7,
+        "heapMb": 17.2,
         "testedMechanics": "Aim putt (D), strike putt (Space), ball & bank-wall physics",
         "mechOk": true,
         "restarted": true,
