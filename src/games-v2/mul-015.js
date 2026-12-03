@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawBevelBlock, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class FourInARowPro extends BaseCanvas2DGame {
   getControls() {
@@ -6,7 +7,7 @@ export class FourInARowPro extends BaseCanvas2DGame {
   }
   setupWorld() {
     this.board = Array.from({ length: 6 }, () => Array(7).fill(0));
-    this.col = 3; this.discs = 0;
+    this.col = 3; this.discs = 0; this.t = 0;
   }
   drop(c, who) {
     for (let r = 5; r >= 0; r--) {
@@ -28,12 +29,15 @@ export class FourInARowPro extends BaseCanvas2DGame {
     }
     return false;
   }
-  update() {
+  update(dt = 0.016) {
+    this.t += dt;
     if (this.input.consumePress('KeyA') || this.input.consumePress('ArrowLeft')) this.col = Math.max(0, this.col - 1);
     if (this.input.consumePress('KeyD') || this.input.consumePress('ArrowRight')) this.col = Math.min(6, this.col + 1);
     if (this.input.consumePress('Space')) {
-      if (this.drop(this.col, 1) !== -1) {
+      const r = this.drop(this.col, 1);
+      if (r !== -1) {
         this.discs++; this.sound?.score?.();
+        this.fx.burst(300 + this.col * 60, 130 + r * 60, { count: 12, colors: ['#facc15', '#ffffff'], speed: 120 });
         if (this.checkWin(1)) { this.reportScore(1000); this.finishStage(3); return; }
         const botCol = (this.col + 2) % 7;
         this.drop(botCol, 2);
@@ -42,16 +46,26 @@ export class FourInARowPro extends BaseCanvas2DGame {
     this.reportScore(this.discs * 120);
   }
   draw(ctx) {
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, this.W, this.H);
-    ctx.fillStyle = '#1d4ed8'; ctx.fillRect(265, 95, 430, 370);
+    const bg = ctx.createRadialGradient(480, 270, 50, 480, 270, 540);
+    bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#090d16');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, this.W, this.H);
+    // Arcade Connect-4 frame & stands
+    drawBevelBlock(ctx, 250, 464, 34, 42, '#1e3a8a', '#0f172a', 6);
+    drawBevelBlock(ctx, 676, 464, 34, 42, '#1e3a8a', '#0f172a', 6);
+    drawBevelBlock(ctx, 260, 96, 440, 376, '#2563eb', '#1e40af', 16, '#60a5fa');
     for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) {
       const v = this.board[r][c];
-      ctx.fillStyle = v === 1 ? '#facc15' : (v === 2 ? '#ef4444' : '#090d16');
-      ctx.beginPath(); ctx.arc(300 + c * 60, 130 + r * 60, 22, 0, Math.PI * 2); ctx.fill();
+      const cx = 300 + c * 60, cy = 130 + r * 60;
+      if (v === 1) drawOrb(ctx, cx, cy, 22, '#fef08a', '#eab308', '#a16207');
+      else if (v === 2) drawOrb(ctx, cx, cy, 22, '#fecaca', '#dc2626', '#7f1d1d');
+      else drawOrb(ctx, cx, cy, 22, '#1e293b', '#0f172a', '#020617');
     }
-    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(300 + this.col * 60, 70, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`FOUR-IN-A-ROW PRO (LOCAL 2P/AI) • DISCS: ${this.discs} • A/D + SPACE: DROP`, 20, 30);
+    // Floating selector token
+    drawOrb(ctx, 300 + this.col * 60, 72 + Math.sin(this.t * 6) * 3, 15, '#fef08a', '#facc15', '#ca8a04');
+    drawGlassHud(ctx, this.W, 'FOUR-IN-A-ROW PRO (2P/AI)', [
+      { label: 'DISCS', value: `${this.discs}`, color: '#facc15' },
+      { label: 'COLUMN', value: `${this.col + 1}`, color: '#38bdf8' }
+    ], 'A/D: COLUMN • SPACE: DROP');
   }
 }
 export default FourInARowPro;

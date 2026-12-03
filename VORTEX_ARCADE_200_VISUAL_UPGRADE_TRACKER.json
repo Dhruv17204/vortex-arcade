@@ -1,7 +1,7 @@
 {
   "project": "Vortex Arcade 2.0",
   "purpose": "Complete Graphics, Realism & Visual Quality Upgrade (Priorities 1-5)",
-  "updatedAt": "2026-12-03T05:27:43.325Z",
+  "updatedAt": "2026-12-03T05:27:44.934Z",
   "summary": {
     "total": 200,
     "thumbnailUpgraded": 0,
@@ -10,9 +10,9 @@
     "environmentImproved": 0,
     "gameplayTested": 0,
     "performanceTested": 0,
-    "completed": 170,
+    "completed": 180,
     "thumbnailsUpgraded": 200,
-    "pending": 30
+    "pending": 20
   },
   "games": [
     {
@@ -3652,13 +3652,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-17",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.4,
+          "p95Ms": 16.9,
+          "heapMB": 25.6,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-007",
@@ -3667,13 +3674,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-17",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.7,
+          "p95Ms": 16.9,
+          "heapMB": 23.9,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-008",
@@ -3682,13 +3696,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-17",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.6,
+          "p95Ms": 17,
+          "heapMB": 24.9,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-009",
@@ -3739,30 +3760,44 @@
       "title": "Laser Volleyball",
       "genre": "Multiplayer & Party",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-18",
+      "priorityGroup": "Priority-4-Batch-17",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.8,
+          "p95Ms": 16.8,
+          "heapMB": 24.4,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-012",
       "title": "Paint Turf Splash",
       "genre": "Multiplayer & Party",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-18",
+      "priorityGroup": "Priority-4-Batch-17",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.7,
+          "p95Ms": 16.9,
+          "heapMB": 25.4,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-013",
@@ -3791,75 +3826,110 @@
       "title": "Reaction Duel: High Noon",
       "genre": "Multiplayer & Party",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-18",
+      "priorityGroup": "Priority-4-Batch-17",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.7,
+          "p95Ms": 16.9,
+          "heapMB": 22.9,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-015",
       "title": "Four-In-A-Row Pro",
       "genre": "Multiplayer & Party",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-18",
+      "priorityGroup": "Priority-4-Batch-17",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.7,
+          "p95Ms": 16.8,
+          "heapMB": 21.7,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-016",
       "title": "Reversi Flip Party",
       "genre": "Multiplayer & Party",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-18",
+      "priorityGroup": "Priority-4-Batch-17",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.6,
+          "p95Ms": 16.8,
+          "heapMB": 22.6,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-017",
       "title": "Slap Hand Reflex",
       "genre": "Multiplayer & Party",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-18",
+      "priorityGroup": "Priority-4-Batch-17",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.8,
+          "p95Ms": 17,
+          "heapMB": 22.6,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-018",
       "title": "Paddle Pong Remix",
       "genre": "Multiplayer & Party",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-18",
+      "priorityGroup": "Priority-4-Batch-17",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.4,
+          "p95Ms": 16.9,
+          "heapMB": 22.7,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "MUL-019",
