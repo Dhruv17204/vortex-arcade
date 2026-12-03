@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawNeonGrid, drawBevelBlock, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class LaserBounceMini extends BaseCanvas2DGame {
   getControls() {
@@ -6,9 +7,8 @@ export class LaserBounceMini extends BaseCanvas2DGame {
   }
 
   setupWorld() {
-    // 5x5 grid: Emitter at (2,0) firing Right; Blocker at (2,2); Crystal at (0,4)
-    // Solution: place '/' at (2,1) -> bounces Up to (0,1), and '/' at (0,1) -> bounces Right to (0,4)!
-    this.mirrors = Array.from({ length: 5 }, () => Array(5).fill(0)); // 0=none, 1='/', 2='\'
+    this.time = 0;
+    this.mirrors = Array.from({ length: 5 }, () => Array(5).fill(0));
     this.blocked = new Set(['2,0', '2,2', '0,4']);
     this.cursor = { r: 2, c: 1 };
     this.history = [];
@@ -19,28 +19,16 @@ export class LaserBounceMini extends BaseCanvas2DGame {
 
   traceBeam() {
     this.beamPath = [[2, 0]];
-    let r = 2;
-    let c = 0;
-    let dr = 0;
-    let dc = 1;
-    let hitCrystal = false;
+    let r = 2, c = 0, dr = 0, dc = 1, hitCrystal = false;
     for (let step = 0; step < 20; step++) {
-      r += dr;
-      c += dc;
+      r += dr; c += dc;
       if (r < 0 || r >= 5 || c < 0 || c >= 5) break;
       this.beamPath.push([r, c]);
-      if (r === 2 && c === 2) break; // Blocker
+      if (r === 2 && c === 2) break;
       if (r === 0 && c === 4) { hitCrystal = true; break; }
       const m = this.mirrors[r][c];
-      if (m === 1) { // '/'
-        const ndr = -dc;
-        const ndc = -dr;
-        dr = ndr; dc = ndc;
-      } else if (m === 2) { // '\'
-        const ndr = dc;
-        const ndc = dr;
-        dr = ndr; dc = ndc;
-      }
+      if (m === 1) { const ndr = -dc, ndc = -dr; dr = ndr; dc = ndc; }
+      else if (m === 2) { const ndr = dc, ndc = dr; dr = ndr; dc = ndc; }
     }
     return hitCrystal;
   }
@@ -49,19 +37,23 @@ export class LaserBounceMini extends BaseCanvas2DGame {
     const { r, c } = this.cursor;
     if (this.blocked.has(`${r},${c}`)) {
       this.msg = 'Invalid: Cannot place mirror on Emitter, Wall, or Crystal!';
+      this.fx.shake(4, 0.12);
       return;
     }
     this.history.push({ r, c, val: this.mirrors[r][c] });
     this.mirrors[r][c] = (this.mirrors[r][c] + 1) % 3;
+    this.fx.burst(290 + c * 74 + 35, 92 + r * 74 + 35, { count: 10, colors: ['#facc15', '#38bdf8'], speed: 120 });
     if (this.sound?.click) this.sound.click();
 
     if (this.traceBeam()) {
+      this.fx.burst(290 + 4 * 74 + 35, 92 + 35, { count: 28, colors: ['#22d3ee', '#f43f5e', '#fff'], speed: 220 });
       this.reportScore(1200);
       this.finishStage(3);
     }
   }
 
-  update(_dt) {
+  update(dt) {
+    this.time += dt;
     if (this.input.consumePress('KeyD') || this.input.consumePress('ArrowRight')) this.cursor.c = Math.min(4, this.cursor.c + 1);
     if (this.input.consumePress('KeyA') || this.input.consumePress('ArrowLeft')) this.cursor.c = Math.max(0, this.cursor.c - 1);
     if (this.input.consumePress('KeyS') || this.input.consumePress('ArrowDown')) this.cursor.r = Math.min(4, this.cursor.r + 1);
@@ -76,52 +68,59 @@ export class LaserBounceMini extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#050816';
-    ctx.fillRect(0, 0, this.W, this.H);
+    const w = this.W, h = this.H;
+    ctx.fillStyle = '#050816'; ctx.fillRect(0, 0, w, h);
+    drawNeonGrid(ctx, w, h, 80, 'rgba(34, 211, 238, 0.14)', this.time * 0.25);
 
-    const ox = 290;
-    const oy = 90;
-    const cell = 74;
+    const ox = 290, oy = 92, cell = 74;
+    drawBevelBlock(ctx, ox - 14, oy - 14, 5 * cell + 24, 5 * cell + 24, '#0f172a', '#020617', 14, '#22d3ee');
+
     for (let r = 0; r < 5; r++) {
       for (let c = 0; c < 5; c++) {
-        const x = ox + c * cell;
-        const y = oy + r * cell;
-        ctx.fillStyle = (r === 2 && c === 2) ? '#475569' : ((r === 0 && c === 4) ? '#22d3ee' : ((r === 2 && c === 0) ? '#ef4444' : '#0f172a'));
-        ctx.fillRect(x, y, cell - 4, cell - 4);
+        const x = ox + c * cell, y = oy + r * cell;
+        if (r === 2 && c === 2) {
+          drawBevelBlock(ctx, x, y, cell - 4, cell - 4, '#64748b', '#334155', 8, '#94a3b8');
+        } else if (r === 0 && c === 4) {
+          drawBevelBlock(ctx, x, y, cell - 4, cell - 4, '#0891b2', '#0e7490', 8, '#a5f3fc');
+          drawOrb(ctx, x + (cell - 4) / 2, y + (cell - 4) / 2, 16, '#e0f2fe', '#22d3ee', '#0369a1');
+        } else if (r === 2 && c === 0) {
+          drawBevelBlock(ctx, x, y, cell - 4, cell - 4, '#dc2626', '#7f1d1d', 8, '#fca5a5');
+        } else {
+          drawBevelBlock(ctx, x, y, cell - 4, cell - 4, '#1e293b', '#0f172a', 8);
+        }
+
         const m = this.mirrors[r][c];
         if (m > 0) {
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
           ctx.beginPath();
-          if (m === 1) { ctx.moveTo(x + 12, y + cell - 16); ctx.lineTo(x + cell - 16, y + 12); }
-          else { ctx.moveTo(x + 12, y + 12); ctx.lineTo(x + cell - 16, y + cell - 16); }
+          if (m === 1) { ctx.moveTo(x + 14, y + cell - 18); ctx.lineTo(x + cell - 18, y + 14); }
+          else { ctx.moveTo(x + 14, y + 14); ctx.lineTo(x + cell - 18, y + cell - 18); }
           ctx.stroke();
         }
         if (this.cursor.r === r && this.cursor.c === c) {
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x, y, cell - 4, cell - 4);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.roundRect(x - 1, y - 1, cell - 2, cell - 2, 8); ctx.stroke();
         }
       }
     }
 
-    // Beam
-    ctx.strokeStyle = '#f43f5e';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    this.beamPath.forEach(([r, c], i) => {
-      const bx = ox + c * cell + (cell - 4) / 2;
-      const by = oy + r * cell + (cell - 4) / 2;
-      if (i === 0) ctx.moveTo(bx, by);
-      else ctx.lineTo(bx, by);
-    });
-    ctx.stroke();
+    // Glowing Dual-Layer Laser Beam
+    const trace = () => {
+      ctx.beginPath();
+      this.beamPath.forEach(([r, c], i) => {
+        const bx = ox + c * cell + (cell - 4) / 2, by = oy + r * cell + (cell - 4) / 2;
+        if (i === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+      });
+    };
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)'; ctx.lineWidth = 10; trace(); ctx.stroke();
+    ctx.strokeStyle = '#ffe4e6'; ctx.lineWidth = 3.5; trace(); ctx.stroke();
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 16px Inter, sans-serif';
-    ctx.fillText('LASER BOUNCE MINI', 30, 38);
-    ctx.fillStyle = '#fde047';
+    ctx.fillStyle = '#fde047'; ctx.font = '700 16px Inter, sans-serif';
     ctx.fillText(this.msg, 30, 505);
+
+    drawGlassHud(ctx, w, 'Laser Bounce Mini', [
+      { text: '5×5 Optics Lab', color: '#22d3ee' },
+    ], '[WASD] Move • [SPACE] Rotate Mirror • [Z] Undo');
   }
 }
 

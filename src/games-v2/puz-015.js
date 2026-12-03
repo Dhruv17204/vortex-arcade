@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawSky, drawBevelBlock, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class NonogramReef extends BaseCanvas2DGame {
   getControls() {
@@ -6,7 +7,7 @@ export class NonogramReef extends BaseCanvas2DGame {
   }
 
   setupWorld() {
-    // 5x5 pixel sea star / reef pattern
+    this.time = 0;
     this.target = [
       [0, 0, 1, 0, 0],
       [0, 1, 1, 1, 0],
@@ -14,30 +15,22 @@ export class NonogramReef extends BaseCanvas2DGame {
       [0, 1, 0, 1, 0],
       [1, 0, 0, 0, 1]
     ];
-    this.grid = Array.from({ length: 5 }, () => Array(5).fill(0)); // 0=blank, 1=fill, 2=cross
+    this.grid = Array.from({ length: 5 }, () => Array(5).fill(0));
     this.cursor = { r: 0, c: 2 };
     this.history = [];
     this.msg = 'Fill cells matching Row & Column number clues!';
   }
 
   rowClue(r) {
-    const res = [];
-    let run = 0;
-    for (let c = 0; c < 5; c++) {
-      if (this.target[r][c]) run++;
-      else if (run > 0) { res.push(run); run = 0; }
-    }
+    const res = []; let run = 0;
+    for (let c = 0; c < 5; c++) { if (this.target[r][c]) run++; else if (run > 0) { res.push(run); run = 0; } }
     if (run > 0) res.push(run);
     return res.length ? res.join(' ') : '0';
   }
 
   colClue(c) {
-    const res = [];
-    let run = 0;
-    for (let r = 0; r < 5; r++) {
-      if (this.target[r][c]) run++;
-      else if (run > 0) { res.push(run); run = 0; }
-    }
+    const res = []; let run = 0;
+    for (let r = 0; r < 5; r++) { if (this.target[r][c]) run++; else if (run > 0) { res.push(run); run = 0; } }
     if (run > 0) res.push(run);
     return res.length ? res.join(' ') : '0';
   }
@@ -46,16 +39,19 @@ export class NonogramReef extends BaseCanvas2DGame {
     const { r, c } = this.cursor;
     this.history.push({ r, c, prev: this.grid[r][c] });
     this.grid[r][c] = this.grid[r][c] === val ? 0 : val;
+    this.fx.burst(320 + c * 64 + 30, 125 + r * 64 + 30, { count: 10, colors: ['#f43f5e', '#38bdf8', '#fff'], speed: 120 });
     if (this.sound?.click) this.sound.click();
 
     const matches = this.target.every((row, rr) => row.every((t, cc) => (this.grid[rr][cc] === 1 ? 1 : 0) === t));
     if (matches) {
+      this.fx.burst(480, 270, { count: 32, colors: ['#f43f5e', '#facc15', '#38bdf8'], speed: 230 });
       this.reportScore(1200);
       this.finishStage(3);
     }
   }
 
-  update(_dt) {
+  update(dt) {
+    this.time += dt;
     if (this.input.consumePress('KeyD') || this.input.consumePress('ArrowRight')) this.cursor.c = Math.min(4, this.cursor.c + 1);
     if (this.input.consumePress('KeyA') || this.input.consumePress('ArrowLeft')) this.cursor.c = Math.max(0, this.cursor.c - 1);
     if (this.input.consumePress('KeyS') || this.input.consumePress('ArrowDown')) this.cursor.r = Math.min(4, this.cursor.r + 1);
@@ -79,17 +75,18 @@ export class NonogramReef extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#082f49';
-    ctx.fillRect(0, 0, this.W, this.H);
+    const w = this.W, h = this.H;
+    drawSky(ctx, w, h, '#082f49', '#0369a1', '#0f172a', { time: this.time, stars: 18 });
 
     const ox = 320;
-    const oy = 120;
+    const oy = 125;
     const cell = 64;
-    ctx.fillStyle = '#bae6fd';
-    ctx.font = '700 14px Inter, sans-serif';
+    drawBevelBlock(ctx, ox - 72, oy - 48, 412, 386, 'rgba(15,23,42,0.75)', 'rgba(8,47,73,0.9)', 16, '#38bdf8');
+
+    ctx.fillStyle = '#bae6fd'; ctx.font = '800 15px Inter, sans-serif';
     for (let r = 0; r < 5; r++) {
       ctx.textAlign = 'right';
-      ctx.fillText(this.rowClue(r), ox - 14, oy + r * cell + 38);
+      ctx.fillText(this.rowClue(r), ox - 16, oy + r * cell + 38);
     }
     ctx.textAlign = 'center';
     for (let c = 0; c < 5; c++) {
@@ -98,29 +95,24 @@ export class NonogramReef extends BaseCanvas2DGame {
 
     for (let r = 0; r < 5; r++) {
       for (let c = 0; c < 5; c++) {
-        const x = ox + c * cell;
-        const y = oy + r * cell;
+        const x = ox + c * cell, y = oy + r * cell;
         const v = this.grid[r][c];
-        ctx.fillStyle = v === 1 ? '#f43f5e' : (v === 2 ? '#1e293b' : '#0c4a6e');
-        ctx.fillRect(x, y, cell - 4, cell - 4);
-        if (v === 2) {
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillText('X', x + 30, y + 38);
-        }
+        drawBevelBlock(ctx, x + 2, y + 2, cell - 6, cell - 6, v === 1 ? '#fb7185' : (v === 2 ? '#1e293b' : '#0284c744'), v === 1 ? '#be123c' : '#0f172a', 8);
+        if (v === 2) { ctx.fillStyle = '#94a3b8'; ctx.fillText('×', x + 30, y + 38); }
         if (this.cursor.r === r && this.cursor.c === c) {
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x, y, cell - 4, cell - 4);
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.roundRect(x, y, cell - 2, cell - 2, 8); ctx.stroke();
         }
       }
     }
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 16px Inter, sans-serif';
-    ctx.fillText('NONOGRAM REEF', 30, 38);
-    ctx.fillStyle = '#fde047';
+    ctx.fillStyle = '#fde047'; ctx.font = '700 16px Inter, sans-serif';
     ctx.fillText(this.msg, 30, 505);
+
+    drawGlassHud(ctx, w, 'Nonogram Reef', [
+      { text: '5×5 Sea Star Mosaic', color: '#fb7185' },
+    ], '[WASD] Move • [SPACE] Paint Coral • [X] Cross • [Z] Undo');
   }
 }
 
