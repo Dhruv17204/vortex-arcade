@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawSky, drawCharacterSprite, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class ShieldbreakerDuel extends BaseCanvas2DGame {
   getControls() {
@@ -6,6 +7,7 @@ export class ShieldbreakerDuel extends BaseCanvas2DGame {
   }
 
   setupWorld() {
+    this.time = 0;
     this.cx = this.W / 2;
     this.cy = this.H / 2;
     this.ringR = 210;
@@ -15,6 +17,7 @@ export class ShieldbreakerDuel extends BaseCanvas2DGame {
   }
 
   update(dt) {
+    this.time += dt;
     if (this.bashCd > 0) this.bashCd -= dt;
     const mx = (this.input.anyDown(['KeyD', 'ArrowRight']) ? 1 : 0) - (this.input.anyDown(['KeyA', 'ArrowLeft']) ? 1 : 0);
     const my = (this.input.anyDown(['KeyS', 'ArrowDown']) ? 1 : 0) - (this.input.anyDown(['KeyW', 'ArrowUp']) ? 1 : 0);
@@ -29,11 +32,16 @@ export class ShieldbreakerDuel extends BaseCanvas2DGame {
       const d = Math.hypot(dx, dy) || 1;
       this.p.vx += (dx / d) * 380;
       this.p.vy += (dy / d) * 380;
+      this.fx.trail(this.p.x, this.p.y, { color: '#38bdf8', size: 6, life: 0.25 });
       if (d < 110) {
         this.ai.guard = Math.max(0, this.ai.guard - 35);
         const kb = this.ai.guard <= 0 ? 480 : 280;
         this.ai.vx += (dx / d) * kb;
         this.ai.vy += (dy / d) * kb;
+        this.fx.burst(this.ai.x, this.ai.y, { count: 22, colors: ['#facc15', '#38bdf8', '#fff'], speed: 220 });
+        this.fx.ring(this.ai.x, this.ai.y, { color: '#facc15', maxRadius: 68 });
+        this.fx.floatText(this.ai.x, this.ai.y - 26, 'SHIELD BASH +200!', '#facc15', 17);
+        this.fx.shake(7, 0.18);
         this.reportScore(this.score + 200);
         if (this.sound?.hit) this.sound.hit();
       }
@@ -42,7 +50,6 @@ export class ShieldbreakerDuel extends BaseCanvas2DGame {
     this.p.x += this.p.vx * dt;
     this.p.y += this.p.vy * dt;
 
-    // AI pushes toward player
     const adx = this.p.x - this.ai.x;
     const ady = this.p.y - this.ai.y;
     const ad = Math.hypot(adx, ady) || 1;
@@ -57,6 +64,7 @@ export class ShieldbreakerDuel extends BaseCanvas2DGame {
     }
 
     if (Math.hypot(this.ai.x - this.cx, this.ai.y - this.cy) > this.ringR) {
+      this.fx.burst(this.ai.x, this.ai.y, { count: 32, colors: ['#4ade80', '#facc15', '#fff'], speed: 250 });
       this.reportScore(this.score + 600);
       this.finishStage(3);
     } else if (Math.hypot(this.p.x - this.cx, this.p.y - this.cy) > this.ringR) {
@@ -65,27 +73,24 @@ export class ShieldbreakerDuel extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(0, 0, this.W, this.H);
+    const w = this.W, h = this.H;
+    drawSky(ctx, w, h, '#27120b', '#451a03', '#78350f', { time: this.time });
 
-    ctx.fillStyle = '#d97706';
-    ctx.beginPath();
-    ctx.arc(this.cx, this.cy, this.ringR, 0, Math.PI * 2);
-    ctx.fill();
+    // Coliseum Sand Ring Platform with outer drop shadow & carved gold trim
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.arc(this.cx, this.cy + 10, this.ringR + 8, 0, Math.PI * 2); ctx.fill();
+    const sandG = ctx.createRadialGradient(this.cx, this.cy, 20, this.cx, this.cy, this.ringR);
+    sandG.addColorStop(0, '#fbbf24'); sandG.addColorStop(0.75, '#d97706'); sandG.addColorStop(1, '#92400e');
+    ctx.fillStyle = sandG; ctx.beginPath(); ctx.arc(this.cx, this.cy, this.ringR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(this.cx, this.cy, 95, 0, Math.PI * 2); ctx.stroke();
 
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(this.p.x, this.p.y, 18, 0, Math.PI * 2);
-    ctx.fill();
+    drawCharacterSprite(ctx, this.p.x, this.p.y, { scale: 1.25, bodyCol: '#38bdf8', trimCol: '#0f172a', facing: this.ai.x >= this.p.x ? 1 : -1, hat: 'helmet' });
+    drawCharacterSprite(ctx, this.ai.x, this.ai.y, { scale: 1.28, bodyCol: this.ai.guard <= 0 ? '#facc15' : '#ef4444', trimCol: '#450a0a', facing: this.p.x >= this.ai.x ? 1 : -1, hat: 'crown' });
 
-    ctx.fillStyle = this.ai.guard <= 0 ? '#facc15' : '#ef4444';
-    ctx.beginPath();
-    ctx.arc(this.ai.x, this.ai.y, 18, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 15px Inter, sans-serif';
-    ctx.fillText(`RIVAL GUARD: ${Math.round(this.ai.guard)}% • SPACE: SHIELD BASH TO RING OUT!`, 20, 30);
+    drawGlassHud(ctx, w, 'Shieldbreaker Duel', [
+      { text: `Rival Guard: ${Math.round(this.ai.guard)}%`, color: this.ai.guard > 35 ? '#ef4444' : '#facc15' },
+      { text: `Score ${this.score}`, color: '#38bdf8' },
+    ], '[WASD] Footwork • [SPACE] Shield Charge Ring-Out');
   }
 }
 

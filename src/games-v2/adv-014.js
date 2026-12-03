@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawSky, drawBevelBlock, drawOrb, drawCharacterSprite, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class GrappleSpire extends BaseCanvas2DGame {
   getControls() {
@@ -6,6 +7,7 @@ export class GrappleSpire extends BaseCanvas2DGame {
   }
 
   setupWorld() {
+    this.time = 0;
     this.px = 480;
     this.py = 450;
     this.vx = 0;
@@ -20,6 +22,7 @@ export class GrappleSpire extends BaseCanvas2DGame {
   }
 
   update(dt) {
+    this.time += dt;
     const steer = (this.input.anyDown(['KeyD', 'ArrowRight']) ? 1 : 0) - (this.input.anyDown(['KeyA', 'ArrowLeft']) ? 1 : 0);
     const latching = this.input.anyDown(['Space', 'KeyW', 'ArrowUp']);
 
@@ -36,6 +39,8 @@ export class GrappleSpire extends BaseCanvas2DGame {
       if (best) {
         this.anchor = best;
         this.vy = -340;
+        const screenY = this.py - (this.py - 320);
+        this.fx.burst(this.px, screenY, { count: 12, colors: ['#38bdf8', '#facc15'], speed: 150 });
         if (this.sound?.jump) this.sound.jump();
       }
     } else if (!latching) {
@@ -55,13 +60,11 @@ export class GrappleSpire extends BaseCanvas2DGame {
     this.vx *= Math.pow(0.75, dt);
     this.px += this.vx * dt;
     this.py += this.vy * dt;
-    // Starting stone ledge safety before first grapple
     if (this.py > 450 && this.lavaY > 470 && Math.abs(this.px - 480) < 160 && !this.anchor && this.vy >= 0 && this.py < 475) {
       this.py = 450;
       this.vy = 0;
     }
 
-    // Wall-kick bounce off spire walls
     if (this.px < 120) { this.px = 120; this.vx = Math.abs(this.vx) + 120; }
     if (this.px > 840) { this.px = 840; this.vx = -Math.abs(this.vx) - 120; }
 
@@ -77,51 +80,45 @@ export class GrappleSpire extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, this.W, this.H);
+    const w = this.W, h = this.H;
+    drawSky(ctx, w, h, '#090d1a', '#1e1b4b', '#7c2d12', { time: this.time, stars: 36 });
 
     const camY = this.py - 320;
     ctx.save();
     ctx.translate(0, -camY);
 
-    // Tower walls
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(0, this.summitY - 200, 100, 1600);
-    ctx.fillRect(860, this.summitY - 200, 100, 1600);
+    // Chiseled Stone Masonry Spire Walls
+    drawBevelBlock(ctx, 0, this.summitY - 200, 102, 1600, '#475569', '#1e293b', 0, '#64748b');
+    drawBevelBlock(ctx, 858, this.summitY - 200, 102, 1600, '#475569', '#1e293b', 0, '#64748b');
 
-    // Summit gate
-    ctx.fillStyle = '#4ade80';
-    ctx.fillRect(360, this.summitY - 20, 240, 24);
+    // Summit Extraction Arch
+    drawBevelBlock(ctx, 360, this.summitY - 24, 240, 28, '#4ade80', '#15803d', 8, '#bbf7d0');
 
+    // Golden Hook Pegs
     for (const p of this.pegs) {
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
-      ctx.fill();
+      drawOrb(ctx, p.x, p.y, 11, '#fef08a', '#facc15', '#b45309');
     }
 
+    // Energy Tether Cable
     if (this.anchor) {
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(this.px, this.py);
-      ctx.lineTo(this.anchor.x, this.anchor.y);
-      ctx.stroke();
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(this.px, this.py); ctx.lineTo(this.anchor.x, this.anchor.y); ctx.stroke();
     }
 
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(this.px, this.py, 13, 0, Math.PI * 2);
-    ctx.fill();
+    drawCharacterSprite(ctx, this.px, this.py, { scale: 1.05, bodyCol: '#38bdf8', trimCol: '#0f172a', hat: 'bandana', shadow: false });
 
-    ctx.fillStyle = '#ea580c';
-    ctx.fillRect(100, this.lavaY, 760, 300);
+    // Glowing Molten Magma Rising Floor
+    const lavaG = ctx.createLinearGradient(0, this.lavaY, 0, this.lavaY + 260);
+    lavaG.addColorStop(0, '#fde047'); lavaG.addColorStop(0.18, '#f97316'); lavaG.addColorStop(1, '#7f1d1d');
+    ctx.fillStyle = lavaG;
+    ctx.fillRect(102, this.lavaY, 756, 320);
 
     ctx.restore();
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 15px Inter, sans-serif';
-    ctx.fillText(`ALTITUDE: ${Math.max(0, Math.round(450 - this.py))} / ${450 - this.summitY}m`, 20, 30);
+    drawGlassHud(ctx, w, 'Grapple Spire', [
+      { text: `${Math.max(0, Math.round(450 - this.py))} / ${450 - this.summitY}m`, color: '#38bdf8' },
+      { text: this.anchor ? 'LATCHED!' : 'FREEFALL', color: '#facc15' },
+    ], '[SPACE/W] Grapple Hook • [A/D] Swing');
   }
 }
 

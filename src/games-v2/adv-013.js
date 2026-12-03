@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawCharacterSprite, drawBevelBlock, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class LanternBearer extends BaseCanvas2DGame {
   getControls() {
@@ -6,6 +7,7 @@ export class LanternBearer extends BaseCanvas2DGame {
   }
 
   setupWorld() {
+    this.time = 0;
     this.px = 480;
     this.py = 270;
     this.beamAngle = 0;
@@ -25,6 +27,7 @@ export class LanternBearer extends BaseCanvas2DGame {
   }
 
   update(dt) {
+    this.time += dt;
     const mx = (this.input.anyDown(['KeyD']) ? 1 : 0) - (this.input.anyDown(['KeyA']) ? 1 : 0);
     const my = (this.input.anyDown(['KeyS']) ? 1 : 0) - (this.input.anyDown(['KeyW']) ? 1 : 0);
     this.px = Math.max(30, Math.min(this.W - 30, this.px + mx * 190 * dt));
@@ -39,6 +42,8 @@ export class LanternBearer extends BaseCanvas2DGame {
       if (!f.taken && Math.hypot(f.x - this.px, f.y - this.py) < 28) {
         f.taken = true;
         this.fuel = Math.min(100, this.fuel + 40);
+        this.fx.burst(f.x, f.y, { count: 16, colors: ['#4ade80', '#facc15'], speed: 150 });
+        this.fx.floatText(f.x, f.y - 20, '+40% OIL', '#4ade80', 15);
         if (this.sound?.score) this.sound.score();
       }
     }
@@ -52,8 +57,11 @@ export class LanternBearer extends BaseCanvas2DGame {
 
       if (dist < 220 && diff < 0.45 && this.fuel > 0) {
         w.hp -= 115 * dt;
+        if (Math.random() < 0.35) this.fx.trail(w.x, w.y, { color: '#fef08a', size: 4, life: 0.25 });
         if (w.hp <= 0) {
           this.banished++;
+          this.fx.burst(w.x, w.y, { count: 20, colors: ['#a855f7', '#fde047', '#fff'], speed: 190 });
+          this.fx.floatText(w.x, w.y - 24, 'BANISHED +180', '#e879f9', 16);
           this.reportScore(this.score + 180);
           w.x = Math.random() < 0.5 ? 60 : this.W - 60;
           w.y = 80 + Math.random() * 380;
@@ -77,38 +85,34 @@ export class LanternBearer extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#070b14';
-    ctx.fillRect(0, 0, this.W, this.H);
+    const w = this.W, h = this.H;
+    const bg = ctx.createRadialGradient(this.px, this.py, 20, w * 0.5, h * 0.5, 580);
+    bg.addColorStop(0, '#1e1b4b'); bg.addColorStop(1, '#020617');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-    // Directional lantern cone
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
-    ctx.beginPath();
-    ctx.moveTo(this.px, this.py);
-    ctx.arc(this.px, this.py, 220, this.beamAngle - 0.42, this.beamAngle + 0.42);
-    ctx.closePath();
-    ctx.fill();
+    // Directional golden lantern beam cone
+    const cone = ctx.createRadialGradient(this.px, this.py, 10, this.px, this.py, 235);
+    cone.addColorStop(0, 'rgba(254, 240, 138, 0.48)');
+    cone.addColorStop(0.6, 'rgba(250, 204, 21, 0.22)');
+    cone.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    ctx.fillStyle = cone;
+    ctx.beginPath(); ctx.moveTo(this.px, this.py); ctx.arc(this.px, this.py, 230, this.beamAngle - 0.44, this.beamAngle + 0.44); ctx.closePath(); ctx.fill();
 
     for (const f of this.flasks) {
       if (f.taken) continue;
-      ctx.fillStyle = '#22c55e';
-      ctx.fillRect(f.x - 8, f.y - 10, 16, 20);
+      drawBevelBlock(ctx, f.x - 10, f.y - 12, 20, 24, '#4ade80', '#15803d', 5, '#bbf7d0');
     }
 
-    for (const w of this.wisps) {
-      ctx.fillStyle = '#a855f7';
-      ctx.beginPath();
-      ctx.arc(w.x, w.y, 13, 0, Math.PI * 2);
-      ctx.fill();
+    for (const sp of this.wisps) {
+      drawOrb(ctx, sp.x, sp.y + Math.sin(this.time * 5 + sp.x) * 4, 15, '#f3e8ff', '#a855f7', '#581c87');
     }
 
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.arc(this.px, this.py, 12, 0, Math.PI * 2);
-    ctx.fill();
+    drawCharacterSprite(ctx, this.px, this.py, { scale: 1.05, bodyCol: '#f59e0b', trimCol: '#1e293b', facing: Math.cos(this.beamAngle) >= 0 ? 1 : -1, hat: 'helmet' });
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 15px Inter, sans-serif';
-    ctx.fillText(`WISPS BANISHED: ${this.banished}/${this.targetBanish} • LANTERN OIL: ${Math.round(this.fuel)}%`, 20, 30);
+    drawGlassHud(ctx, w, 'Lantern Bearer', [
+      { text: `Wisps: ${this.banished}/${this.targetBanish}`, color: '#e879f9' },
+      { text: `Oil ${Math.round(this.fuel)}%`, color: this.fuel > 30 ? '#facc15' : '#ef4444' },
+    ], '[WASD] Move • [Q/E] Aim Lantern Beam');
   }
 }
 

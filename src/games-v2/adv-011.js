@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawSky, drawBevelBlock, drawOrb, drawCharacterSprite, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class EchoesOfAstris extends BaseCanvas2DGame {
   getControls() {
@@ -6,6 +7,7 @@ export class EchoesOfAstris extends BaseCanvas2DGame {
   }
 
   setupWorld() {
+    this.time = 0;
     this.px = 80;
     this.py = 270;
     this.hp = 100;
@@ -29,20 +31,25 @@ export class EchoesOfAstris extends BaseCanvas2DGame {
   }
 
   update(dt) {
+    this.time += dt;
     if (this.echoCooldown > 0) this.echoCooldown -= dt;
     if (this.echoTimer > 0) this.echoTimer -= dt;
 
     if ((this.input.consumePress('KeyE') || this.input.consumePress('Space')) && this.echoCooldown <= 0) {
       this.echoTimer = 3.2;
       this.echoCooldown = 0.8;
+      this.fx.ring(this.px, this.py, { color: '#22d3ee', maxRadius: 240, life: 0.55, lineWidth: 4 });
+      this.fx.burst(this.px, this.py, { count: 18, colors: ['#22d3ee', '#a5f3fc', '#fff'], speed: 170 });
       for (const b of this.bridges) {
         if (Math.hypot(b.x + b.w / 2 - this.px, b.y + b.h / 2 - this.py) < 260) {
+          if (!b.revealed) this.fx.burst(b.x + b.w / 2, b.y + b.h / 2, { count: 14, colors: ['#38bdf8', '#e0f2fe'], speed: 120 });
           b.revealed = true;
         }
       }
       for (const beast of this.beasts) {
         if (Math.hypot(beast.x - this.px, beast.y - this.py) < 220) {
           beast.stun = 2.6;
+          this.fx.floatText(beast.x, beast.y - 24, 'STUNNED +75', '#38bdf8', 15);
           this.reportScore(this.score + 75);
         }
       }
@@ -54,7 +61,6 @@ export class EchoesOfAstris extends BaseCanvas2DGame {
     const nx = Math.max(30, Math.min(this.W - 30, this.px + mx * 210 * dt));
     const ny = Math.max(40, Math.min(this.H - 40, this.py + my * 210 * dt));
 
-    // Check if stepping into unrevealed chasm band
     let blockedByChasm = false;
     for (const b of this.bridges) {
       if (!b.revealed && nx > b.x && nx < b.x + b.w && ny > b.y && ny < b.y + b.h) {
@@ -64,12 +70,15 @@ export class EchoesOfAstris extends BaseCanvas2DGame {
     if (!blockedByChasm) {
       this.px = nx;
       this.py = ny;
+      if ((mx || my) && Math.random() < 0.3) this.fx.trail(this.px, this.py + 12, { color: '#38bdf8', size: 3.5, life: 0.25 });
     }
 
     for (const c of this.chimes) {
       if (!c.lit && Math.hypot(c.x - this.px, c.y - this.py) < 34) {
         c.lit = true;
         this.chimesLit++;
+        this.fx.burst(c.x, c.y, { count: 22, colors: ['#4ade80', '#facc15', '#fff'], speed: 190 });
+        this.fx.floatText(c.x, c.y - 26, 'CHIME RESONATED! +350', '#4ade80', 17);
         this.reportScore(this.score + 350);
         if (this.sound?.score) this.sound.score();
       }
@@ -95,47 +104,43 @@ export class EchoesOfAstris extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#090d1a';
-    ctx.fillRect(0, 0, this.W, this.H);
+    const w = this.W, h = this.H;
+    drawSky(ctx, w, h, '#020617', '#0f172a', '#1e1b4b', { time: this.time, stars: 52 });
 
-    // Chasm bridges
+    // Glowing Astral Bridges & Dark Chasm Voids
     for (const b of this.bridges) {
-      ctx.fillStyle = b.revealed ? 'rgba(56, 189, 248, 0.35)' : 'rgba(15, 23, 42, 0.9)';
-      ctx.fillRect(b.x, b.y, b.w, b.h);
-      ctx.strokeStyle = b.revealed ? '#38bdf8' : '#334155';
-      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      if (b.revealed) {
+        drawBevelBlock(ctx, b.x, b.y, b.w, b.h, 'rgba(14,165,233,0.45)', 'rgba(30,58,138,0.65)', 10, '#38bdf8');
+      } else {
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
+        ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill();
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.6)'; ctx.lineWidth = 2; ctx.stroke();
+      }
     }
 
-    // Echo ring
-    if (this.echoTimer > 2.4) {
-      const rad = (3.2 - this.echoTimer) * 280;
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.65)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(this.px, this.py, rad, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
+    // Harmonic Chime Bells
     for (const c of this.chimes) {
-      ctx.fillStyle = c.lit ? '#4ade80' : '#facc15';
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, 14, 0, Math.PI * 2);
-      ctx.fill();
+      const pulse = Math.sin(this.time * 4 + c.x) * 3;
+      if (c.lit) {
+        drawOrb(ctx, c.x, c.y + pulse, 16, '#bbf7d0', '#4ade80', '#15803d');
+      } else {
+        drawOrb(ctx, c.x, c.y + pulse, 15, '#fef08a', '#facc15', '#b45309');
+      }
     }
 
+    // Shadow Void Beasts
     for (const beast of this.beasts) {
-      ctx.fillStyle = beast.stun > 0 ? '#64748b' : '#f43f5e';
-      ctx.fillRect(beast.x - 14, beast.y - 14, 28, 28);
+      drawBevelBlock(ctx, beast.x - 16, beast.y - 16, 32, 32, beast.stun > 0 ? '#64748b' : '#f43f5e', '#450a0a', 9, beast.stun > 0 ? '#38bdf8' : '#fda4af');
+      ctx.fillStyle = beast.stun > 0 ? '#cbd5e1' : '#fef08a';
+      ctx.fillRect(beast.x - 9, beast.y - 6, 5, 5); ctx.fillRect(beast.x + 4, beast.y - 6, 5, 5);
     }
 
-    ctx.fillStyle = '#e0f2fe';
-    ctx.beginPath();
-    ctx.arc(this.px, this.py, 13, 0, Math.PI * 2);
-    ctx.fill();
+    drawCharacterSprite(ctx, this.px, this.py, { scale: 1.05, bodyCol: '#38bdf8', trimCol: '#0f172a', hat: 'bandana' });
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 15px Inter, sans-serif';
-    ctx.fillText(`CHIMES: ${this.chimesLit}/${this.chimes.length} • HP: ${Math.round(this.hp)}% • E/Space: Echo Pulse`, 20, 30);
+    drawGlassHud(ctx, w, 'Echoes of Astris', [
+      { text: `Chimes: ${this.chimesLit}/${this.chimes.length}`, color: '#4ade80' },
+      { text: `HP ${Math.round(this.hp)}%`, color: this.hp > 40 ? '#38bdf8' : '#ef4444' },
+    ], '[WASD] Move • [E/SPACE] Sonar Reveal & Stun');
   }
 }
 

@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawBevelBlock, drawOrb, drawCharacterSprite, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class TorchlightMaze extends BaseCanvas2DGame {
   getControls() {
@@ -6,6 +7,7 @@ export class TorchlightMaze extends BaseCanvas2DGame {
   }
 
   setupWorld() {
+    this.time = 0;
     this.px = 80;
     this.py = 460;
     this.hasKey = false;
@@ -24,6 +26,7 @@ export class TorchlightMaze extends BaseCanvas2DGame {
   }
 
   update(dt) {
+    this.time += dt;
     const mx = (this.input.anyDown(['KeyD', 'ArrowRight']) ? 1 : 0) - (this.input.anyDown(['KeyA', 'ArrowLeft']) ? 1 : 0);
     const my = (this.input.anyDown(['KeyS', 'ArrowDown']) ? 1 : 0) - (this.input.anyDown(['KeyW', 'ArrowUp']) ? 1 : 0);
     const nx = Math.max(20, Math.min(this.W - 20, this.px + mx * 200 * dt));
@@ -35,9 +38,13 @@ export class TorchlightMaze extends BaseCanvas2DGame {
 
     if ((this.input.consumePress('KeyF') || this.input.consumePress('Space')) && this.pebbles > 0) {
       this.pebbles--;
+      const lx = Math.max(60, this.px - 90);
+      const ly = Math.max(60, this.py - 90);
+      this.fx.ring(lx, ly, { color: '#facc15', maxRadius: 72 });
+      this.fx.floatText(lx, ly - 16, 'DECOY CLINK!', '#facc15', 14);
       for (const s of this.sentinels) {
-        s.lureX = Math.max(60, this.px - 90);
-        s.lureY = Math.max(60, this.py - 90);
+        s.lureX = lx;
+        s.lureY = ly;
         s.lureTimer = 3.0;
       }
       if (this.sound?.click) this.sound.click();
@@ -65,6 +72,8 @@ export class TorchlightMaze extends BaseCanvas2DGame {
 
     if (!this.hasKey && Math.hypot(this.key.x - this.px, this.key.y - this.py) < 28) {
       this.hasKey = true;
+      this.fx.burst(this.key.x, this.key.y, { count: 20, colors: ['#facc15', '#fff'], speed: 180 });
+      this.fx.floatText(this.key.x, this.key.y - 24, 'GOLD KEY +400', '#facc15', 16);
       this.reportScore(this.score + 400);
       if (this.sound?.score) this.sound.score();
     }
@@ -76,43 +85,33 @@ export class TorchlightMaze extends BaseCanvas2DGame {
   }
 
   draw(ctx) {
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(0, 0, this.W, this.H);
+    const w = this.W, h = this.H;
+    // Flagstone dungeon chamber with warm torch halo around scout
+    ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+    const halo = ctx.createRadialGradient(this.px, this.py, 10, this.px, this.py, 165);
+    halo.addColorStop(0, 'rgba(251, 191, 36, 0.24)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(this.px, this.py, 165, 0, Math.PI * 2); ctx.fill();
 
-    // Torchlight radius
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.1)';
-    ctx.beginPath();
-    ctx.arc(this.px, this.py, 150, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#334155';
-    for (const w of this.walls) ctx.fillRect(w.x, w.y, w.w, w.h);
+    for (const wall of this.walls) {
+      drawBevelBlock(ctx, wall.x, wall.y, wall.w, wall.h, '#475569', '#1e293b', 5, '#64748b');
+    }
 
     if (!this.hasKey) {
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(this.key.x, this.key.y, 11, 0, Math.PI * 2);
-      ctx.fill();
+      drawOrb(ctx, this.key.x, this.key.y + Math.sin(this.time * 4) * 4, 12, '#fef08a', '#facc15', '#b45309');
     }
 
-    ctx.fillStyle = this.hasKey ? '#22c55e' : '#64748b';
-    ctx.fillRect(this.exit.x - 16, this.exit.y - 16, 32, 32);
+    drawBevelBlock(ctx, this.exit.x - 18, this.exit.y - 18, 36, 36, this.hasKey ? '#22c55e' : '#475569', '#0f172a', 8, this.hasKey ? '#bbf7d0' : '#64748b');
 
     for (const s of this.sentinels) {
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, 14, 0, Math.PI * 2);
-      ctx.fill();
+      drawCharacterSprite(ctx, s.x, s.y, { scale: 1.05, bodyCol: s.lureTimer > 0 ? '#facc15' : '#ef4444', trimCol: '#450a0a', hat: 'helmet' });
     }
 
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(this.px, this.py, 12, 0, Math.PI * 2);
-    ctx.fill();
+    drawCharacterSprite(ctx, this.px, this.py, { scale: 1.0, bodyCol: '#38bdf8', trimCol: '#0f172a', hat: 'bandana' });
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 15px Inter, sans-serif';
-    ctx.fillText(`KEY: ${this.hasKey ? 'YES' : 'NO'} • DECOY PEBBLES: ${this.pebbles} (F/Space)`, 20, 30);
+    drawGlassHud(ctx, w, 'Torchlight Maze', [
+      { text: this.hasKey ? 'KEY OBTAINED' : 'FIND GOLD KEY', color: this.hasKey ? '#4ade80' : '#facc15' },
+      { text: `Pebbles: ${this.pebbles}`, color: '#38bdf8' },
+    ], '[WASD] Sneak • [F/SPACE] Throw Decoy Pebble');
   }
 }
 
