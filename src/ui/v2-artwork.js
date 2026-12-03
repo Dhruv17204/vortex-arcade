@@ -1,5 +1,55 @@
 // Game-Specific Illustrated Thumbnail & Hero Artwork Engine — Vortex Arcade 2.0
-// Every one of the 200 titles maps to a game-accurate biome backdrop + signature hero prop/scene.
+// Combines studio-lit 3D renders for flagship slots with multi-layered, lighting-rich procedural covers for all 200 games.
+
+const IMAGE_CACHE = new Map();
+
+function loadUiImage(src, onLoad) {
+  if (typeof Image === 'undefined') return null;
+  let entry = IMAGE_CACHE.get(src);
+  if (!entry) {
+    const img = new Image();
+    entry = { img, loaded: false, failed: false, waiters: [] };
+    img.onload = () => {
+      entry.loaded = true;
+      const ws = entry.waiters.splice(0);
+      ws.forEach((fn) => { try { fn(img); } catch {} });
+    };
+    img.onerror = () => { entry.failed = true; entry.waiters.length = 0; };
+    img.src = src;
+    IMAGE_CACHE.set(src, entry);
+  }
+  if (entry.loaded) return entry.img;
+  if (!entry.failed && onLoad) entry.waiters.push(onLoad);
+  return null;
+}
+
+function drawImageCover(ctx, img, w, h) {
+  const ir = img.width / img.height;
+  const cr = w / h;
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (ir > cr) {
+    sw = img.height * cr;
+    sx = (img.width - sw) * 0.5;
+  } else {
+    sh = img.width / cr;
+    sy = (img.height - sh) * 0.5;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+}
+
+export function getFeaturedArtworkUrl(game) {
+  if (!game) return null;
+  const id = String(game.id || '').toUpperCase();
+  const title = String(game.title || '').toLowerCase();
+  if (id === 'PLA-001') return './assets/ui/daily-sky-isles.jpg';
+  if (id === 'NEON-DRIFT' || id === 'RAC-001' || title.includes('neon drift')) return './assets/ui/trending-neon-drift.jpg';
+  if (id.includes('KINGDOM') || id === 'ADV-002' || title.includes('kingdom of eldoria')) return './assets/ui/trending-kingdom.jpg';
+  if (id.includes('ZOMBIE') || id === 'SUR-002' || title.includes('zombie survival')) return './assets/ui/trending-zombie.jpg';
+  if (id.includes('WATER-SORT') || id.includes('PRISM') || id === 'PUZ-007' || title.includes('prism') || title.includes('water sort')) return './assets/ui/trending-prism.jpg';
+  if (id.includes('FOOTBALL') || id === 'SPO-001' || title.includes('football stars')) return './assets/ui/trending-football.jpg';
+  if (id.includes('SKY-JUMP') || title.includes('sky jump')) return './assets/ui/trending-skyjump.jpg';
+  return null;
+}
 
 function hashStr(str) {
   let h = 2166136261;
@@ -256,6 +306,11 @@ const EXACT_COVERS = {
 };
 
 export function drawDailySkyIslandsCover(ctx, w, h) {
+  const img = loadUiImage('./assets/ui/daily-sky-isles.jpg', () => drawDailySkyIslandsCover(ctx, w, h));
+  if (img) {
+    drawImageCover(ctx, img, w, h);
+    return;
+  }
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.55, '#38bdf8'); sky.addColorStop(1, '#e0f2fe');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
@@ -422,11 +477,17 @@ function drawMotifHero(ctx, w, h, motif, c1, c2, c3, rand) {
     ctx.beginPath(); ctx.moveTo(w * 0.4, h * 0.52); ctx.lineTo(w * 0.6, h * 0.52); ctx.lineTo(w * 0.94, h); ctx.lineTo(w * 0.06, h); ctx.fill();
     ctx.strokeStyle = c3; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
     ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.54); ctx.lineTo(w * 0.5, h); ctx.stroke(); ctx.setLineDash([]);
-    const bw = motif === 'monster_truck' ? w * 0.34 : w * 0.36;
+    const bw = motif === 'monster_truck' ? w * 0.36 : w * 0.38;
     const bh = motif === 'monster_truck' || motif === 'cargo_truck' ? h * 0.24 : h * 0.16;
-    ctx.fillStyle = c1; ctx.beginPath(); ctx.roundRect(cx - bw / 2, cy + 4, bw, bh, 9); ctx.fill();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(cx - bw * 0.3, cy - bh * 0.35, bw * 0.6, bh * 0.55, 6); ctx.fill();
-    ctx.fillStyle = c3; ctx.fillRect(cx - bw * 0.46, cy + bh * 0.45, 14, 6); ctx.fillRect(cx + bw * 0.46 - 14, cy + bh * 0.45, 14, 6);
+    const carG = ctx.createLinearGradient(cx - bw / 2, cy - bh * 0.3, cx + bw / 2, cy + bh);
+    carG.addColorStop(0, c1); carG.addColorStop(1, c2);
+    ctx.fillStyle = carG; ctx.beginPath(); ctx.roundRect(cx - bw / 2, cy + 4, bw, bh, 9); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(cx - bw * 0.44, cy + 5, bw * 0.88, 3);
+    ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.roundRect(cx - bw * 0.3, cy - bh * 0.38, bw * 0.6, bh * 0.56, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(56,189,248,0.35)'; ctx.beginPath(); ctx.roundRect(cx - bw * 0.25, cy - bh * 0.32, bw * 0.5, bh * 0.22, 4); ctx.fill();
+    // Spoiler & glowing tail lights
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - bw * 0.38, cy - bh * 0.15, bw * 0.76, 4);
+    ctx.fillStyle = c3; ctx.fillRect(cx - bw * 0.46, cy + bh * 0.45, 16, 6); ctx.fillRect(cx + bw * 0.46 - 16, cy + bh * 0.45, 16, 6);
     if (motif === 'monster_truck' || motif === 'hill_climber') {
       ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.arc(cx - bw * 0.32, cy + bh + 4, 14, 0, Math.PI * 2); ctx.arc(cx + bw * 0.32, cy + bh + 4, 14, 0, Math.PI * 2); ctx.fill();
     }
@@ -802,10 +863,18 @@ function drawMotifHero(ctx, w, h, motif, c1, c2, c3, rand) {
   // Unified rich silhouettes for remaining fantasy / combat / sports / sci-fi / casual IDs
   ctx.save(); ctx.translate(cx, cy);
   if (motif.includes('castle') || motif.includes('bastion') || motif.includes('duel') || motif.includes('city') || motif.includes('temple') || motif.includes('citadel') || motif.includes('spire') || motif.includes('bunker')) {
-    ctx.fillStyle = c1; ctx.fillRect(-38, -28, 28, 56);
-    ctx.fillStyle = c2; ctx.fillRect(10, -22, 28, 50);
-    ctx.fillStyle = c3; ctx.fillRect(-10, -14, 20, 42);
-    ctx.fillStyle = '#fde047'; ctx.fillRect(-34, -38, 8, 10); ctx.fillRect(-18, -38, 8, 10); ctx.fillRect(14, -32, 8, 10);
+    const t1 = ctx.createLinearGradient(-40, -30, -10, 28); t1.addColorStop(0, c1); t1.addColorStop(1, '#0f172a');
+    const t2 = ctx.createLinearGradient(10, -24, 40, 28); t2.addColorStop(0, c2); t2.addColorStop(1, '#0f172a');
+    ctx.fillStyle = t1; ctx.beginPath(); ctx.roundRect(-40, -28, 30, 58, 3); ctx.fill();
+    ctx.fillStyle = t2; ctx.beginPath(); ctx.roundRect(10, -22, 30, 52, 3); ctx.fill();
+    ctx.fillStyle = c3; ctx.beginPath(); ctx.roundRect(-14, -14, 28, 44, 3); ctx.fill();
+    // Turret roofs & glowing windows
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.moveTo(-43, -28); ctx.lineTo(-25, -48); ctx.lineTo(-7, -28); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(7, -22); ctx.lineTo(25, -42); ctx.lineTo(43, -22); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(-30, -14, 8, 10); ctx.fillRect(22, -8, 8, 10);
+    ctx.beginPath(); ctx.arc(0, 18, 7, Math.PI, 0); ctx.fill(); ctx.fillRect(-7, 18, 14, 12);
   } else if (motif.includes('ball') || motif.includes('soccer') || motif.includes('hoop') || motif.includes('golf') || motif.includes('billiard') || motif.includes('hockey') || motif.includes('cricket') || motif.includes('tennis') || motif.includes('pingpong') || motif.includes('spell_orb')) {
     const bg = ctx.createRadialGradient(-8, -8, 3, 0, 0, 28);
     bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.55, c1); bg.addColorStop(1, c2);
@@ -831,6 +900,19 @@ function drawMotifHero(ctx, w, h, motif, c1, c2, c3, rand) {
 }
 
 export function drawV2Cover(ctx, w, h, game) {
+  const featuredUrl = getFeaturedArtworkUrl(game);
+  if (featuredUrl) {
+    const img = loadUiImage(featuredUrl, () => drawV2Cover(ctx, w, h, game));
+    if (img) {
+      drawImageCover(ctx, img, w, h);
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.25, w * 0.5, h * 0.5, w * 0.78);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(18, 6, 5, 0.32)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+      return;
+    }
+  }
   if (game?.id === 'PLA-001') {
     drawDailySkyIslandsCover(ctx, w, h);
     return;
@@ -845,13 +927,60 @@ export function drawV2Cover(ctx, w, h, game) {
   const c3 = spec ? spec[4] : '#facc15';
 
   drawBiomeBackdrop(ctx, w, h, biome, c1, c2, c3, rand);
-  drawMotifHero(ctx, w, h, motif, c1, c2, c3, rand);
 
-  const gloss = ctx.createLinearGradient(0, 0, 0, h * 0.35);
-  gloss.addColorStop(0, 'rgba(255,255,255,0.2)');
-  gloss.addColorStop(1, 'rgba(255,255,255,0)');
+  // Studio volumetric light shafts + horizon atmospheric mist
+  ctx.save();
+  const beam = ctx.createLinearGradient(w * 0.15, 0, w * 0.72, h * 0.85);
+  beam.addColorStop(0, c3 + '33');
+  beam.addColorStop(0.55, c1 + '18');
+  beam.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.1, 0); ctx.lineTo(w * 0.52, 0); ctx.lineTo(w * 0.85, h); ctx.lineTo(w * 0.38, h);
+  ctx.closePath(); ctx.fill();
+
+  const mist = ctx.createLinearGradient(0, h * 0.45, 0, h * 0.76);
+  mist.addColorStop(0, 'rgba(255,255,255,0)');
+  mist.addColorStop(0.5, c1 + '22');
+  mist.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = mist;
+  ctx.fillRect(0, h * 0.45, w, h * 0.32);
+
+  // Soft ground contact shadow under focal hero
+  const shadowG = ctx.createRadialGradient(w * 0.5, h * 0.74, 4, w * 0.5, h * 0.74, w * 0.28);
+  shadowG.addColorStop(0, 'rgba(0, 0, 0, 0.52)');
+  shadowG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = shadowG;
+  ctx.fillRect(w * 0.2, h * 0.58, w * 0.6, h * 0.32);
+
+  // Crisp focal motif with subtle shadow depth
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
+  ctx.shadowBlur = Math.max(8, w * 0.035);
+  ctx.shadowOffsetY = Math.max(3, h * 0.02);
+  drawMotifHero(ctx, w, h, motif, c1, c2, c3, rand);
+  ctx.restore();
+
+  // Atmospheric bokeh / spark particles keyed to accent
+  for (let i = 0; i < 9; i++) {
+    const px = w * (0.08 + rand() * 0.84);
+    const py = h * (0.1 + rand() * 0.78);
+    const pr = 1.5 + rand() * 3.5;
+    ctx.fillStyle = i % 2 === 0 ? c3 + '77' : '#ffffff44';
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Cinematic edge vignette + top studio rim highlight
+  const vig = ctx.createRadialGradient(w * 0.5, h * 0.46, w * 0.22, w * 0.5, h * 0.5, w * 0.74);
+  vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  vig.addColorStop(1, 'rgba(10, 4, 4, 0.48)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+
+  const gloss = ctx.createLinearGradient(0, 0, 0, h * 0.28);
+  gloss.addColorStop(0, 'rgba(255, 240, 220, 0.16)');
+  gloss.addColorStop(1, 'rgba(255, 240, 220, 0)');
   ctx.fillStyle = gloss;
-  ctx.fillRect(0, 0, w, h * 0.35);
+  ctx.fillRect(0, 0, w, h * 0.28);
 }
 
 export function drawHeroIllustration(canvas) {
@@ -860,105 +989,21 @@ export function drawHeroIllustration(canvas) {
   if (!ctx) return;
   const w = canvas.width;
   const h = canvas.height;
+  const img = loadUiImage('./assets/ui/hero-mascot.jpg', () => drawHeroIllustration(canvas));
   ctx.clearRect(0, 0, w, h);
-
-  const halo = ctx.createRadialGradient(w * 0.56, h * 0.46, 18, w * 0.56, h * 0.46, w * 0.5);
-  halo.addColorStop(0, 'rgba(255, 179, 109, 0.55)');
-  halo.addColorStop(0.5, 'rgba(233, 95, 79, 0.25)');
+  if (img) {
+    drawImageCover(ctx, img, w, h);
+    // Soft feathered fade on left edge so the studio render blends seamlessly into the hero gradient
+    const leftFade = ctx.createLinearGradient(0, 0, w * 0.22, 0);
+    leftFade.addColorStop(0, 'rgba(91, 33, 27, 0.96)');
+    leftFade.addColorStop(0.55, 'rgba(91, 33, 27, 0.38)');
+    leftFade.addColorStop(1, 'rgba(91, 33, 27, 0)');
+    ctx.fillStyle = leftFade;
+    ctx.fillRect(0, 0, w * 0.22, h);
+    return;
+  }
+  const halo = ctx.createRadialGradient(w * 0.56, h * 0.48, 18, w * 0.56, h * 0.48, w * 0.5);
+  halo.addColorStop(0, 'rgba(255, 179, 109, 0.35)');
   halo.addColorStop(1, 'rgba(53, 23, 20, 0)');
   ctx.fillStyle = halo; ctx.fillRect(0, 0, w, h);
-
-  ctx.strokeStyle = 'rgba(255, 121, 92, 0.26)';
-  ctx.lineWidth = 24; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(w * 0.08, h * 0.45); ctx.quadraticCurveTo(w * 0.48, h * 0.12, w * 0.92, h * 0.58); ctx.stroke();
-
-  const drawFloatingCard = (cx, cy, cw, ch, rot, sceneFn) => {
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
-    ctx.shadowColor = 'rgba(255, 121, 92, 0.6)'; ctx.shadowBlur = 18;
-    ctx.fillStyle = '#351714'; ctx.beginPath(); ctx.roundRect(-cw / 2 - 4, -ch / 2 - 4, cw + 8, ch + 8, 16); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 12); else ctx.rect(-cw / 2, -ch / 2, cw, ch);
-    if (ctx.clip) ctx.clip();
-    ctx.save(); ctx.translate(-cw / 2, -ch / 2); sceneFn(ctx, cw, ch); ctx.restore();
-    ctx.strokeStyle = 'rgba(255, 240, 220, 0.72)'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 12); ctx.stroke();
-    ctx.restore();
-  };
-
-  drawFloatingCard(w * 0.27, h * 0.34, 152, 96, -0.09, (c, cw, ch) => drawV2Cover(c, cw, ch, { id: 'RAC-001', title: 'Velocity', genre: 'Racing' }));
-  drawFloatingCard(w * 0.17, h * 0.68, 138, 90, -0.05, (c, cw, ch) => drawV2Cover(c, cw, ch, { id: 'SUR-003', title: 'Frostbite Outpost', genre: 'Survival' }));
-  drawFloatingCard(w * 0.84, h * 0.33, 134, 88, 0.08, (c, cw, ch) => drawDailySkyIslandsCover(c, cw, ch));
-
-  ctx.save(); ctx.translate(w * 0.85, h * 0.68);
-  const ballG = ctx.createRadialGradient(-9, -9, 3, 0, 0, 30);
-  ballG.addColorStop(0, '#ffffff'); ballG.addColorStop(0.75, '#e2e8f0'); ballG.addColorStop(1, '#94a3b8');
-  ctx.fillStyle = ballG; ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#1e293b';
-  [[0, 0, 9], [-16, -13, 6], [17, -11, 6], [-13, 16, 6], [15, 15, 6]].forEach(([bx, by, br]) => { ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); });
-  ctx.restore();
-
-  const cx = w * 0.56; const cy = h * 0.55;
-  const torsoG = ctx.createLinearGradient(cx - 80, cy + 25, cx + 80, cy + 160);
-  torsoG.addColorStop(0, '#FFF6EB'); torsoG.addColorStop(1, '#DEC0AE');
-  ctx.fillStyle = torsoG; ctx.beginPath(); ctx.roundRect(cx - 72, cy + 36, 144, 130, 42); ctx.fill();
-
-  const sleeveG = ctx.createLinearGradient(cx - 95, cy + 40, cx - 45, cy + 140);
-  sleeveG.addColorStop(0, '#FF795C'); sleeveG.addColorStop(1, '#9E2B22');
-  ctx.fillStyle = sleeveG;
-  ctx.beginPath(); ctx.roundRect(cx - 94, cy + 48, 42, 94, 21); ctx.fill();
-  ctx.beginPath(); ctx.roundRect(cx + 52, cy + 48, 42, 94, 21); ctx.fill();
-
-  ctx.fillStyle = '#E95F4F';
-  ctx.beginPath();
-  ctx.moveTo(cx + 22, cy + 72); ctx.lineTo(cx + 32, cy + 72); ctx.lineTo(cx + 36, cy + 88);
-  ctx.lineTo(cx + 40, cy + 72); ctx.lineTo(cx + 50, cy + 72); ctx.lineTo(cx + 38, cy + 100); ctx.lineTo(cx + 34, cy + 100);
-  ctx.closePath(); ctx.fill();
-
-  ctx.fillStyle = '#cf855f'; ctx.beginPath(); ctx.roundRect(cx - 17, cy + 16, 34, 30, 12); ctx.fill();
-  ctx.strokeStyle = '#351714'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(cx, cy - 36, 61, Math.PI * 1.04, Math.PI * 1.96); ctx.stroke();
-  ctx.strokeStyle = '#FF795C'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy - 36, 62, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-
-  const faceG = ctx.createRadialGradient(cx - 10, cy - 42, 8, cx, cy - 28, 58);
-  faceG.addColorStop(0, '#ffe8d4'); faceG.addColorStop(0.75, '#f5ba93'); faceG.addColorStop(1, '#d3835c');
-  ctx.fillStyle = faceG; ctx.beginPath(); ctx.ellipse(cx, cy - 30, 50, 53, 0, 0, Math.PI * 2); ctx.fill();
-
-  [-17, 17].forEach((ox) => {
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(cx + ox, cy - 34, 10, 12, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#5b2814'; ctx.beginPath(); ctx.arc(cx + ox + 1, cy - 33, 6.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#1c0a09'; ctx.beginPath(); ctx.arc(cx + ox + 1, cy - 33, 3.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx + ox - 2, cy - 36.5, 2.4, 0, Math.PI * 2); ctx.fill();
-  });
-
-  ctx.strokeStyle = '#4a2117'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(cx - 26, cy - 50); ctx.quadraticCurveTo(cx - 17, cy - 56, cx - 8, cy - 50); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx + 8, cy - 50); ctx.quadraticCurveTo(cx + 17, cy - 56, cx + 26, cy - 50); ctx.stroke();
-
-  ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.arc(cx, cy - 12, 17, 0.12, Math.PI - 0.12); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(cx - 12, cy - 11, 24, 6, 2); ctx.fill();
-
-  const hairG = ctx.createLinearGradient(cx - 50, cy - 125, cx + 50, cy - 45);
-  hairG.addColorStop(0, '#a0582c'); hairG.addColorStop(0.55, '#5b2814'); hairG.addColorStop(1, '#351714');
-  ctx.fillStyle = hairG;
-  ctx.beginPath();
-  ctx.moveTo(cx - 53, cy - 42); ctx.quadraticCurveTo(cx - 63, cy - 82, cx - 34, cy - 95);
-  ctx.lineTo(cx - 28, cy - 117); ctx.lineTo(cx - 7, cy - 101); ctx.lineTo(cx + 10, cy - 126);
-  ctx.lineTo(cx + 26, cy - 100); ctx.lineTo(cx + 50, cy - 112); ctx.quadraticCurveTo(cx + 62, cy - 72, cx + 51, cy - 42);
-  ctx.quadraticCurveTo(cx + 22, cy - 69, cx, cy - 64); ctx.quadraticCurveTo(cx - 26, cy - 67, cx - 53, cy - 42);
-  ctx.fill();
-
-  [-54, 54].forEach((ox, idx) => {
-    ctx.fillStyle = '#24100F'; ctx.beginPath(); ctx.ellipse(cx + ox, cy - 30, 14, 24, idx === 0 ? -0.08 : 0.08, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#FF795C'; ctx.lineWidth = 3.8; ctx.beginPath(); ctx.ellipse(cx + ox + (idx === 0 ? -2 : 2), cy - 30, 10, 18, 0, 0, Math.PI * 2); ctx.stroke();
-  });
-
-  const padG = ctx.createLinearGradient(cx - 62, cy + 78, cx + 62, cy + 128);
-  padG.addColorStop(0, '#351714'); padG.addColorStop(0.5, '#190908'); padG.addColorStop(1, '#54251F');
-  ctx.fillStyle = padG; ctx.beginPath(); ctx.roundRect(cx - 56, cy + 78, 112, 46, 21); ctx.fill();
-  ctx.strokeStyle = '#FF795C'; ctx.lineWidth = 2.5; ctx.stroke();
-  ctx.fillStyle = '#f5ba93'; ctx.beginPath(); ctx.arc(cx - 52, cy + 101, 15, 0, Math.PI * 2); ctx.arc(cx + 52, cy + 101, 15, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#E95F4F'; ctx.beginPath(); ctx.arc(cx - 25, cy + 101, 8.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#FFC94A'; ctx.beginPath(); ctx.arc(cx + 27, cy + 95, 4.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#32C46A'; ctx.beginPath(); ctx.arc(cx + 35, cy + 102, 4.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cx + 19, cy + 102, 4.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#FF795C'; ctx.beginPath(); ctx.arc(cx + 27, cy + 109, 4.2, 0, Math.PI * 2); ctx.fill();
 }

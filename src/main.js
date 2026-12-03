@@ -7,7 +7,7 @@ import { gameRegistry } from './registry/game-registry.js';
 import { GameRuntime } from './runtime/game-runtime.js';
 import { assetManager, normalizeQualityKey } from './shared/assets/asset-manager.js';
 import { getV2Games, getV2GameById, isV2Implemented, loadV2EngineClass } from './v2/catalogue-loader.js';
-import { drawV2Cover, drawDailySkyIslandsCover, drawHeroIllustration, normalizeGenreKey } from './ui/v2-artwork.js';
+import { drawV2Cover, drawDailySkyIslandsCover, drawHeroIllustration, normalizeGenreKey, getFeaturedArtworkUrl } from './ui/v2-artwork.js';
 
 const QUALITY_PROFILES = {
   ULTRA: { id: 'ULTRA', label: 'ULTRA 4K', multiplier: 1.0, shadows: true, dpr: window.devicePixelRatio || 2 },
@@ -780,7 +780,8 @@ export class VortexPortal {
 
       card.innerHTML = `
         <div class="card-canvas-wrap">
-          <canvas class="card-canvas-editorial" width="320" height="200"></canvas>
+          <canvas class="card-canvas-editorial" width="480" height="300"></canvas>
+          <span class="card-play-pill" aria-hidden="true">▶ Play</span>
           <button class="card-fav-action ${isFav ? 'active' : ''}" title="Favorite">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="${isFav ? '#E95F4F' : 'none'}" stroke="currentColor" stroke-width="2">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -794,9 +795,12 @@ export class VortexPortal {
         </div>
       `;
 
-      // Render custom canvas artwork
+      // Render custom canvas artwork (preferring studio 3D renders for featured cards)
       const canvasEl = card.querySelector('.card-canvas-editorial');
-      if (canvasEl && game.drawArtwork) {
+      if (canvasEl && getFeaturedArtworkUrl(game)) {
+        const ctx = canvasEl.getContext('2d');
+        if (ctx) drawV2Cover(ctx, canvasEl.width, canvasEl.height, game);
+      } else if (canvasEl && game.drawArtwork) {
         const ctx = canvasEl.getContext('2d');
         if (ctx) game.drawArtwork(ctx, canvasEl.width, canvasEl.height);
       } else if (canvasEl) {
@@ -874,7 +878,8 @@ export class VortexPortal {
     const isMult = g.id.startsWith('MUL-');
     card.innerHTML = `
       <div class="card-canvas-wrap">
-        <canvas class="compact-card-canvas" width="280" height="175"></canvas>
+        <canvas class="compact-card-canvas" width="448" height="280"></canvas>
+        <span class="card-play-pill" aria-hidden="true">▶ Play</span>
         ${isNew ? `<span class="card-new-badge">NEW</span>` : ''}
         <span class="card-format-badge">${g.format || '2D'}</span>
       </div>
