@@ -1,4 +1,4 @@
-import { createThreeContext } from './three-kit.js';
+import { createThreeContext, createThreeParticlePool } from './three-kit.js';
 import { createInputController, createOverlayHud } from './canvas-kit.js';
 
 export class BaseThreeGame {
@@ -69,6 +69,7 @@ export class BaseThreeGame {
       quality: this.quality,
       ...this.getSceneOptions()
     });
+    this.fx3d = createThreeParticlePool(this.ctx3d.scene, 180);
     this.input = createInputController(this.canvas);
     this.hud = createOverlayHud(this.canvas);
 
@@ -92,6 +93,7 @@ export class BaseThreeGame {
 
       if (!this.paused && !this.ended) {
         this.update(dt);
+        this.fx3d?.update(dt);
       }
       this.renderHud();
       this.ctx3d.renderer.render(this.ctx3d.scene, this.ctx3d.camera);

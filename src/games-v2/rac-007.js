@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createSurfaceTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
 
 export class MonsterCrushQuarryArena extends BaseThreeGame {
   getControls() {
@@ -31,10 +31,11 @@ export class MonsterCrushQuarryArena extends BaseThreeGame {
     this.speed = 0;
     this.torqueBoost = 100;
 
-    // Quarry floor
+    // Quarry floor with textured dirt & rocks
+    const dirtTex = createSurfaceTexture('sand', 14, 14);
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(180, 180),
-      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ map: dirtTex, color: 0xa16207, roughness: 0.92 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
@@ -87,6 +88,7 @@ export class MonsterCrushQuarryArena extends BaseThreeGame {
     if (boost) {
       this.speed = Math.min(46, this.speed + 42 * dt);
       this.torqueBoost = Math.max(0, this.torqueBoost - 30 * dt);
+      if (Math.random() < 0.45) this.fx3d?.spawn(this.x, this.y + 0.4, this.z, { count: 3, color: '#facc15', speed: 7, gravity: 7 });
     } else {
       this.torqueBoost = Math.min(100, this.torqueBoost + 14 * dt);
       if (throttle !== 0) this.speed = THREE.MathUtils.clamp(this.speed + throttle * 32 * dt, -20, 34);
@@ -118,6 +120,7 @@ export class MonsterCrushQuarryArena extends BaseThreeGame {
         jc.crushed = true;
         jc.mesh.scale.y = 0.25;
         this.crushed++;
+        this.fx3d?.spawn(jc.x, 1.0, jc.z, { count: 22, color: '#f97316', speed: 14 });
         this.reportScore(this.crushed * 250);
         if (this.sound?.score) this.sound.score();
       }

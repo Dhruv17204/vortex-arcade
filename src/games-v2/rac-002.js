@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createRoadTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createRoadTexture, createSurfaceTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
 
 export class DesertCrownHyperdrive extends BaseThreeGame {
   getControls() {
@@ -29,10 +29,11 @@ export class DesertCrownHyperdrive extends BaseThreeGame {
     this.checkpoints = 0;
     this.timeLeft = 80;
 
-    // Desert Floor
+    // Desert Floor with Procedural PBR Sand Texture
+    const sandTex = createSurfaceTexture('sand', 24, 90);
     const desert = new THREE.Mesh(
       new THREE.PlaneGeometry(500, this.trackLength + 500),
-      new THREE.MeshStandardMaterial({ color: 0xc26d2d, roughness: 0.92 })
+      new THREE.MeshStandardMaterial({ map: sandTex, color: 0xe68a3c, roughness: 0.9 })
     );
     desert.rotation.x = -Math.PI / 2;
     desert.position.set(0, -0.05, -this.trackLength / 2);
@@ -122,8 +123,12 @@ export class DesertCrownHyperdrive extends BaseThreeGame {
     if (boost) {
       this.speed = Math.min(topSpeed * 1.3, this.speed + 52 * dt);
       this.slipstream = Math.max(0, this.slipstream - 30 * dt);
+      this.fx3d?.spawn(this.x, 0.5, this.z + 2.2, { count: 4, color: '#facc15', speed: 9, gravity: 2 });
     } else if (throttle) {
       this.speed = Math.min(topSpeed, this.speed + 34 * dt);
+      if (!onTarmac && Math.random() < 0.45) {
+        this.fx3d?.spawn(this.x, 0.25, this.z + 2.0, { count: 2, color: '#d97706', speed: 4.5, gravity: 6 });
+      }
     } else if (brake) {
       this.speed = Math.max(0, this.speed - 62 * dt);
     } else {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createRoadTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createRoadTexture, createSurfaceTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
 
 export class TougeLegendsMidnightRun extends BaseThreeGame {
   getControls() {
@@ -30,6 +30,15 @@ export class TougeLegendsMidnightRun extends BaseThreeGame {
     this.brakeFade = 0;
     this.driftPoints = 0;
     this.timeLeft = 82;
+
+    const forestTex = createSurfaceTexture('turf', 14, 90);
+    const forestFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(240, this.trackLength + 300),
+      new THREE.MeshStandardMaterial({ map: forestTex, color: 0x0f2e1f, roughness: 0.95 })
+    );
+    forestFloor.rotation.x = -Math.PI / 2;
+    forestFloor.position.set(0, -0.05, -this.trackLength / 2);
+    scene.add(forestFloor);
 
     const roadTex = createRoadTexture({ asphalt: '#141821', edge: '#ef4444', dash: '#e2e8f0', lanes: 2, repeatY: 110 });
     const road = new THREE.Mesh(
@@ -94,6 +103,9 @@ export class TougeLegendsMidnightRun extends BaseThreeGame {
       this.tireTemp = Math.min(100, this.tireTemp + 16 * dt);
       const mult = inGutter ? 2.2 : 1;
       this.driftPoints += this.speed * 1.4 * mult * dt;
+      if (Math.random() < 0.65) {
+        this.fx3d?.spawn(this.x, 0.3, this.z + 1.8, { count: 3, color: inGutter ? '#f97316' : '#e2e8f0', speed: 5.5, gravity: 1.5 });
+      }
     } else {
       this.driftAngle = THREE.MathUtils.lerp(this.driftAngle, 0, 8 * dt);
       this.tireTemp = Math.max(30, this.tireTemp - 10 * dt);

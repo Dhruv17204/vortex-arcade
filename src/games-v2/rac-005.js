@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createRoadTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createRoadTexture, createSurfaceTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
 
 export class NeonVelocityHyperloop extends BaseThreeGame {
   getControls() {
@@ -27,6 +27,15 @@ export class NeonVelocityHyperloop extends BaseThreeGame {
     this.energy = 60;
     this.chain = 0;
     this.timeLeft = 75;
+
+    const cyberTex = createSurfaceTexture('cyber', 18, 95);
+    const abyss = new THREE.Mesh(
+      new THREE.PlaneGeometry(340, this.trackLength + 300),
+      new THREE.MeshStandardMaterial({ map: cyberTex, color: 0x1e1b4b, roughness: 0.55 })
+    );
+    abyss.rotation.x = -Math.PI / 2;
+    abyss.position.set(0, -1.2, -this.trackLength / 2);
+    scene.add(abyss);
 
     const roadTex = createRoadTexture({ asphalt: '#090d1f', edge: '#06b6d4', dash: '#a855f7', lanes: 3, repeatY: 130 });
     const tube = new THREE.Mesh(
@@ -95,10 +104,14 @@ export class NeonVelocityHyperloop extends BaseThreeGame {
         this.chain++;
         this.speed = Math.min(115, this.speed + 22);
         this.energy = Math.min(100, this.energy + 18);
+        this.fx3d?.spawn(this.x, 0.8, this.z, { count: 16, color: '#22d3ee', speed: 12 });
         if (this.sound?.score) this.sound.score();
       }
     }
 
+    if (onRail && Math.random() < 0.45) {
+      this.fx3d?.spawn(this.x, 0.3, this.z + 1.9, { count: 2, color: '#22d3ee', speed: 6, gravity: 2 });
+    }
     this.player.position.set(this.x, 0.15 + Math.sin(performance.now() * 0.008) * 0.1, this.z);
     this.player.rotation.z = -steer * 0.14;
 

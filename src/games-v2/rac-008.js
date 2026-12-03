@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createSurfaceTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
 
 export class GravityRacersOrbitalSpire extends BaseThreeGame {
   getControls() {
@@ -28,10 +28,11 @@ export class GravityRacersOrbitalSpire extends BaseThreeGame {
     this.plasma = 100;
     this.timeLeft = 74;
 
-    // Cylindrical orbital spire track
+    // Cylindrical orbital spire track with glowing cyber hull plating
+    const spireTex = createSurfaceTexture('cyber', 10, 120);
     const spire = new THREE.Mesh(
       new THREE.CylinderGeometry(this.radius, this.radius, this.trackLength + 200, 24, 1, true),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.75, wireframe: false })
+      new THREE.MeshStandardMaterial({ map: spireTex, color: 0x334155, roughness: 0.35, metalness: 0.72 })
     );
     spire.rotation.x = Math.PI / 2;
     spire.position.set(0, 0, -this.trackLength / 2);
@@ -76,6 +77,7 @@ export class GravityRacersOrbitalSpire extends BaseThreeGame {
     if (boost) {
       this.speed = Math.min(110, this.speed + 55 * dt);
       this.plasma = Math.max(0, this.plasma - 30 * dt);
+      this.fx3d?.spawn(this.player.position.x, this.player.position.y, this.z + 2, { count: 3, color: '#22d3ee', speed: 8, gravity: 0 });
     } else if (throttle) {
       this.speed = Math.min(86, this.speed + 38 * dt);
       this.plasma = Math.min(100, this.plasma + 6 * dt);
@@ -103,6 +105,7 @@ export class GravityRacersOrbitalSpire extends BaseThreeGame {
           rg.mesh.visible = false;
           this.plasma = Math.min(100, this.plasma + 25);
           this.speed = Math.min(112, this.speed + 16);
+          this.fx3d?.spawn(px, py, this.z, { count: 18, color: '#38bdf8', speed: 12, gravity: 0 });
           if (this.sound?.score) this.sound.score();
         }
       }

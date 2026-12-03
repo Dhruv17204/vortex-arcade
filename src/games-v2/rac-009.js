@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createRoadTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createRoadTexture, createSurfaceTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
 
 export class RallyMastersCountryside extends BaseThreeGame {
   getControls() {
@@ -27,9 +27,10 @@ export class RallyMastersCountryside extends BaseThreeGame {
     this.sector = 1;
     this.timeLeft = 80;
 
+    const turfTex = createSurfaceTexture('turf', 22, 95);
     const meadow = new THREE.Mesh(
       new THREE.PlaneGeometry(300, this.trackLength + 300),
-      new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ map: turfTex, color: 0x65a30d, roughness: 0.9 })
     );
     meadow.rotation.x = -Math.PI / 2;
     meadow.position.set(0, -0.04, -this.trackLength / 2);
@@ -83,6 +84,7 @@ export class RallyMastersCountryside extends BaseThreeGame {
 
     if (handbrake) {
       this.speed = Math.max(12, this.speed - 42 * dt);
+      if (Math.random() < 0.55) this.fx3d?.spawn(this.x, 0.25, this.z + 1.8, { count: 3, color: '#d6d3d1', speed: 5.5, gravity: 4 });
     } else if (throttle) {
       this.speed = Math.min(76, this.speed + 34 * dt);
     } else if (brake) {

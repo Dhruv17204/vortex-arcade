@@ -259,6 +259,18 @@ export function createVehicleMesh({
   noseStrip.position.set(0, 0.52, 2.1);
   group.add(noseStrip);
 
+  // Emissive twin headlights & wide rear lightbar for distinct silhouette lighting
+  const headMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+  const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2a55 });
+  for (const hx of [-0.62, 0.62]) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.12), headMat);
+    hl.position.set(hx, 0.56, 2.12);
+    group.add(hl);
+  }
+  const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.13, 0.12), tailMat);
+  tailBar.position.set(0, 0.68, -2.14);
+  group.add(tailBar);
+
   const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 14);
   wheelGeo.rotateZ(Math.PI / 2);
   const rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.3, 10);

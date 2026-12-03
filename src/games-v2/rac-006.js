@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createRoadTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createRoadTexture, createSurfaceTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
 
 export class MotoHorizonCoastalRidge extends BaseThreeGame {
   getControls() {
@@ -29,9 +29,10 @@ export class MotoHorizonCoastalRidge extends BaseThreeGame {
     this.tucking = false;
     this.timeLeft = 78;
 
+    const waterTex = createSurfaceTexture('water', 22, 95);
     const sea = new THREE.Mesh(
       new THREE.PlaneGeometry(400, this.trackLength + 400),
-      new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.2, metalness: 0.5 })
+      new THREE.MeshStandardMaterial({ map: waterTex, color: 0x0ea5e9, roughness: 0.18, metalness: 0.45 })
     );
     sea.rotation.x = -Math.PI / 2;
     sea.position.set(140, -1.5, -this.trackLength / 2);
@@ -47,7 +48,8 @@ export class MotoHorizonCoastalRidge extends BaseThreeGame {
     scene.add(road);
 
     // Cliffside rock wall + Coastal Tunnels
-    const cliffMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
+    const stoneTex = createSurfaceTexture('stone', 6, 10);
+    const cliffMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x9ca3af, roughness: 0.88 });
     const archMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
     for (let z = -120; z > -this.trackLength; z -= 140) {
       const cliff = new THREE.Mesh(new THREE.BoxGeometry(16, 26, 90), cliffMat);
@@ -88,6 +90,7 @@ export class MotoHorizonCoastalRidge extends BaseThreeGame {
     if (wheelieBtn && this.speed > 25) {
       this.wheelie = THREE.MathUtils.lerp(this.wheelie, 0.34, 8 * dt);
       this.speed = Math.min(96, this.speed + 48 * dt);
+      if (Math.random() < 0.5) this.fx3d?.spawn(this.x, 0.25, this.z + 1.8, { count: 3, color: '#f97316', speed: 6 });
     } else {
       this.wheelie = THREE.MathUtils.lerp(this.wheelie, 0, 8 * dt);
       if (throttle) this.speed = Math.min(maxSpd, this.speed + 38 * dt);
@@ -111,6 +114,7 @@ export class MotoHorizonCoastalRidge extends BaseThreeGame {
       if (Math.abs(b.z - this.z) < 2.6 && Math.abs(b.x - this.x) < 1.2) {
         this.speed *= 0.48;
         b.z -= 90;
+        this.fx3d?.spawn(this.x, 0.9, this.z, { count: 16, color: '#facc15', speed: 12 });
         if (this.sound?.hit) this.sound.hit();
       }
     }

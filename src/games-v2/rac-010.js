@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createRoadTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createRoadTexture, createSurfaceTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
 
 export class MetroDriverRushDispatch extends BaseThreeGame {
   getControls() {
@@ -39,7 +39,16 @@ export class MetroDriverRushDispatch extends BaseThreeGame {
     road.position.set(0, 0, -1500);
     scene.add(road);
 
-    // Midtown buildings
+    // Midtown buildings & stone sidewalks
+    const sideTex = createSurfaceTexture('stone', 14, 120);
+    const sidewalk = new THREE.Mesh(
+      new THREE.PlaneGeometry(160, 3200),
+      new THREE.MeshStandardMaterial({ map: sideTex, color: 0x475569, roughness: 0.85 })
+    );
+    sidewalk.rotation.x = -Math.PI / 2;
+    sidewalk.position.set(0, -0.05, -1500);
+    scene.add(sidewalk);
+
     const bldgMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
     for (let z = -50; z > -3000; z -= 90) {
       for (const side of [-18, 18]) {
@@ -106,6 +115,7 @@ export class MetroDriverRushDispatch extends BaseThreeGame {
         this.speed *= 0.4;
         this.patience = Math.max(0, this.patience - 15);
         tr.z -= 120;
+        this.fx3d?.spawn(this.x, 0.9, this.z - 1, { count: 16, color: '#f97316', speed: 11 });
         if (this.sound?.hit) this.sound.hit();
       }
     }
@@ -115,6 +125,7 @@ export class MetroDriverRushDispatch extends BaseThreeGame {
       if (!this.hasPassenger) {
         this.hasPassenger = true;
         this.patience = 100;
+        this.fx3d?.spawn(this.x, 1.2, this.z, { count: 16, color: '#4ade80', speed: 10 });
         this.spawnNextZone();
         if (this.sound?.score) this.sound.score();
       } else {
@@ -122,6 +133,7 @@ export class MetroDriverRushDispatch extends BaseThreeGame {
         this.faresDelivered++;
         this.combo = Math.min(5, this.combo + 1);
         this.timeLeft += 8;
+        this.fx3d?.spawn(this.x, 1.3, this.z, { count: 22, color: '#38bdf8', speed: 12 });
         this.reportScore(this.score + Math.round(250 * this.combo * (0.5 + this.patience / 200)));
         if (this.sound?.score) this.sound.score();
         if (this.faresDelivered >= this.targetFares) {

@@ -155,6 +155,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     if (boost) {
       this.speed = Math.min(maxSpd * 1.28, this.speed + 55 * dt);
       this.nitro = Math.max(0, this.nitro - 28 * dt);
+      this.fx3d?.spawn(this.x, 0.45, this.z + 2.2, { count: 4, color: '#38bdf8', speed: 8, gravity: 2 });
     } else if (throttle) {
       this.speed = Math.min(maxSpd, this.speed + 36 * dt);
       this.nitro = Math.min(100, this.nitro + 4 * dt);
@@ -185,6 +186,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       if (Math.abs(tr.z - this.z) < 3.6 && Math.abs(tr.x - this.x) < 1.8) {
         this.speed *= 0.45;
         tr.z -= 120;
+        this.fx3d?.spawn(this.x, 0.8, this.z - 1.5, { count: 16, color: '#f97316', speed: 12 });
         if (this.sound?.hit) this.sound.hit();
       }
     }
@@ -198,6 +200,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         tok.mesh.visible = false;
         this.tokensCollected++;
         this.nitro = Math.min(100, this.nitro + 30);
+        this.fx3d?.spawn(this.x, 1.1, this.z, { count: 14, color: '#facc15', speed: 10 });
         if (this.sound?.score) this.sound.score();
       }
     }

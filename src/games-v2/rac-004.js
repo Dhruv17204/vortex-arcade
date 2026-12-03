@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createRoadTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createRoadTexture, createSurfaceTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
 
 export class WildlandsRallyBeyondLimits extends BaseThreeGame {
   getControls() {
@@ -28,10 +28,11 @@ export class WildlandsRallyBeyondLimits extends BaseThreeGame {
     this.repairsLeft = 2;
     this.timeLeft = 86;
 
-    // Alpine ground
+    // Alpine ground with procedural PBR stone texture
+    const stoneTex = createSurfaceTexture('stone', 18, 90);
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(320, this.trackLength + 300),
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x64748b, roughness: 0.92 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, -0.04, -this.trackLength / 2);
@@ -82,6 +83,7 @@ export class WildlandsRallyBeyondLimits extends BaseThreeGame {
     if (this.input.consumePress('KeyE') && this.repairsLeft > 0 && this.suspension < 95) {
       this.repairsLeft--;
       this.suspension = 100;
+      this.fx3d?.spawn(this.x, 1.1, this.z, { count: 16, color: '#4ade80', speed: 10 });
       if (this.sound?.score) this.sound.score();
     }
 
@@ -113,6 +115,9 @@ export class WildlandsRallyBeyondLimits extends BaseThreeGame {
 
     this.player.position.set(this.x, Math.sin(this.z * 0.25) * 0.08, this.z);
     this.player.rotation.z = -steer * 0.09;
+    if (this.speed > 20 && Math.random() < 0.4) {
+      this.fx3d?.spawn(this.x, 0.25, this.z + 2.1, { count: 2, color: surf === 'SNOW & ICE' ? '#e0f2fe' : '#a8a29e', speed: 4.5, gravity: 5 });
+    }
 
     this.ctx3d.camera.position.set(this.x * 0.6, 4.8, this.z + 9.8);
     this.ctx3d.camera.lookAt(this.x * 0.85, 1.4, this.z - 20);
