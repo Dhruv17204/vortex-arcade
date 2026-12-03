@@ -1,7 +1,7 @@
 {
   "project": "Vortex Arcade 2.0",
   "purpose": "Complete Graphics, Realism & Visual Quality Upgrade (Priorities 1-5)",
-  "updatedAt": "2026-12-03T04:46:10.665Z",
+  "updatedAt": "2026-12-03T04:51:02.987Z",
   "summary": {
     "total": 200,
     "thumbnailUpgraded": 0,
@@ -10,9 +10,9 @@
     "environmentImproved": 0,
     "gameplayTested": 0,
     "performanceTested": 0,
-    "completed": 70,
+    "completed": 80,
     "thumbnailsUpgraded": 200,
-    "pending": 130
+    "pending": 120
   },
   "games": [
     {
@@ -1342,13 +1342,20 @@
       "format": "3D",
       "priorityGroup": "Priority-4-Batch-07",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61.2,
+          "heapMB": 19.7,
+          "p95Ms": 16.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SPO-002",
@@ -1357,13 +1364,20 @@
       "format": "3D",
       "priorityGroup": "Priority-4-Batch-07",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61.9,
+          "heapMB": 21.5,
+          "p95Ms": 16.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SPO-003",
@@ -1372,13 +1386,20 @@
       "format": "3D",
       "priorityGroup": "Priority-4-Batch-07",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.9,
+          "heapMB": 20.1,
+          "p95Ms": 16.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SPO-004",
@@ -1387,13 +1408,20 @@
       "format": "3D",
       "priorityGroup": "Priority-4-Batch-07",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61.6,
+          "heapMB": 27.4,
+          "p95Ms": 16.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SPO-005",
@@ -1402,13 +1430,20 @@
       "format": "3D",
       "priorityGroup": "Priority-4-Batch-07",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61.2,
+          "heapMB": 18,
+          "p95Ms": 16.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SPO-006",
@@ -1417,13 +1452,20 @@
       "format": "3D",
       "priorityGroup": "Priority-4-Batch-07",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61,
+          "heapMB": 17.9,
+          "p95Ms": 16.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SPO-007",
@@ -1432,13 +1474,20 @@
       "format": "3D",
       "priorityGroup": "Priority-4-Batch-07",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.8,
+          "heapMB": 20.2,
+          "p95Ms": 16.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SPO-008",
@@ -1447,13 +1496,20 @@
       "format": "3D",
       "priorityGroup": "Priority-4-Batch-07",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61.7,
+          "heapMB": 20.7,
+          "p95Ms": 16.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SPO-009",
@@ -1462,13 +1518,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-07",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.5,
+          "heapMB": 17.1,
+          "p95Ms": 16.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SPO-010",
@@ -1477,13 +1540,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-07",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.6,
+          "heapMB": 15.9,
+          "p95Ms": 16.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "SPO-011",

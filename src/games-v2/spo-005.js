@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class CourtKingsStreet3v3 extends BaseThreeGame {
   getControls() {
@@ -10,11 +11,25 @@ export class CourtKingsStreet3v3 extends BaseThreeGame {
     return {
       bg: 0x3b1d4a,
       fogColor: 0x581c87,
-      fogDensity: 0.005,
+      fogDensity: 0.0045,
       skyColor: 0xfdba74,
       groundColor: 0x1e293b,
       sunColor: 0xfef08a
     };
+  }
+
+  _makeBaller(jerseyCol, trimCol) {
+    const g = new THREE.Group();
+    const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.55, 0.72), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    shorts.position.y = -0.3;
+    const jersey = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.95, 0.76), new THREE.MeshStandardMaterial({ color: jerseyCol, roughness: 0.5 }));
+    jersey.position.y = 0.42;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+    head.position.y = 1.15;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.1, 12), new THREE.MeshStandardMaterial({ color: trimCol }));
+    band.position.y = 1.24;
+    g.add(shorts, jersey, head, band);
+    return g;
   }
 
   setupWorld() {
@@ -26,27 +41,61 @@ export class CourtKingsStreet3v3 extends BaseThreeGame {
     this.aiStun = 0;
     this.clock = 65;
 
+    const stoneTex = createSurfaceTexture('stone', 4, 5);
     const court = new THREE.Mesh(
       new THREE.PlaneGeometry(18, 22),
-      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 })
+      new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x334155, roughness: 0.7 })
     );
     court.rotation.x = -Math.PI / 2;
+
+    // Painted key, 3pt arc & boundary lines
+    const paintKey = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 7.5), new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.8 }));
+    paintKey.rotation.x = -Math.PI / 2;
+    paintKey.position.set(0, 0.02, -7.2);
+    const arc = new THREE.Mesh(new THREE.RingGeometry(9.2, 9.5, 36, 1, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+    arc.rotation.x = -Math.PI / 2;
+    arc.position.set(0, 0.03, -9.5);
+
+    // Rooftop perimeter chain-link fence & sunset skyline silhouettes
+    const fenceMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, wireframe: true, transparent: true, opacity: 0.45 });
+    for (const [fx, fz, fw, fd] of [[-9.5, 0, 0.15, 22], [9.5, 0, 0.15, 22], [0, -11.4, 19, 0.15]]) {
+      const f = new THREE.Mesh(new THREE.BoxGeometry(fw, 3.4, fd), fenceMat);
+      f.position.set(fx, 1.7, fz);
+      scene.add(f);
+    }
+    const bldgMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, emissive: 0x312e81, emissiveIntensity: 0.25 });
+    for (const [bx, bz, bh] of [[-18, -22, 14], [-8, -26, 20], [5, -24, 17], [17, -21, 13]]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(7, bh, 7), bldgMat);
+      b.position.set(bx, bh * 0.5 - 6, bz);
+      scene.add(b);
+    }
+
+    // Backboard, stanchion pole, rim & chain net
+    const stanchion = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 5.2, 8), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6 }));
+    stanchion.position.set(0, 2.6, -10.8);
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 2.3, 0.18),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.85, roughness: 0.2 })
+    );
+    board.position.set(0, 4.8, -10.4);
+    const square = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 0.22), new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true }));
+    square.position.set(0, 4.5, -10.35);
     const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.85, 0.09, 8, 16),
-      new THREE.MeshStandardMaterial({ color: 0xf97316 })
+      new THREE.TorusGeometry(0.85, 0.09, 10, 18),
+      new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.3 })
     );
     rim.rotation.x = Math.PI / 2;
     rim.position.set(0, 4.2, -9.5);
-    const board = new THREE.Mesh(
-      new THREE.BoxGeometry(3.2, 2.2, 0.2),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc })
-    );
-    board.position.set(0, 4.8, -10.4);
-    scene.add(court, rim, board);
+    const chainNet = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.45, 0.9, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true }));
+    chainNet.position.set(0, 3.7, -9.5);
+    scene.add(court, paintKey, arc, stanchion, board, square, rim, chainNet);
 
-    this.player = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.1, 1.0), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
-    this.defender = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.1, 1.0), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 10), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+    this.player = this._makeBaller(0x0284c7, 0xfacc15);
+    this.defender = this._makeBaller(0xdc2626, 0xf8fafc);
+    this.ball = new THREE.Mesh(
+      new THREE.SphereGeometry(0.36, 14, 12),
+      new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.55 })
+    );
     scene.add(this.player, this.defender, this.ball);
 
     camera.position.set(0, 11, 18);
@@ -64,6 +113,7 @@ export class CourtKingsStreet3v3 extends BaseThreeGame {
       this.px = THREE.MathUtils.clamp(this.px + (mx >= 0 ? 2.8 : -2.8), -8, 8);
       if (Math.hypot(this.ax - this.px, this.az - this.pz) < 4.5) {
         this.aiStun = 1.6;
+        this.fx3d?.spawn(this.ax, 0.4, this.az, { count: 10, color: 0xfacc15, speed: 6 });
         if (this.sound?.click) this.sound.click();
       }
     }
@@ -75,8 +125,10 @@ export class CourtKingsStreet3v3 extends BaseThreeGame {
         const pts = distToHoop > 10 ? 3 : 2;
         this.myPts += pts;
         this.reportScore(this.myPts * 150);
+        this.fx3d?.spawn(0, 4.2, -9.5, { count: 16, color: pts === 3 ? 0xfacc15 : 0x38bdf8, speed: 8 });
         if (this.sound?.score) this.sound.score();
       } else {
+        this.fx3d?.spawn(this.px, 1.4, this.pz, { count: 6, color: 0xef4444, speed: 5 });
         if (this.sound?.hit) this.sound.hit();
       }
     }

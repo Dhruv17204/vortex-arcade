@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class LinksChampionship extends BaseThreeGame {
   getControls() {
@@ -10,7 +11,7 @@ export class LinksChampionship extends BaseThreeGame {
     return {
       bg: 0x38bdf8,
       fogColor: 0x7dd3fc,
-      fogDensity: 0.004,
+      fogDensity: 0.0036,
       skyColor: 0xe0f2fe,
       groundColor: 0x15803d,
       sunColor: 0xfef9c3
@@ -34,31 +35,75 @@ export class LinksChampionship extends BaseThreeGame {
     this.windX = 1.4;
     this.hole = { x: 0, z: -26 };
 
+    const waterTex = createSurfaceTexture('water', 10, 14);
+    const bay = new THREE.Mesh(
+      new THREE.PlaneGeometry(180, 160),
+      new THREE.MeshStandardMaterial({ map: waterTex, color: 0x0284c7, roughness: 0.25, metalness: 0.2 })
+    );
+    bay.rotation.x = -Math.PI / 2;
+    bay.position.y = -0.25;
+
+    const roughTex = createSurfaceTexture('turf', 8, 22);
+    const rough = new THREE.Mesh(
+      new THREE.PlaneGeometry(42, 92),
+      new THREE.MeshStandardMaterial({ map: roughTex, color: 0x15803d, roughness: 0.9 })
+    );
+    rough.rotation.x = -Math.PI / 2;
+    rough.position.y = -0.02;
+
     const fairway = new THREE.Mesh(
       new THREE.PlaneGeometry(24, 84),
-      new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 })
+      new THREE.MeshStandardMaterial({ map: roughTex, color: 0x22c55e, roughness: 0.78 })
     );
     fairway.rotation.x = -Math.PI / 2;
+
+    const sandTex = createSurfaceTexture('sand', 2, 2);
     const bunker = new THREE.Mesh(
-      new THREE.CircleGeometry(4.5, 16),
-      new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.95 })
+      new THREE.CircleGeometry(4.5, 20),
+      new THREE.MeshStandardMaterial({ map: sandTex, color: 0xfde68a, roughness: 0.95 })
     );
     bunker.rotation.x = -Math.PI / 2;
     bunker.position.set(-6, 0.03, -4);
+
+    const green = new THREE.Mesh(
+      new THREE.CircleGeometry(7.2, 24),
+      new THREE.MeshStandardMaterial({ map: roughTex, color: 0x4ade80, roughness: 0.65 })
+    );
+    green.rotation.x = -Math.PI / 2;
+    green.position.set(this.hole.x, 0.02, this.hole.z);
+
     const cup = new THREE.Mesh(
       new THREE.CircleGeometry(0.9, 16),
       new THREE.MeshStandardMaterial({ color: 0x0f172a })
     );
     cup.rotation.x = -Math.PI / 2;
     cup.position.set(this.hole.x, 0.04, this.hole.z);
-    const flag = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.08, 4.5, 6),
-      new THREE.MeshStandardMaterial({ color: 0xef4444 })
-    );
-    flag.position.set(this.hole.x, 2.25, this.hole.z);
-    scene.add(fairway, bunker, cup, flag);
 
-    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    const flagPole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.06, 4.6, 8),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.4 })
+    );
+    flagPole.position.set(this.hole.x, 2.3, this.hole.z);
+    const pennant = new THREE.Mesh(
+      new THREE.BoxGeometry(1.4, 0.8, 0.06),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xb91c1c, emissiveIntensity: 0.25 })
+    );
+    pennant.position.set(this.hole.x + 0.72, 4.15, this.hole.z);
+
+    // Coastal links pines framing fairway
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x065f46 });
+    for (const [px, pz] of [[-16, 18], [16, 12], [-18, -14], [17, -20], [15, 26]]) {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.6, 6), trunkMat);
+      trunk.position.set(px, 1.3, pz);
+      const top = new THREE.Mesh(new THREE.ConeGeometry(2.2, 5.2, 8), leafMat);
+      top.position.set(px, 4.4, pz);
+      scene.add(trunk, top);
+    }
+
+    scene.add(bay, rough, fairway, bunker, green, cup, flagPole, pennant);
+
+    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }));
     this.aimLine = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 5), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
     scene.add(this.ball, this.aimLine);
 
@@ -80,6 +125,7 @@ export class LinksChampionship extends BaseThreeGame {
         this.bvx = Math.sin(this.aim) * club.power;
         this.bvz = -Math.cos(this.aim) * club.power;
         this.bvy = club.loft;
+        this.fx3d?.spawn(this.bx, 0.25, this.bz, { count: 8, color: 0x4ade80, speed: 5 });
         if (this.sound?.hit) this.sound.hit();
       }
     } else {
