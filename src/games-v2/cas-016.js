@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawNeonGrid, drawBevelBlock, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class Merge2048Grid extends BaseCanvas2DGame {
   getControls() {
@@ -11,7 +12,7 @@ export class Merge2048Grid extends BaseCanvas2DGame {
       [0, 4, 0, 0],
       [0, 0, 8, 8]
     ];
-    this.moves = 0; this.pts = 0;
+    this.moves = 0; this.pts = 0; this.t = 0;
   }
   slideRow(row) {
     const arr = row.filter(v => v > 0);
@@ -38,8 +39,10 @@ export class Merge2048Grid extends BaseCanvas2DGame {
       if (c !== -1) { this.grid[r][c] = 2; break; }
     }
     this.moves++; this.sound?.score?.();
+    this.fx.burst(480, 275, { count: 10, colors: ['#38bdf8', '#facc15'], speed: 110 });
   }
-  update() {
+  update(dt = 0.016) {
+    this.t += dt;
     if (this.input.consumePress('KeyA') || this.input.consumePress('ArrowLeft')) this.moveDir('L');
     if (this.input.consumePress('KeyD') || this.input.consumePress('ArrowRight')) this.moveDir('R');
     if (this.input.consumePress('KeyW') || this.input.consumePress('ArrowUp')) this.moveDir('U');
@@ -49,15 +52,31 @@ export class Merge2048Grid extends BaseCanvas2DGame {
     if (maxTile >= 32) this.finishStage(3);
   }
   draw(ctx) {
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, this.W, this.H);
+    drawNeonGrid(ctx, this.W, this.H, 92, 'rgba(56,189,248,0.16)', this.t * 14);
+    drawBevelBlock(ctx, 282, 80, 396, 396, '#1e293b', '#0f172a', 18, '#38bdf8');
+    const palette = {
+      2: ['#e0f2fe', '#7dd3fc', '#0f172a'],
+      4: ['#bae6fd', '#38bdf8', '#0f172a'],
+      8: ['#fde68a', '#f59e0b', '#0f172a'],
+      16: ['#fed7aa', '#ea580c', '#ffffff'],
+      32: ['#fecaca', '#dc2626', '#ffffff']
+    };
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
       const v = this.grid[r][c];
-      ctx.fillStyle = v ? '#38bdf8' : '#1e293b';
-      ctx.fillRect(300 + c * 92, 95 + r * 92, 84, 84);
-      if (v) { ctx.fillStyle = '#090d16'; ctx.font = '900 24px Inter, sans-serif'; ctx.fillText(String(v), 332 + c * 92, 146 + r * 92); }
+      const px = 300 + c * 92, py = 95 + r * 92;
+      if (v) {
+        const [hi, lo, fg] = palette[v] || ['#e9d5ff', '#9333ea', '#ffffff'];
+        drawBevelBlock(ctx, px, py, 84, 84, hi, lo, 12);
+        ctx.fillStyle = fg; ctx.font = '900 28px Inter, sans-serif';
+        ctx.fillText(String(v), px + (v >= 10 ? 24 : 33), py + 52);
+      } else {
+        drawBevelBlock(ctx, px, py, 84, 84, '#334155', '#1e293b', 12);
+      }
     }
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`2048 MERGE GRID • SCORE: ${this.pts} • GOAL: 32 TILE • WASD: SLIDE`, 20, 30);
+    drawGlassHud(ctx, this.W, '2048 MERGE GRID', [
+      { label: 'SCORE', value: `${this.pts}`, color: '#38bdf8' },
+      { label: 'GOAL', value: '32 TILE', color: '#facc15' }
+    ], 'WASD / ARROWS: SLIDE');
   }
 }
 export default Merge2048Grid;

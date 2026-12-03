@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-03T05:26:15.264Z",
+  "updatedAt": "2026-12-03T09:18:45.516Z",
   "summary": {
     "total": 200,
     "planned": 0,
@@ -6110,15 +6110,15 @@
       "batch": 18,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/mul-011.js",
-      "verifiedAt": "2026-12-03T05:26:15.264Z",
+      "verifiedAt": "2026-12-03T09:18:05.963Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "MUL-011",
         "gpuPerf": {
-          "avgFps": 60.8,
-          "p95FrameMs": 16.8
+          "avgFps": 46.9,
+          "p95FrameMs": 17.2
         },
-        "heapMb": 24.4,
+        "heapMb": 9.2,
         "testedMechanics": "Local 2P/AI Laser Volleyball move (D) + jump spike (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6147,15 +6147,15 @@
       "batch": 18,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/mul-012.js",
-      "verifiedAt": "2026-12-03T05:26:15.264Z",
+      "verifiedAt": "2026-12-03T09:18:05.963Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "MUL-012",
         "gpuPerf": {
-          "avgFps": 60.7,
-          "p95FrameMs": 16.9
+          "avgFps": 60.6,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 25.4,
+        "heapMb": 10.2,
         "testedMechanics": "Local 2P/AI Paint Turf Splash 3x3 splash (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6184,15 +6184,15 @@
       "batch": 18,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/mul-013.js",
-      "verifiedAt": "2026-12-03T05:26:15.264Z",
+      "verifiedAt": "2026-12-03T09:18:05.963Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "MUL-013",
         "gpuPerf": {
-          "avgFps": 60.6,
-          "p95FrameMs": 17
+          "avgFps": 60.7,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 21.7,
+        "heapMb": 12.2,
         "testedMechanics": "Local 2P/AI Tug of War rope pull (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6221,15 +6221,15 @@
       "batch": 18,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/mul-014.js",
-      "verifiedAt": "2026-12-03T05:26:15.264Z",
+      "verifiedAt": "2026-12-03T09:18:05.963Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "MUL-014",
         "gpuPerf": {
-          "avgFps": 60.7,
-          "p95FrameMs": 16.9
+          "avgFps": 60.8,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 22.9,
+        "heapMb": 7,
         "testedMechanics": "Local 2P/AI High Noon draw reflex (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6258,15 +6258,15 @@
       "batch": 18,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/mul-015.js",
-      "verifiedAt": "2026-12-03T05:26:15.264Z",
+      "verifiedAt": "2026-12-03T09:18:05.963Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "MUL-015",
         "gpuPerf": {
-          "avgFps": 60.7,
+          "avgFps": 61,
           "p95FrameMs": 16.8
         },
-        "heapMb": 21.7,
+        "heapMb": 8.2,
         "testedMechanics": "Local 2P/AI Four-in-a-Row disc drop (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6295,15 +6295,15 @@
       "batch": 18,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/mul-016.js",
-      "verifiedAt": "2026-12-03T05:26:15.264Z",
+      "verifiedAt": "2026-12-03T09:18:05.963Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "MUL-016",
         "gpuPerf": {
-          "avgFps": 60.6,
-          "p95FrameMs": 16.8
+          "avgFps": 61,
+          "p95FrameMs": 16.7
         },
-        "heapMb": 22.6,
+        "heapMb": 6.3,
         "testedMechanics": "Local 2P/AI Reversi disc placement & flip (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6332,15 +6332,15 @@
       "batch": 18,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/mul-017.js",
-      "verifiedAt": "2026-12-03T05:26:15.264Z",
+      "verifiedAt": "2026-12-03T09:18:05.963Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "MUL-017",
         "gpuPerf": {
-          "avgFps": 60.8,
-          "p95FrameMs": 17
+          "avgFps": 61,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 22.6,
+        "heapMb": 7,
         "testedMechanics": "Local 2P/AI Slap Hand green reflex slap (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6369,15 +6369,15 @@
       "batch": 18,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/mul-018.js",
-      "verifiedAt": "2026-12-03T05:26:15.264Z",
+      "verifiedAt": "2026-12-03T09:18:05.963Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "MUL-018",
         "gpuPerf": {
-          "avgFps": 60.4,
+          "avgFps": 60.9,
           "p95FrameMs": 16.9
         },
-        "heapMb": 22.7,
+        "heapMb": 7.1,
         "testedMechanics": "Local 2P/AI Paddle Pong Remix move (W)",
         "mechOk": true,
         "restarted": true,
@@ -6406,15 +6406,15 @@
       "batch": 18,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/mul-019.js",
-      "verifiedAt": "2026-12-03T05:26:15.264Z",
+      "verifiedAt": "2026-12-03T09:18:05.963Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "MUL-019",
         "gpuPerf": {
-          "avgFps": 60.6,
+          "avgFps": 60.7,
           "p95FrameMs": 16.8
         },
-        "heapMb": 23.3,
+        "heapMb": 7.2,
         "testedMechanics": "Local 2P/AI Balloon Stomp jump (Space) + move (D)",
         "mechOk": true,
         "restarted": true,
@@ -6443,15 +6443,15 @@
       "batch": 18,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/mul-020.js",
-      "verifiedAt": "2026-12-03T05:26:15.264Z",
+      "verifiedAt": "2026-12-03T09:18:05.963Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "MUL-020",
         "gpuPerf": {
-          "avgFps": 60.6,
-          "p95FrameMs": 17.2
+          "avgFps": 60.9,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 22,
+        "heapMb": 7.2,
         "testedMechanics": "Local 2P/AI Tic-Tac-Toe place X (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6480,15 +6480,15 @@
       "batch": 19,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-001.js",
-      "verifiedAt": "2026-12-02T15:44:33.191Z",
+      "verifiedAt": "2026-12-03T09:18:26.566Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-001",
         "gpuPerf": {
-          "avgFps": 60.9,
+          "avgFps": 61.3,
           "p95FrameMs": 16.8
         },
-        "heapMb": 7.7,
+        "heapMb": 14.5,
         "testedMechanics": "3D Pinball plunger launch (Space) + flipper (A)",
         "mechOk": true,
         "restarted": true,
@@ -6517,15 +6517,15 @@
       "batch": 19,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-002.js",
-      "verifiedAt": "2026-12-02T15:44:33.191Z",
+      "verifiedAt": "2026-12-03T09:18:26.566Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-002",
         "gpuPerf": {
-          "avgFps": 60.8,
+          "avgFps": 60.6,
           "p95FrameMs": 16.8
         },
-        "heapMb": 11.4,
+        "heapMb": 16.6,
         "testedMechanics": "3D Rhythm Starlight lane note hits (A,S)",
         "mechOk": true,
         "restarted": true,
@@ -6554,15 +6554,15 @@
       "batch": 19,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-003.js",
-      "verifiedAt": "2026-12-02T15:44:33.191Z",
+      "verifiedAt": "2026-12-03T09:18:26.566Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-003",
         "gpuPerf": {
-          "avgFps": 60.8,
+          "avgFps": 60.3,
           "p95FrameMs": 16.8
         },
-        "heapMb": 12.1,
+        "heapMb": 18.5,
         "testedMechanics": "Skyward Brick Breaker paddle steering (D)",
         "mechOk": true,
         "restarted": true,
@@ -6591,15 +6591,15 @@
       "batch": 19,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-004.js",
-      "verifiedAt": "2026-12-02T15:44:33.191Z",
+      "verifiedAt": "2026-12-03T09:18:26.566Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-004",
         "gpuPerf": {
-          "avgFps": 60.7,
-          "p95FrameMs": 16.8
+          "avgFps": 60.3,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 12.8,
+        "heapMb": 13,
         "testedMechanics": "Sushi Slice Dojo katana slash (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6628,15 +6628,15 @@
       "batch": 19,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-005.js",
-      "verifiedAt": "2026-12-02T15:44:33.191Z",
+      "verifiedAt": "2026-12-03T09:18:26.566Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-005",
         "gpuPerf": {
-          "avgFps": 61.4,
+          "avgFps": 61.2,
           "p95FrameMs": 16.8
         },
-        "heapMb": 8.4,
+        "heapMb": 14.6,
         "testedMechanics": "3D Spiral Tower helix rotation (D) + plunge",
         "mechOk": true,
         "restarted": true,
@@ -6665,7 +6665,7 @@
       "batch": 19,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-006.js",
-      "verifiedAt": "2026-12-02T15:44:33.191Z",
+      "verifiedAt": "2026-12-03T09:18:26.566Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-006",
@@ -6673,7 +6673,7 @@
           "avgFps": 61,
           "p95FrameMs": 16.8
         },
-        "heapMb": 9,
+        "heapMb": 13.1,
         "testedMechanics": "Bubble Reef Shooter fire bubble (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6702,7 +6702,7 @@
       "batch": 19,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-007.js",
-      "verifiedAt": "2026-12-02T15:44:33.191Z",
+      "verifiedAt": "2026-12-03T09:18:26.566Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-007",
@@ -6710,7 +6710,7 @@
           "avgFps": 61,
           "p95FrameMs": 16.8
         },
-        "heapMb": 11.5,
+        "heapMb": 12.3,
         "testedMechanics": "3D Stacker Skyscraper drop floor block (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6739,15 +6739,15 @@
       "batch": 19,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-008.js",
-      "verifiedAt": "2026-12-02T15:44:33.191Z",
+      "verifiedAt": "2026-12-03T09:18:26.566Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-008",
         "gpuPerf": {
-          "avgFps": 55.9,
-          "p95FrameMs": 33.5
+          "avgFps": 60.6,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 12.2,
+        "heapMb": 11.2,
         "testedMechanics": "Color Ring Orbit flip radius (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6776,15 +6776,15 @@
       "batch": 19,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-009.js",
-      "verifiedAt": "2026-12-02T15:44:33.191Z",
+      "verifiedAt": "2026-12-03T09:18:26.566Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-009",
         "gpuPerf": {
-          "avgFps": 61.3,
+          "avgFps": 60.3,
           "p95FrameMs": 16.8
         },
-        "heapMb": 7.8,
+        "heapMb": 11.6,
         "testedMechanics": "Pinata Smash bat swing (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6813,15 +6813,15 @@
       "batch": 19,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-010.js",
-      "verifiedAt": "2026-12-02T15:44:33.191Z",
+      "verifiedAt": "2026-12-03T09:18:26.566Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-010",
         "gpuPerf": {
-          "avgFps": 60.5,
+          "avgFps": 61,
           "p95FrameMs": 16.8
         },
-        "heapMb": 8.4,
+        "heapMb": 12.6,
         "testedMechanics": "Neon Snake Evolution direction steer (W)",
         "mechOk": true,
         "restarted": true,
@@ -6850,15 +6850,15 @@
       "batch": 20,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-011.js",
-      "verifiedAt": "2026-12-02T15:52:48.344Z",
+      "verifiedAt": "2026-12-03T09:18:45.516Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-011",
         "gpuPerf": {
-          "avgFps": 54.4,
-          "p95FrameMs": 33.3
+          "avgFps": 60.9,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 6,
+        "heapMb": 17.8,
         "testedMechanics": "Orchard Merge Crate drop & merge fruit (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6887,15 +6887,15 @@
       "batch": 20,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-012.js",
-      "verifiedAt": "2026-12-02T15:52:48.344Z",
+      "verifiedAt": "2026-12-03T09:18:45.516Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-012",
         "gpuPerf": {
-          "avgFps": 60.8,
-          "p95FrameMs": 17.2
+          "avgFps": 60.5,
+          "p95FrameMs": 17
         },
-        "heapMb": 6.7,
+        "heapMb": 18.6,
         "testedMechanics": "Magnet Crane Claw drop & grab prize (Space)",
         "mechOk": true,
         "restarted": true,
@@ -6924,15 +6924,15 @@
       "batch": 20,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-013.js",
-      "verifiedAt": "2026-12-02T15:52:48.344Z",
+      "verifiedAt": "2026-12-03T09:18:45.516Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-013",
         "gpuPerf": {
-          "avgFps": 60.5,
-          "p95FrameMs": 17.2
+          "avgFps": 60.7,
+          "p95FrameMs": 17
         },
-        "heapMb": 7.6,
+        "heapMb": 19.8,
         "testedMechanics": "Flappy Sparrow wing flap (W/Space)",
         "mechOk": true,
         "restarted": true,
@@ -6961,15 +6961,15 @@
       "batch": 20,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-014.js",
-      "verifiedAt": "2026-12-02T15:52:48.344Z",
+      "verifiedAt": "2026-12-03T09:18:45.516Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-014",
         "gpuPerf": {
-          "avgFps": 56.1,
-          "p95FrameMs": 33.3
+          "avgFps": 60.5,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 8.3,
+        "heapMb": 10.3,
         "testedMechanics": "Piano Keys Rush lane tap (1)",
         "mechOk": true,
         "restarted": true,
@@ -6998,15 +6998,15 @@
       "batch": 20,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-015.js",
-      "verifiedAt": "2026-12-02T15:52:48.344Z",
+      "verifiedAt": "2026-12-03T09:18:45.516Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-015",
         "gpuPerf": {
-          "avgFps": 58.7,
-          "p95FrameMs": 16.9
+          "avgFps": 60.4,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 5.7,
+        "heapMb": 11,
         "testedMechanics": "Knife Wheel Spin throw knife (Space)",
         "mechOk": true,
         "restarted": true,
@@ -7035,15 +7035,15 @@
       "batch": 20,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-016.js",
-      "verifiedAt": "2026-12-02T15:52:48.344Z",
+      "verifiedAt": "2026-12-03T09:18:45.516Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-016",
         "gpuPerf": {
-          "avgFps": 60.7,
+          "avgFps": 60.8,
           "p95FrameMs": 16.8
         },
-        "heapMb": 6.5,
+        "heapMb": 11.7,
         "testedMechanics": "2048 Merge Grid slide & merge (A)",
         "mechOk": true,
         "restarted": true,
@@ -7072,15 +7072,15 @@
       "batch": 20,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-017.js",
-      "verifiedAt": "2026-12-02T15:52:48.344Z",
+      "verifiedAt": "2026-12-03T09:18:45.516Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-017",
         "gpuPerf": {
-          "avgFps": 59.2,
-          "p95FrameMs": 17.1
+          "avgFps": 61,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 7.1,
+        "heapMb": 12.4,
         "testedMechanics": "Coin Pusher Carnival drop token (Space)",
         "mechOk": true,
         "restarted": true,
@@ -7109,15 +7109,15 @@
       "batch": 20,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-018.js",
-      "verifiedAt": "2026-12-02T15:52:48.344Z",
+      "verifiedAt": "2026-12-03T09:18:45.516Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-018",
         "gpuPerf": {
-          "avgFps": 55.1,
-          "p95FrameMs": 33.4
+          "avgFps": 61,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 7,
+        "heapMb": 8.5,
         "testedMechanics": "Whack-a-Gopher hit active gopher (Space)",
         "mechOk": true,
         "restarted": true,
@@ -7146,15 +7146,15 @@
       "batch": 20,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-019.js",
-      "verifiedAt": "2026-12-02T15:52:48.344Z",
+      "verifiedAt": "2026-12-03T09:18:45.516Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-019",
         "gpuPerf": {
-          "avgFps": 60.8,
-          "p95FrameMs": 17
+          "avgFps": 61,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 7.9,
+        "heapMb": 8.8,
         "testedMechanics": "Paper Plane Glider pitch control (W)",
         "mechOk": true,
         "restarted": true,
@@ -7183,15 +7183,15 @@
       "batch": 20,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/cas-020.js",
-      "verifiedAt": "2026-12-02T15:52:48.344Z",
+      "verifiedAt": "2026-12-03T09:18:45.516Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "CAS-020",
         "gpuPerf": {
-          "avgFps": 58.7,
+          "avgFps": 60.4,
           "p95FrameMs": 16.8
         },
-        "heapMb": 6.4,
+        "heapMb": 9.1,
         "testedMechanics": "Spinning Top Duel spin burst (Space)",
         "mechOk": true,
         "restarted": true,

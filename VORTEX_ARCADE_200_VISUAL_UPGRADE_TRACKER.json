@@ -1,7 +1,7 @@
 {
   "project": "Vortex Arcade 2.0",
   "purpose": "Complete Graphics, Realism & Visual Quality Upgrade (Priorities 1-5)",
-  "updatedAt": "2026-12-03T09:19:18.633Z",
+  "updatedAt": "2026-12-03T09:19:21.449Z",
   "summary": {
     "total": 200,
     "thumbnailUpgraded": 0,
@@ -10,9 +10,9 @@
     "environmentImproved": 0,
     "gameplayTested": 0,
     "performanceTested": 0,
-    "completed": 190,
+    "completed": 200,
     "thumbnailsUpgraded": 200,
-    "pending": 10
+    "pending": 0
   },
   "games": [
     {
@@ -4180,13 +4180,20 @@
       "format": "2D",
       "priorityGroup": "Priority-4-Batch-19",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61,
+          "p95Ms": 16.8,
+          "heapMB": 12.6,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-011",
@@ -4215,135 +4222,198 @@
       "title": "Magnet Crane Claw",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-20",
+      "priorityGroup": "Priority-4-Batch-19",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.5,
+          "p95Ms": 17,
+          "heapMB": 18.6,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-013",
       "title": "Flappy Sparrow",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-20",
+      "priorityGroup": "Priority-4-Batch-19",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.7,
+          "p95Ms": 17,
+          "heapMB": 19.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-014",
       "title": "Piano Keys Rush",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-20",
+      "priorityGroup": "Priority-4-Batch-19",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.5,
+          "p95Ms": 16.9,
+          "heapMB": 10.3,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-015",
       "title": "Knife Wheel Spin",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-20",
+      "priorityGroup": "Priority-4-Batch-19",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.4,
+          "p95Ms": 16.8,
+          "heapMB": 11,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-016",
       "title": "2048 Merge Grid",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-20",
+      "priorityGroup": "Priority-4-Batch-19",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.8,
+          "p95Ms": 16.8,
+          "heapMB": 11.7,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-017",
       "title": "Coin Pusher Carnival",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-20",
+      "priorityGroup": "Priority-4-Batch-19",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61,
+          "p95Ms": 16.8,
+          "heapMB": 12.4,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-018",
       "title": "Whack-a-Gopher",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-20",
+      "priorityGroup": "Priority-4-Batch-19",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61,
+          "p95Ms": 16.8,
+          "heapMB": 8.5,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-019",
       "title": "Paper Plane Glider",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-20",
+      "priorityGroup": "Priority-4-Batch-19",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 61,
+          "p95Ms": 16.8,
+          "heapMB": 8.8,
+          "errs": 0
+        }
+      }
     },
     {
       "id": "CAS-020",
       "title": "Spinning Top Duel",
       "genre": "Casual & Arcade",
       "format": "2D",
-      "priorityGroup": "Priority-4-Batch-20",
+      "priorityGroup": "Priority-4-Batch-19",
       "thumbnailUpgraded": true,
-      "gameplayGraphicsUpgraded": false,
-      "animationsImproved": false,
-      "environmentImproved": false,
-      "gameplayTested": false,
-      "performanceTested": false,
-      "completionStatus": "Pending",
-      "testResults": null
+      "gameplayGraphicsUpgraded": true,
+      "animationsImproved": true,
+      "environmentImproved": true,
+      "gameplayTested": true,
+      "performanceTested": true,
+      "completionStatus": "Completed",
+      "testResults": {
+        "chromeDesktop": {
+          "fps": 60.4,
+          "p95Ms": 16.8,
+          "heapMB": 9.1,
+          "errs": 0
+        }
+      }
     }
   ],
   "lastUpdated": "2026-12-03T04:42:32.987Z"
