@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawSky, drawNeonGrid, drawBevelBlock, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class SpikeVault extends BaseCanvas2DGame {
   getControls() {
@@ -19,6 +20,7 @@ export class SpikeVault extends BaseCanvas2DGame {
   update(dt) {
     if ((this.input.consumePress('Space') || this.input.consumePress('KeyW') || this.input.consumePress('ArrowUp')) && this.py >= 389) {
       this.vy = -510;
+      this.fx.burst(160, 390, { count: 8, colors: ['#22d3ee', '#ffffff'], speed: 95 });
       this.sound?.jump?.();
     }
     this.vy += 1350 * dt;
@@ -27,6 +29,7 @@ export class SpikeVault extends BaseCanvas2DGame {
 
     const speed = 310;
     this.dist += speed * dt;
+    this.fx.trail(144, this.py - 16, { color: 'rgba(34, 211, 238, 0.45)', size: 6, life: 0.18 });
     for (const o of this.obstacles) {
       o.x -= speed * dt;
       if (!o.hit && Math.abs(o.x - 160) < 22) {
@@ -35,6 +38,7 @@ export class SpikeVault extends BaseCanvas2DGame {
           o.hit = true;
           this.hp--;
           this.combo = 0;
+          this.fx.burst(160, this.py - 16, { count: 14, colors: ['#ef4444', '#facc15'], speed: 160 });
           this.sound?.hit?.();
           if (this.hp <= 0) { this.failGame('Hit by spikes!'); return; }
         }
@@ -48,22 +52,36 @@ export class SpikeVault extends BaseCanvas2DGame {
     if (this.dist >= 3400) this.finishStage(this.hp >= 3 ? 3 : 2);
   }
   draw(ctx) {
-    ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, this.W, this.H);
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 390, this.W, 150);
+    drawSky(ctx, this.W, 390, '#020617', '#090d16', '#1e1b4b', { stars: true });
+    drawNeonGrid(ctx, this.W, 390, 80, 'rgba(34, 211, 238, 0.16)', this.dist);
+    drawBevelBlock(ctx, 0, 390, this.W, 150, '#334155', '#0f172a', 0, '#22d3ee');
+
     for (const o of this.obstacles) {
       if (o.x < -30 || o.x > this.W + 30) continue;
       if (o.kind === 'spike') {
         ctx.fillStyle = '#ef4444';
-        ctx.beginPath(); ctx.moveTo(o.x - 16, 390); ctx.lineTo(o.x, 352); ctx.lineTo(o.x + 16, 390); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(o.x - 17, 390); ctx.lineTo(o.x, 350); ctx.lineTo(o.x + 17, 390); ctx.closePath(); ctx.fill(); ctx.stroke();
       } else {
+        ctx.save(); ctx.translate(o.x, 368); ctx.rotate(this.dist * 0.04);
         ctx.fillStyle = '#f97316';
-        ctx.beginPath(); ctx.arc(o.x, 368, 20, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.fillRect(-4, -22, 8, 44);
+        }
+        ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
     }
-    ctx.fillStyle = '#22d3ee';
-    ctx.fillRect(144, this.py - 32, 32, 32);
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`SPIKE VAULT • DIST: ${Math.round(this.dist)}/3400M • COMBO: ${this.combo} • HP: ${this.hp}`, 20, 30);
+
+    drawBevelBlock(ctx, 144, this.py - 32, 32, 32, '#22d3ee', '#0284c7', 6, '#f8fafc');
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(160, this.py - 24, 10, 6);
+
+    drawGlassHud(ctx, this.W, 'SPIKE VAULT', [
+      { label: 'DIST', value: `${Math.round(this.dist)}/3400m`, color: '#22d3ee' },
+      { label: 'COMBO', value: `x${this.combo}`, color: '#facc15' },
+      { label: 'HP', value: `${this.hp}/3`, color: '#4ade80' }
+    ], `SCORE ${this.score}`);
   }
 }
 export default SpikeVault;

@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
+import { createSurfaceTexture } from '../shared/v2/three-kit.js';
 
 export class SkyportMetropolis extends BaseThreeGame {
   getControls() {
     return 'WASD/Arrows: Move Cursor • 1: Residential • 2: Commercial • 3: Industrial • 4: Solar Power • E: Toggle Green Policy • P: Pause';
   }
   getSceneOptions() {
-    return { bg: 0x0f172a, fogColor: 0x1e293b, fogDensity: 0.008, skyColor: 0x38bdf8, groundColor: 0x1e293b, sunColor: 0xfef08a };
+    return { bg: 0x0f172a, fogColor: 0x1e293b, fogDensity: 0.007, skyColor: 0x38bdf8, groundColor: 0x1e293b, sunColor: 0xfef08a };
   }
   setupWorld() {
     const { scene, camera } = this.ctx3d;
@@ -15,13 +16,16 @@ export class SkyportMetropolis extends BaseThreeGame {
     this.funds = 400; this.pop = 10; this.power = 4; this.greenPolicy = false;
     this.tickTimer = 0;
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(26, 1, 26), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 }));
+    const cityTex = createSurfaceTexture('stone', 6, 6);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(26, 1, 26), new THREE.MeshStandardMaterial({ map: cityTex, color: 0x475569, roughness: 0.85 }));
     base.position.y = -0.5;
-    scene.add(base);
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(26.6, 0.35, 26.6), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    rim.position.y = -0.15;
+    scene.add(base, rim);
 
     this.cursor = new THREE.Mesh(
       new THREE.BoxGeometry(3.6, 0.3, 3.6),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04 })
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.65 })
     );
     scene.add(this.cursor);
     this.buildings = new THREE.Group();
@@ -39,10 +43,18 @@ export class SkyportMetropolis extends BaseThreeGame {
     if (kind === 'R') this.pop += 25;
 
     const colors = { R: 0x22c55e, C: 0x38bdf8, I: 0xf59e0b, P: 0xeab308 };
-    const h = kind === 'C' ? 3.4 : (kind === 'I' ? 2.6 : (kind === 'R' ? 2.2 : 1.4));
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.8, h, 2.8), new THREE.MeshStandardMaterial({ color: colors[kind] }));
-    mesh.position.set((this.cx - 2.5) * 4, h / 2, (this.cz - 2.5) * 4);
-    this.buildings.add(mesh);
+    const h = kind === 'C' ? 3.8 : (kind === 'I' ? 2.6 : (kind === 'R' ? 2.2 : 1.4));
+    const bx = (this.cx - 2.5) * 4;
+    const bz = (this.cz - 2.5) * 4;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.8, h, 2.8), new THREE.MeshStandardMaterial({ color: colors[kind], metalness: kind === 'C' ? 0.55 : 0.25, roughness: 0.35 }));
+    mesh.position.set(bx, h / 2, bz);
+    const roof = new THREE.Mesh(
+      kind === 'P' ? new THREE.BoxGeometry(2.4, 0.2, 2.4) : new THREE.BoxGeometry(2.0, 0.35, 2.0),
+      new THREE.MeshStandardMaterial({ color: kind === 'P' ? 0x0284c7 : 0xf8fafc, emissive: kind === 'C' ? 0x38bdf8 : 0x000000, emissiveIntensity: 0.3 })
+    );
+    roof.position.set(bx, h + 0.15, bz);
+    this.buildings.add(mesh, roof);
+    this.fx3d?.spawn(bx, h, bz, { count: 12, color: colors[kind], speed: 7 });
     this.sound?.collect?.();
   }
   update(dt) {

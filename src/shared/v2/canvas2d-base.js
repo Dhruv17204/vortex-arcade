@@ -10,7 +10,8 @@ export class BaseCanvas2DGame {
     this.onGameOver = null;
     this.onStageComplete = null;
     this.input = null;
-    this.fx = new VisualFX();
+    this.vfx = new VisualFX();
+    this.fx = this.vfx;
     this.rafId = 0;
     this.lastTs = 0;
     this.paused = false;
@@ -78,18 +79,18 @@ export class BaseCanvas2DGame {
 
       if (this.input.consumePress('KeyP')) this.togglePause();
       if (this.input.consumePress('KeyR')) {
-        this.fx?.reset();
+        this.vfx?.reset();
         this.restart();
         return;
       }
 
       if (!this.paused && !this.ended) {
         this.update(dt);
-        this.fx?.update(dt);
+        this.vfx?.update(dt);
       }
-      const shaken = this.fx ? this.fx.applyShake(this.ctx) : false;
+      const shaken = this.vfx ? this.vfx.applyShake(this.ctx) : false;
       this.draw(this.ctx);
-      this.fx?.draw(this.ctx);
+      this.vfx?.draw(this.ctx);
       if (shaken) this.ctx.restore();
       if (this.paused) {
         this.drawPauseOverlay(this.ctx);

@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawNeonGrid, drawBevelBlock, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class PogoBot extends BaseCanvas2DGame {
   getControls() {
@@ -35,8 +36,10 @@ export class PogoBot extends BaseCanvas2DGame {
     for (const p of this.platforms) {
       if (this.bx > p.x && this.bx < p.x + p.w && prevY <= p.y && this.by >= p.y && this.vy >= 0) {
         this.by = p.y;
-        this.vy = this.boost ? -540 : -430;
+        const sup = this.boost;
+        this.vy = sup ? -540 : -430;
         this.boost = false;
+        this.fx.burst(this.bx, p.y, { count: sup ? 14 : 6, colors: sup ? ['#facc15', '#38bdf8'] : ['#94a3b8'], speed: 120 });
         this.sound?.jump?.();
         break;
       }
@@ -44,6 +47,8 @@ export class PogoBot extends BaseCanvas2DGame {
     for (const bat of this.batteries) {
       if (!bat.got && Math.hypot(bat.x - this.bx, bat.y - (this.by - 20)) < 26) {
         bat.got = true; this.cells++; this.sound?.collect?.();
+        this.fx.burst(bat.x, bat.y, { count: 14, colors: ['#facc15', '#ffffff'], speed: 140 });
+        this.fx.floatText(bat.x, bat.y - 20, '+150 CELL!', '#facc15', 15);
       }
     }
     if (this.by > this.H + 30) {
@@ -54,22 +59,31 @@ export class PogoBot extends BaseCanvas2DGame {
     if (this.bx >= 820 && this.by <= 260) this.finishStage(this.cells >= 2 ? 3 : 2);
   }
   draw(ctx) {
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, this.W, this.H);
-    ctx.fillStyle = '#334155';
-    for (const p of this.platforms) ctx.fillRect(p.x, p.y, p.w, 16);
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(830, 190, 40, 50);
+    // High-Tech Foundry Workshop Grid
+    ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, this.W, this.H);
+    drawNeonGrid(ctx, this.W, this.H, 60, 'rgba(56, 189, 248, 0.14)', 0);
+
+    for (const p of this.platforms) drawBevelBlock(ctx, p.x, p.y, p.w, 18, '#64748b', '#1e293b', 4, '#38bdf8');
+    drawBevelBlock(ctx, 830, 186, 44, 54, '#4ade80', '#15803d', 8, '#bbf7d0');
     for (const bat of this.batteries) {
       if (bat.got) continue;
-      ctx.fillStyle = '#facc15'; ctx.fillRect(bat.x - 8, bat.y - 10, 16, 20);
+      drawBevelBlock(ctx, bat.x - 9, bat.y - 11, 18, 22, '#facc15', '#b45309', 4, '#fef08a');
     }
+
+    // Spring-Loaded Pogo Bot
     ctx.save();
     ctx.translate(this.bx, this.by - 18);
     ctx.rotate(this.tilt);
-    ctx.fillStyle = '#94a3b8'; ctx.fillRect(-3, 0, 6, 18);
-    ctx.fillStyle = '#38bdf8'; ctx.fillRect(-12, -22, 24, 24);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-4, 6); ctx.lineTo(4, 12); ctx.lineTo(0, 18); ctx.stroke();
+    drawBevelBlock(ctx, -13, -24, 26, 24, '#38bdf8', '#0284c7', 6, this.boost ? '#facc15' : '#bae6fd');
+    ctx.fillStyle = '#fef08a'; ctx.fillRect(0, -18, 8, 5);
     ctx.restore();
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`POGO BOT • CELLS: ${this.cells}/3 • X: ${Math.round(this.bx)}/820 • SPACE: SUPER SPRING`, 20, 30);
+
+    drawGlassHud(ctx, this.W, 'POGO BOT', [
+      { label: 'CELLS', value: `${this.cells}/3`, color: '#facc15' },
+      { label: 'GOAL', value: `${Math.round(this.bx)}/820`, color: '#38bdf8' }
+    ], 'SPACE: SUPER SPRING');
   }
 }
 export default PogoBot;

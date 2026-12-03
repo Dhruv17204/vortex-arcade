@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawSky, drawBevelBlock, drawCharacterSprite, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class LavaFloorEscape extends BaseCanvas2DGame {
   getControls() {
@@ -22,7 +23,9 @@ export class LavaFloorEscape extends BaseCanvas2DGame {
     const dir = (this.input.anyDown(['KeyD', 'ArrowRight']) ? 1 : 0) - (this.input.anyDown(['KeyA', 'ArrowLeft']) ? 1 : 0);
     this.vx = dir * 270;
     if ((this.input.consumePress('Space') || this.input.consumePress('KeyW') || this.input.consumePress('ArrowUp')) && this.onGround) {
-      this.vy = -510; this.onGround = false; this.sound?.jump?.();
+      this.vy = -510; this.onGround = false;
+      this.fx.burst(this.px, this.py - this.camY, { count: 9, colors: ['#f97316', '#facc15'], speed: 95 });
+      this.sound?.jump?.();
     }
     const prevY = this.py;
     this.px = Math.max(20, Math.min(this.W - 20, this.px + this.vx * dt));
@@ -51,22 +54,27 @@ export class LavaFloorEscape extends BaseCanvas2DGame {
     if (this.bestAlt >= 1500) this.finishStage(3);
   }
   draw(ctx) {
-    ctx.fillStyle = '#180909'; ctx.fillRect(0, 0, this.W, this.H);
+    drawSky(ctx, this.W, this.H, '#180505', '#2a0909', '#450a0a', {});
     for (const l of this.ledges) {
       if (l.dead) continue;
       const sy = l.y - this.camY;
       if (sy < -30 || sy > this.H + 30) continue;
-      ctx.fillStyle = l.crumble > 0 ? '#f59e0b' : '#78716c';
-      ctx.fillRect(l.x, sy, l.w, 16);
+      drawBevelBlock(ctx, l.x, sy, l.w, 18, l.crumble > 0 ? '#f59e0b' : '#a8a29e', l.crumble > 0 ? '#b45309' : '#44403c', 5, l.crumble > 0 ? '#fef08a' : '#78716c');
     }
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(this.px - 12, this.py - this.camY - 30, 24, 30);
+
+    drawCharacterSprite(ctx, this.px, this.py - this.camY, {
+      scale: 1.15, bodyCol: '#38bdf8', trimCol: '#facc15', facing: 1, hat: 'helmet', shadow: true
+    });
 
     const ly = this.lavaY - this.camY;
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
+    const lavaG = ctx.createLinearGradient(0, ly, 0, this.H + 40);
+    lavaG.addColorStop(0, '#facc15'); lavaG.addColorStop(0.25, '#f97316'); lavaG.addColorStop(1, '#991b1b');
+    ctx.fillStyle = lavaG;
     ctx.fillRect(0, ly, this.W, this.H - ly + 100);
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`LAVA FLOOR ESCAPE • CLIMB: ${this.bestAlt}/1500M`, 20, 30);
+
+    drawGlassHud(ctx, this.W, 'LAVA FLOOR ESCAPE', [
+      { label: 'CLIMB', value: `${this.bestAlt}/1500m`, color: '#facc15' }
+    ], `SCORE ${this.score}`);
   }
 }
 export default LavaFloorEscape;

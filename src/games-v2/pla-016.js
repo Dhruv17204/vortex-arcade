@@ -1,4 +1,5 @@
 import { BaseCanvas2DGame } from '../shared/v2/canvas2d-base.js';
+import { drawSky, drawParallaxHills, drawBevelBlock, drawOrb, drawGlassHud } from '../shared/v2/visual-fx.js';
 
 export class FroggyLilyLeap extends BaseCanvas2DGame {
   getControls() {
@@ -7,7 +8,7 @@ export class FroggyLilyLeap extends BaseCanvas2DGame {
   setupWorld() {
     this.fx = 80; this.fy = 360; this.vx = 0; this.vy = 0;
     this.charge = 0; this.onPad = true; this.tongue = 0;
-    this.flies = 0;
+    this.flies = 0; this.animT = 0;
     this.pads = [
       { x: 40, y: 360, w: 90 },
       { x: 210, y: 360, w: 85 },
@@ -24,6 +25,7 @@ export class FroggyLilyLeap extends BaseCanvas2DGame {
     ];
   }
   update(dt) {
+    this.animT += dt;
     if (this.tongue > 0) this.tongue -= dt;
     if (this.input.consumePress('KeyE') || this.input.consumePress('Enter')) {
       this.tongue = 0.22;
@@ -33,6 +35,7 @@ export class FroggyLilyLeap extends BaseCanvas2DGame {
       for (const fl of this.flyList) {
         if (!fl.got && Math.hypot(fl.x - this.fx, fl.y - this.fy) < 120) {
           fl.got = true; this.flies++; this.sound?.collect?.();
+          this.vfx?.burst(fl.x, fl.y, { count: 12, colors: ['#fde047', '#fb7185'], speed: 120 });
         }
       }
     }
@@ -45,6 +48,7 @@ export class FroggyLilyLeap extends BaseCanvas2DGame {
         this.vy = -power * 0.95;
         this.onPad = false;
         this.charge = 0;
+        this.vfx?.burst(this.fx, this.fy, { count: 8, colors: ['#4ade80', '#7dd3fc'], speed: 95 });
         this.sound?.jump?.();
       }
     } else {
@@ -55,6 +59,7 @@ export class FroggyLilyLeap extends BaseCanvas2DGame {
       for (const p of this.pads) {
         if (this.fx > p.x && this.fx < p.x + p.w && prevY <= p.y && this.fy >= p.y && this.vy >= 0) {
           this.fy = p.y; this.vx = 0; this.vy = 0; this.onPad = true;
+          this.vfx?.burst(this.fx, p.y, { count: 7, colors: ['#7dd3fc', '#22c55e'], speed: 70 });
           this.sound?.score?.();
           break;
         }
@@ -68,25 +73,43 @@ export class FroggyLilyLeap extends BaseCanvas2DGame {
     if (this.fx >= 860 && this.onPad) this.finishStage(this.flies >= 2 ? 3 : 2);
   }
   draw(ctx) {
-    ctx.fillStyle = '#042f2e'; ctx.fillRect(0, 0, this.W, this.H);
-    ctx.fillStyle = '#0e7490'; ctx.fillRect(0, 380, this.W, 160);
-    ctx.fillStyle = '#22c55e';
-    for (const p of this.pads) ctx.fillRect(p.x, p.y, p.w, 14);
+    // Bayou Sunset Pond Sky & Misty Reed Hills
+    drawSky(ctx, this.W, 380, '#022c22', '#065f46', '#0d9488', { time: this.animT, clouds: true });
+    drawParallaxHills(ctx, this.W, 390, this.fx * 0.15, [{ yBase: 345, amp: 22, freq: 0.008, speed: 0.3, color: '#064e3b' }]);
+
+    // Shimmering Pond Water
+    const water = ctx.createLinearGradient(0, 380, 0, this.H);
+    water.addColorStop(0, '#0e7490'); water.addColorStop(1, '#082f49');
+    ctx.fillStyle = water; ctx.fillRect(0, 380, this.W, 160);
+
+    for (const p of this.pads) {
+      drawBevelBlock(ctx, p.x, p.y, p.w, 16, '#4ade80', '#15803d', 8, '#bbf7d0');
+    }
     for (const fl of this.flyList) {
       if (fl.got) continue;
-      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(fl.x, fl.y, 7, 0, Math.PI * 2); ctx.fill();
+      drawOrb(ctx, fl.x, fl.y + Math.sin(this.animT * 6 + fl.x) * 4, 8, '#ffffff', '#fde047', '#ca8a04');
     }
     if (this.tongue > 0) {
-      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 4;
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(this.fx, this.fy - 14); ctx.lineTo(this.fx + 75, this.fy - 55); ctx.stroke();
     }
-    ctx.fillStyle = '#4ade80';
-    ctx.beginPath(); ctx.arc(this.fx, this.fy - 14, 15, 0, Math.PI * 2); ctx.fill();
+
+    // Articulated Bullfrog with Pop Eyes
+    drawOrb(ctx, this.fx, this.fy - 14, 16, '#bbf7d0', '#4ade80', '#15803d');
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(this.fx - 6, this.fy - 26, 5, 0, Math.PI * 2); ctx.arc(this.fx + 6, this.fy - 26, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(this.fx - 5, this.fy - 26, 2.5, 0, Math.PI * 2); ctx.arc(this.fx + 7, this.fy - 26, 2.5, 0, Math.PI * 2); ctx.fill();
+
     if (this.charge > 0) {
-      ctx.fillStyle = '#facc15'; ctx.fillRect(this.fx - 25, this.fy - 44, 50 * this.charge, 7);
+      drawBevelBlock(ctx, this.fx - 26, this.fy - 48, 52, 9, '#1e293b', '#0f172a', 4);
+      drawBevelBlock(ctx, this.fx - 25, this.fy - 47, 50 * this.charge, 7, '#facc15', '#ea580c', 3);
     }
-    ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px Inter, sans-serif';
-    ctx.fillText(`FROGGY LILY LEAP • FLIES: ${this.flies}/4 • X: ${Math.round(this.fx)}/860 • HOLD SPACE TO HOP`, 20, 30);
+
+    drawGlassHud(ctx, this.W, 'FROGGY LILY LEAP', [
+      { label: 'FLIES', value: `${this.flies}/4`, color: '#fde047' },
+      { label: 'BANK', value: `${Math.round(this.fx)}/860`, color: '#4ade80' }
+    ], 'HOLD SPACE TO HOP • E: TONGUE');
   }
 }
 export default FroggyLilyLeap;
