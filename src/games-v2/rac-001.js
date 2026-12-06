@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
 import { createWeatherSystem } from '../shared/v2/three-kit.js';
-import { createGltfVehicle, animateVehicleRig, preloadGlbBatch } from '../shared/v2/racing-assets.js';
+import { createGltfVehicle, createSculptedRacingCar, animateVehicleRig, preloadGlbBatch } from '../shared/v2/racing-assets.js';
 import { SplineTrack, createStageSplinePoints, buildSplineRoadMeshes, updateSplineOcean } from '../shared/v2/racing-spline.js';
 import { RacingHud } from '../shared/v2/racing-hud.js';
 import { RacingAudioEngine } from '../shared/v2/racing-audio.js';
@@ -113,12 +113,12 @@ const STAGE_BIOMES = [
 ];
 
 const RIVAL_MODELS = [
-  { model: 'cars/race.glb', tint: 0xf97316, accent: 0xfacc15, rim: 0xfef3c7, name: 'Viper-X' },
-  { model: 'cars/sedan-sports.glb', tint: 0xe11d48, accent: 0xfda4af, rim: 0xf1f5f9, name: 'Kuro-GT' },
-  { model: 'cars/hatchback-sports.glb', tint: 0x10b981, accent: 0x6ee7b7, rim: 0xe2e8f0, name: 'Apex-R' },
-  { model: 'cars/race.glb', tint: 0x8b5cf6, accent: 0x38bdf8, rim: 0xe0f2fe, name: 'Nova-7' },
-  { model: 'cars/sedan-sports.glb', tint: 0xeab308, accent: 0xffffff, rim: 0x475569, name: 'Solaris' },
-  { model: 'cars/race-future.glb', tint: 0xef4444, accent: 0xfacc15, rim: 0xfde047, name: 'Syndicate King' }
+  { variant: 'gt3', tint: 0xf97316, accent: 0xfacc15, rim: 0xfef3c7, name: 'Viper-X' },
+  { variant: 'coupe', tint: 0xe11d48, accent: 0xfda4af, rim: 0xf1f5f9, name: 'Kuro-GT' },
+  { variant: 'prototype', tint: 0x10b981, accent: 0x6ee7b7, rim: 0xe2e8f0, name: 'Apex-R' },
+  { variant: 'gt3', tint: 0x8b5cf6, accent: 0x38bdf8, rim: 0xe0f2fe, name: 'Nova-7' },
+  { variant: 'coupe', tint: 0xeab308, accent: 0xffffff, rim: 0x475569, name: 'Solaris' },
+  { variant: 'prototype', tint: 0xef4444, accent: 0xfacc15, rim: 0xfde047, name: 'Syndicate King' }
 ];
 
 const TRAFFIC_MODELS = ['cars/taxi.glb', 'cars/suv-luxury.glb', 'cars/truck.glb', 'cars/sedan-sports.glb'];
@@ -277,16 +277,15 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     this.audioStarted = false;
 
     preloadGlbBatch([
-      'cars/race-future.glb', 'cars/race.glb', 'cars/sedan-sports.glb',
-      'cars/hatchback-sports.glb', 'cars/suv-luxury.glb', 'cars/taxi.glb', 'cars/truck.glb'
+      'cars/sedan-sports.glb', 'cars/suv-luxury.glb', 'cars/taxi.glb', 'cars/truck.glb'
     ]);
 
-    // Player Hero Hypercar (multi-material metallic ocean-cyan clearcoat, carbon GT wing & splitter, custom rims/calipers)
+    // Player Hero GT3 Hypercar (parametric sculpted bodywork, low-profile slicks, carbon aero, live cockpit)
     this.playerContainer = new THREE.Group();
     scene.add(this.playerContainer);
     this.playerRig = null;
-    createGltfVehicle('cars/race-future.glb', {
-      scale: 1.82,
+    createSculptedRacingCar({
+      variant: 'gt3',
       tintHex: 0x0284c7,
       bodyAccent: 0x38bdf8,
       rimColor: 0xe2e8f0,
@@ -321,13 +320,12 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         name: def.name
       };
       this.rivals.push(entry);
-      createGltfVehicle(def.model, {
-        scale: 1.78,
+      createSculptedRacingCar({
+        variant: def.variant,
         tintHex: def.tint,
         bodyAccent: def.accent,
         rimColor: def.rim,
-        isHero: false,
-        isRival: true
+        isHero: false
       }).then((mesh) => {
         if (!this.ctx3d || this.ended) return;
         container.add(mesh);
@@ -467,11 +465,6 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     if (this.bannerTimer > 0) {
       this.bannerTimer = Math.max(0, this.bannerTimer - dt);
       if (this.bannerTimer <= 0) this.bannerMsg = '';
-    }
-
-    // Animate sunlit coastal bay ocean swells smoothly
-    if (this.roadEnv?.ocean) {
-      updateSplineOcean(this.roadEnv.ocean, this.animTime);
     }
 
     // Adaptive FPS guard after 2s warmup
@@ -659,17 +652,21 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         roll: -steer * 0.068,
         pitch,
         bounceY: Math.sin(this.animTime * 22) * 0.01 * (this.speed / maxSpd),
-        showCockpit: camMode === 'COCKPIT'
+        showCockpit: camMode === 'COCKPIT',
+        speedKmh: kmh,
+        gear: String(this.gear),
+        rpmRatio: rpmNorm,
+        nitro: this.nitro
       });
       this.playerRig.rotation.y = -this.driftAngle;
     }
 
-    // Track golden-hour sky dome, distance-culled scenery & animated ocean grid
+    // Track golden-hour sky dome, distance-culled scenery & animated ocean grid + Ferris wheel
     if (this.ctx3d?.skyDome) {
       this.ctx3d.skyDome.position.copy(pWorld);
     }
-    if (this.roadEnv?.ocean) {
-      this.roadEnv.ocean.position.z = pWorld.z - 160;
+    if (this.roadEnv) {
+      updateSplineOcean(this.roadEnv, this.animTime, pWorld);
     }
     if (this.roadEnv?.sceneryNodes) {
       const nodes = this.roadEnv.sceneryNodes;
@@ -829,8 +826,8 @@ export class VelocityCityOfDreams extends BaseThreeGame {
 
     let desiredCam, desiredLook;
     if (camMode === 'COCKPIT') {
-      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, 0.14).add(new THREE.Vector3(0, 1.39, 0));
-      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 38).addScaledVector(carSample.right, -this.driftAngle * 6).add(new THREE.Vector3(0, 1.25, 0));
+      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, 0.06).add(new THREE.Vector3(0, 1.18, 0));
+      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 36).addScaledVector(carSample.right, -this.driftAngle * 6).add(new THREE.Vector3(0, 1.07, 0));
     } else if (camMode === 'BUMPER') {
       desiredCam = pWorld.clone().addScaledVector(carSample.tangent, 2.35).add(new THREE.Vector3(0, 0.62, 0));
       desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 42).add(new THREE.Vector3(0, 0.68, 0));
