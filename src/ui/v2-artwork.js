@@ -692,14 +692,78 @@ function drawMotifHero(ctx, w, h, motif, c1, c2, c3, rand) {
     }
     return;
   }
+  if (motif === 'pinball') {
+    // Perspective 3D Neon Pinball Playfield
+    ctx.fillStyle = '#090d16'; ctx.beginPath();
+    ctx.moveTo(cx - 42, cy - 42); ctx.lineTo(cx + 42, cy - 42); ctx.lineTo(cx + 64, cy + 40); ctx.lineTo(cx - 64, cy + 40);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+    [[-20, -18, '#f43f5e'], [18, -22, '#facc15'], [0, 2, '#38bdf8']].forEach(([bx, by, col]) => {
+      const bg = ctx.createRadialGradient(cx + bx - 3, cy + by - 3, 2, cx + bx, cy + by, 14);
+      bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.5, col); bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx + bx, cy + by, 12, 0, Math.PI * 2); ctx.fill();
+    });
+    // Flippers & chrome ball streak
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - 40, cy + 24); ctx.lineTo(cx - 12, cy + 32); ctx.moveTo(cx + 40, cy + 24); ctx.lineTo(cx + 12, cy + 32); ctx.stroke();
+    ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(cx - 10, cy + 16, 7, 0, Math.PI * 2); ctx.fill();
+    return;
+  }
+  if (motif === 'air_hockey') {
+    ctx.fillStyle = '#091124'; ctx.beginPath();
+    ctx.moveTo(cx - 56, cy - 28); ctx.lineTo(cx + 56, cy - 28); ctx.lineTo(cx + 68, cy + 32); ctx.lineTo(cx - 68, cy + 32);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(244,63,94,0.65)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy - 28); ctx.lineTo(cx, cy + 32); ctx.stroke();
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(cx - 32, cy + 4, 13, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.ellipse(cx + 34, cy - 2, 13, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(cx, cy + 2, 8, 6, 0, 0, Math.PI * 2); ctx.fill();
+    return;
+  }
+  if (motif === 'shadow_twins' || motif === 'ninja_wall') {
+    // Split golden sunset vs deep shadow + ninja silhouette
+    ctx.fillStyle = '#1e1b4b'; ctx.beginPath(); ctx.moveTo(cx - 64, cy + 34); ctx.lineTo(cx + 64, cy + 34); ctx.lineTo(cx + 48, cy + 12); ctx.lineTo(cx - 48, cy + 12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.arc(cx, cy - 12, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - 18, cy + 20); ctx.lineTo(cx - 8, cy - 2); ctx.lineTo(cx + 8, cy - 2); ctx.lineTo(cx + 22, cy + 20); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx + 2, cy - 6, 26, -0.9, 0.7); ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(cx - 12, cy - 15, 24, 4);
+    return;
+  }
+  if (motif === 'skyport_city') {
+    // Futuristic glass spires + monorail + airship
+    [[-34, 48, 18], [-12, 64, 22], [14, 52, 20], [38, 38, 16]].forEach(([ox, bh, bw], idx) => {
+      const bg = ctx.createLinearGradient(cx + ox, cy + 32 - bh, cx + ox, cy + 32);
+      bg.addColorStop(0, idx % 2 === 0 ? c1 : '#818cf8'); bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx + ox - bw / 2, cy + 32 - bh, bw, bh, 4); ctx.fill();
+    });
+    ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.ellipse(cx + 12, cy - 26, 24, 9, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(cx - 56, cy + 16, 112, 4);
+    return;
+  }
+  if (motif === 'crown_duel') {
+    // Royal crown + duelists
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.moveTo(cx - 24, cy - 6); ctx.lineTo(cx - 28, cy - 32); ctx.lineTo(cx - 10, cy - 18); ctx.lineTo(cx, cy - 38); ctx.lineTo(cx + 10, cy - 18); ctx.lineTo(cx + 28, cy - 32); ctx.lineTo(cx + 24, cy - 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(cx - 28, cy + 18, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(cx + 28, cy + 18, 14, 0, Math.PI * 2); ctx.fill();
+    return;
+  }
   if (['grid_2048', 'tictactoe', 'reversi', 'connect4', 'flip_tiles', 'nonogram_grid', 'slide_15', 'number_tiles', 'letter_tiles', 'flower_pairs', 'mecha_grid'].includes(motif)) {
+    const tileCols = ['#f97316', '#facc15', '#ec4899', '#38bdf8', '#a855f7', '#22c55e'];
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-      ctx.fillStyle = (r + c) % 2 === 0 ? c1 : c2;
-      ctx.beginPath(); ctx.roundRect(cx - 48 + c * 33, cy - 44 + r * 30, 28, 26, 5); ctx.fill();
+      const col = tileCols[(r * 3 + c) % tileCols.length];
+      const tx = cx - 48 + c * 33, ty = cy - 44 + r * 30;
+      const tg = ctx.createLinearGradient(tx, ty, tx, ty + 26);
+      tg.addColorStop(0, col); tg.addColorStop(1, '#1e293b');
+      ctx.fillStyle = tg;
+      ctx.beginPath(); ctx.roundRect(tx, ty, 29, 26, 6); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; ctx.stroke();
       if (motif === 'letter_tiles' || motif === 'number_tiles' || motif === 'grid_2048' || motif === 'slide_15') {
-        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff'; ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center';
         const lbl = motif === 'letter_tiles' ? 'VORTEXARC'[r * 3 + c] : String(2 ** (r * 3 + c + 1));
-        ctx.fillText(lbl, cx - 34 + c * 33, cy - 27 + r * 30);
+        ctx.fillText(lbl, cx - 33.5 + c * 33, cy - 27 + r * 30);
       }
     }
     return;

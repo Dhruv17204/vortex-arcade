@@ -373,12 +373,18 @@ export function drawCharacterSprite(ctx, x, y, opts = {}) {
   bg.addColorStop(1, trimCol);
   ctx.fillStyle = bg;
   ctx.beginPath(); ctx.roundRect(-12, -13, 24, 22, 8); ctx.fill();
-  // Head
-  ctx.fillStyle = skinCol;
+  // Head with 3D radial shading & eye specular
+  const headG = ctx.createRadialGradient(-3, -24, 2, 0, -21, 11);
+  headG.addColorStop(0, '#fff7ed');
+  headG.addColorStop(0.55, skinCol);
+  headG.addColorStop(1, '#c27a52');
+  ctx.fillStyle = headG;
   ctx.beginPath(); ctx.arc(0, -21, 11, 0, Math.PI * 2); ctx.fill();
   // Eyes
   ctx.fillStyle = '#0f172a';
-  ctx.beginPath(); ctx.arc(3, -22, 2.1, 0, Math.PI * 2); ctx.arc(8, -22, 2.1, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(3, -22, 2.2, 0, Math.PI * 2); ctx.arc(8, -22, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(2.4, -22.8, 0.8, 0, Math.PI * 2); ctx.arc(7.4, -22.8, 0.8, 0, Math.PI * 2); ctx.fill();
   if (hat === 'bandana') {
     ctx.fillStyle = '#ef4444';
     ctx.fillRect(-11, -28, 22, 5);
@@ -398,39 +404,45 @@ export function drawCharacterSprite(ctx, x, y, opts = {}) {
 
 export function drawGlassHud(ctx, w, title, pills = [], rightText = '') {
   ctx.save();
-  const barG = ctx.createLinearGradient(0, 0, 0, 56);
-  barG.addColorStop(0, 'rgba(18, 10, 8, 0.88)');
+  const barG = ctx.createLinearGradient(0, 0, 0, 58);
+  barG.addColorStop(0, 'rgba(14, 8, 7, 0.92)');
+  barG.addColorStop(0.75, 'rgba(18, 10, 8, 0.62)');
   barG.addColorStop(1, 'rgba(18, 10, 8, 0)');
   ctx.fillStyle = barG;
-  ctx.fillRect(0, 0, w, 58);
+  ctx.fillRect(0, 0, w, 60);
 
   let x = 16;
   ctx.fillStyle = '#FFF0DC';
   ctx.font = '800 15px Inter, system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.65)';
+  ctx.shadowBlur = 4;
   ctx.fillText(title, x, 24);
-  x += ctx.measureText(title).width + 18;
+  ctx.shadowBlur = 0;
+  x += ctx.measureText(title).width + 16;
 
   for (const pill of pills) {
-    const label = String(pill.text || pill);
-    const col = pill.color || '#FFB36D';
-    ctx.font = '700 13px Inter, system-ui, sans-serif';
-    const pw = ctx.measureText(label).width + 20;
-    ctx.fillStyle = 'rgba(42, 22, 18, 0.82)';
+    const label = pill?.text !== undefined
+      ? String(pill.text)
+      : (pill?.label !== undefined ? `${pill.label}: ${pill.value ?? ''}` : String(pill));
+    const col = pill?.color || '#FFB36D';
+    ctx.font = '700 12.5px Inter, system-ui, sans-serif';
+    const pw = ctx.measureText(label).width + 22;
+    ctx.fillStyle = 'rgba(32, 16, 14, 0.86)';
     ctx.beginPath(); ctx.roundRect(x, 11, pw, 26, 13); ctx.fill();
-    ctx.strokeStyle = col + '88';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = col + '99';
+    ctx.lineWidth = 1.25;
     ctx.stroke();
     ctx.fillStyle = col;
-    ctx.fillText(label, x + 10, 24);
+    ctx.fillText(label, x + 11, 24);
     x += pw + 8;
   }
 
   if (rightText) {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#e2e8f0';
-    ctx.font = '600 13px Inter, system-ui, sans-serif';
+    ctx.font = '600 12.5px Inter, system-ui, sans-serif';
     ctx.fillText(rightText, w - 16, 24);
   }
   ctx.restore();

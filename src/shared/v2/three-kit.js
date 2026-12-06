@@ -40,10 +40,10 @@ export function createThreeContext(canvas, opts = {}) {
 
   const camera = new THREE.PerspectiveCamera(opts.fov ?? 64, w / h, opts.near ?? 0.3, opts.far ?? 900);
 
-  const hemi = new THREE.HemisphereLight(opts.skyColor ?? 0xb8d8ff, opts.groundColor ?? 0x222838, opts.hemiIntensity ?? 0.85);
+  const hemi = new THREE.HemisphereLight(opts.skyColor ?? 0xb8d8ff, opts.groundColor ?? 0x222838, opts.hemiIntensity ?? 0.92);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(opts.sunColor ?? 0xfff5e4, opts.sunIntensity ?? 1.6);
+  const sun = new THREE.DirectionalLight(opts.sunColor ?? 0xfff5e4, opts.sunIntensity ?? 1.65);
   sun.position.set(opts.sunX ?? 35, opts.sunY ?? 55, opts.sunZ ?? 25);
   if (quality.shadows) {
     sun.castShadow = true;
@@ -57,6 +57,35 @@ export function createThreeContext(canvas, opts = {}) {
     sun.shadow.camera.bottom = -d;
   }
   scene.add(sun);
+
+  // Studio rim light from opposite angle for crisp 3D silhouette separation
+  const rim = new THREE.DirectionalLight(opts.rimColor ?? 0xff9f7a, opts.rimIntensity ?? 0.55);
+  rim.position.set(-(opts.sunX ?? 35), 22, -(opts.sunZ ?? 25));
+  scene.add(rim);
+
+  // Procedural sky dome gradient sphere for atmospheric depth
+  if (opts.skyDome !== false) {
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 64; skyCanvas.height = 128;
+    const sctx = skyCanvas.getContext('2d');
+    if (sctx) {
+      const topC = '#' + new THREE.Color(opts.bg ?? 0x0b1020).getHexString();
+      const horC = '#' + new THREE.Color(opts.skyColor ?? opts.fogColor ?? 0x38bdf8).getHexString();
+      const grd = sctx.createLinearGradient(0, 0, 0, 128);
+      grd.addColorStop(0, topC);
+      grd.addColorStop(0.55, horC);
+      grd.addColorStop(1, topC);
+      sctx.fillStyle = grd;
+      sctx.fillRect(0, 0, 64, 128);
+      const skyTex = new THREE.CanvasTexture(skyCanvas);
+      skyTex.colorSpace = THREE.SRGBColorSpace;
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(opts.far ? opts.far * 0.45 : 220, 16, 12),
+        new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, depthWrite: false, fog: false })
+      );
+      scene.add(dome);
+    }
+  }
 
   const onContextLost = (e) => {
     e.preventDefault();

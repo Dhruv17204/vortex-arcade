@@ -92,6 +92,7 @@ export class BaseCanvas2DGame {
       this.draw(this.ctx);
       this.vfx?.draw(this.ctx);
       if (shaken) this.ctx.restore();
+      this.drawCinematicPost(this.ctx);
       if (this.paused) {
         this.drawPauseOverlay(this.ctx);
       }
@@ -100,16 +101,32 @@ export class BaseCanvas2DGame {
     this.rafId = requestAnimationFrame(tick);
   }
 
+  drawCinematicPost(ctx) {
+    if (!this._vigGrad) {
+      const g = ctx.createRadialGradient(this.W * 0.5, this.H * 0.48, this.W * 0.3, this.W * 0.5, this.H * 0.5, this.W * 0.72);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(4, 6, 14, 0.34)');
+      this._vigGrad = g;
+    }
+    ctx.save();
+    ctx.fillStyle = this._vigGrad;
+    ctx.fillRect(0, 0, this.W, this.H);
+    ctx.restore();
+  }
+
   drawPauseOverlay(ctx) {
     ctx.save();
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+    ctx.fillStyle = 'rgba(8, 10, 18, 0.76)';
     ctx.fillRect(0, 0, this.W, this.H);
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = '800 32px Inter, system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(30, 18, 16, 0.94)';
+    ctx.beginPath(); ctx.roundRect(this.W / 2 - 175, this.H / 2 - 64, 350, 128, 18); ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 179, 109, 0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#FFC94A';
+    ctx.font = '800 30px Inter, system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('PAUSED', this.W / 2, this.H / 2 - 10);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = '600 15px Inter, system-ui, sans-serif';
+    ctx.fillText('PAUSED', this.W / 2, this.H / 2 - 12);
+    ctx.fillStyle = '#FFF0DC';
+    ctx.font = '600 14px Inter, system-ui, sans-serif';
     ctx.fillText('Press P to Resume • R to Restart', this.W / 2, this.H / 2 + 24);
     ctx.restore();
   }
