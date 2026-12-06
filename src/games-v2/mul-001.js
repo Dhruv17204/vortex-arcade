@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createSurfaceTexture } from '../shared/v2/three-kit.js';
+import { createPBRTextureSet, createArticulatedCharacter, animateCharacter, buildFloatingClouds } from '../shared/v2/three-kit.js';
 
 export class CrownboundRoyale extends BaseThreeGame {
   getControls() {
@@ -10,27 +10,30 @@ export class CrownboundRoyale extends BaseThreeGame {
     return { bg: 0x1e1b4b, fogColor: 0x312e81, fogDensity: 0.008, skyColor: 0x818cf8, groundColor: 0x1e1b4b, sunColor: 0xfef08a };
   }
   _buildChallenger(color, trimColor) {
-    const g = new THREE.Group();
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.15, 0.75), new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.25 }));
-    torso.position.y = 0.25; torso.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.45 }));
-    head.position.y = 1.08;
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.24, 0.5), new THREE.MeshStandardMaterial({ color: trimColor, emissive: trimColor, emissiveIntensity: 0.4 }));
-    visor.position.set(0, 1.1, 0.25);
-    g.add(torso, head, visor);
-    return g;
+    return createArticulatedCharacter({
+      primaryColor: color,
+      secondaryColor: 0x1e293b,
+      accentColor: trimColor,
+      weapon: 'sword',
+      hasCape: true,
+      scale: 0.95
+    });
   }
   setupWorld() {
     const { scene, camera } = this.ctx3d;
-    const stoneTex = createSurfaceTexture('stone', 4, 4);
-    const floor = new THREE.Mesh(new THREE.CylinderGeometry(12, 12.6, 1.2, 32), new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x64748b, roughness: 0.75 }));
+    const stonePbr = createPBRTextureSet('stone', 4, 4);
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(12, 12.6, 1.2, 48),
+      new THREE.MeshStandardMaterial({ map: stonePbr.map, normalMap: stonePbr.normalMap, roughnessMap: stonePbr.roughnessMap, color: 0x64748b, roughness: 0.72 })
+    );
     floor.position.y = -0.6; floor.receiveShadow = true; scene.add(floor);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(11.4, 12.0, 48), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.45, side: THREE.DoubleSide }));
+    buildFloatingClouds(scene, { count: 10, radius: 55, yMin: -5, yMax: 14 });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(11.4, 12.0, 48), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 1.2, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; scene.add(ring);
     // Decorative arena pillars
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 3.2, 10), new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x475569 }));
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 3.2, 12), new THREE.MeshStandardMaterial({ map: stonePbr.map, normalMap: stonePbr.normalMap, color: 0x475569 }));
       col.position.set(Math.cos(a) * 11.2, 1.6, Math.sin(a) * 11.2);
       const orb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.8 }));
       orb.position.set(Math.cos(a) * 11.2, 3.4, Math.sin(a) * 11.2);
@@ -68,8 +71,11 @@ export class CrownboundRoyale extends BaseThreeGame {
       this.p2.z += Math.sign(tz - this.p2.z) * 4.5 * dt;
     }
 
-    this.p1.mesh.position.set(this.p1.x, 0.55, this.p1.z);
-    this.p2.mesh.position.set(this.p2.x, 0.55, this.p2.z);
+    this.p1.mesh.position.set(this.p1.x, 0, this.p1.z);
+    if (p1x !== 0 || p1z !== 0) this.p1.mesh.rotation.y = Math.atan2(p1x, p1z);
+    animateCharacter(this.p1.mesh, { time: this.t, speed: Math.hypot(p1x, p1z) * spd, grounded: true });
+    this.p2.mesh.position.set(this.p2.x, 0, this.p2.z);
+    animateCharacter(this.p2.mesh, { time: this.t + 1.5, speed: 6, grounded: true });
     this.crown.rotation.y = this.t * 2.4;
     if (this.holder === 0) {
       this.crown.position.y = 1.35 + Math.sin(this.t * 3.5) * 0.2;

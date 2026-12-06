@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createSurfaceTexture } from '../shared/v2/three-kit.js';
+import { createPBRTextureSet, buildCitySkyline } from '../shared/v2/three-kit.js';
 
 export class ZenithPinball3D extends BaseThreeGame {
   getControls() {
@@ -11,9 +11,13 @@ export class ZenithPinball3D extends BaseThreeGame {
   }
   setupWorld() {
     const { scene, camera } = this.ctx3d;
-    const cyberTex = createSurfaceTexture('cyber', 4, 6);
-    const table = new THREE.Mesh(new THREE.BoxGeometry(14, 0.5, 22), new THREE.MeshStandardMaterial({ map: cyberTex, color: 0x1e293b, roughness: 0.35, metalness: 0.3 }));
+    const cyberPbr = createPBRTextureSet('cyber', 4, 6);
+    const table = new THREE.Mesh(
+      new THREE.BoxGeometry(14, 0.5, 22),
+      new THREE.MeshPhysicalMaterial({ map: cyberPbr.map, normalMap: cyberPbr.normalMap, roughnessMap: cyberPbr.roughnessMap, color: 0x1e293b, roughness: 0.22, metalness: 0.55, clearcoat: 0.9 })
+    );
     table.position.y = -0.25; table.receiveShadow = true; scene.add(table);
+    buildCitySkyline(scene, { count: 24, minRadius: 34, maxRadius: 72, neon: true, corridorHalfWidth: 16 });
     // Arcade cabinet side rails & backglass arch
     const railMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.25 });
     for (const sx of [-7.1, 7.1]) {
@@ -38,7 +42,11 @@ export class ZenithPinball3D extends BaseThreeGame {
       m.position.set(x, 0.5, -4 + (i % 2) * 3); scene.add(m);
       return { x, z: -4 + (i % 2) * 3, mesh: m };
     });
-    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 18), new THREE.MeshStandardMaterial({ color: 0xbae6fd, metalness: 0.9, roughness: 0.1 }));
+    this.ball = new THREE.Mesh(
+      new THREE.SphereGeometry(0.62, 24, 24),
+      new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, metalness: 0.95, roughness: 0.06, clearcoat: 1.0 })
+    );
+    this.ball.castShadow = true;
     scene.add(this.ball);
     this.bx = 0; this.bz = 8; this.vx = 0; this.vz = 0; this.launched = false;
     this.flipL = 0; this.flipR = 0; this.pts = 0;

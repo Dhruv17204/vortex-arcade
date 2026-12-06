@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createSurfaceTexture } from '../shared/v2/three-kit.js';
+import { createPBRTextureSet, buildFloatingClouds, buildCitySkyline } from '../shared/v2/three-kit.js';
 
 export class SkyportMetropolis extends BaseThreeGame {
   getControls() {
@@ -16,12 +16,17 @@ export class SkyportMetropolis extends BaseThreeGame {
     this.funds = 400; this.pop = 10; this.power = 4; this.greenPolicy = false;
     this.tickTimer = 0;
 
-    const cityTex = createSurfaceTexture('stone', 6, 6);
-    const base = new THREE.Mesh(new THREE.BoxGeometry(26, 1, 26), new THREE.MeshStandardMaterial({ map: cityTex, color: 0x475569, roughness: 0.85 }));
-    base.position.y = -0.5;
+    const cityPbr = createPBRTextureSet('stone', 6, 6);
+    const base = new THREE.Mesh(
+      new THREE.BoxGeometry(26, 1, 26),
+      new THREE.MeshStandardMaterial({ map: cityPbr.map, normalMap: cityPbr.normalMap, roughnessMap: cityPbr.roughnessMap, color: 0x475569, roughness: 0.78 })
+    );
+    base.position.y = -0.5; base.receiveShadow = true;
     const rim = new THREE.Mesh(new THREE.BoxGeometry(26.6, 0.35, 26.6), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
     rim.position.y = -0.15;
     scene.add(base, rim);
+    buildFloatingClouds(scene, { count: 12, radius: 70, yMin: -6, yMax: 16 });
+    buildCitySkyline(scene, { count: 18, minRadius: 38, maxRadius: 85, neon: true });
 
     this.cursor = new THREE.Mesh(
       new THREE.BoxGeometry(3.6, 0.3, 3.6),

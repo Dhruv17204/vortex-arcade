@@ -1,4 +1,4 @@
-import { createThreeContext, createThreeParticlePool } from './three-kit.js';
+import { createThreeContext, createThreeParticlePool, buildFloatingClouds } from './three-kit.js';
 import { createInputController, createOverlayHud } from './canvas-kit.js';
 
 export class BaseThreeGame {
@@ -77,6 +77,9 @@ export class BaseThreeGame {
     window.addEventListener('resize', this._onResize);
 
     this.setupWorld();
+    if (this.ctx3d?.scene && this.ctx3d.scene.children.length < 18) {
+      buildFloatingClouds(this.ctx3d.scene, { count: 8, radius: 72, yMin: 22, yMax: 34 });
+    }
     this.lastTs = performance.now();
     const tick = (ts) => {
       this.rafId = requestAnimationFrame(tick);
@@ -104,7 +107,16 @@ export class BaseThreeGame {
 
   setupWorld() {}
   update(_dt) {}
-  renderHud() {}
+  renderHud(text) {
+    if (!this.hud || !text || typeof text !== 'string') return;
+    const parts = text.split('|').map((s) => s.trim()).filter(Boolean);
+    this.hud.update({
+      topLeft: parts[0] || '',
+      topCenter: parts[1] || '',
+      topRight: parts.slice(2).join(' • ') || `SCORE ${this.score}`,
+      bannerText: this.paused ? 'PAUSED — PRESS P TO RESUME' : ''
+    });
+  }
 
   reportScore(val) {
     this.score = Math.max(0, Math.round(val));

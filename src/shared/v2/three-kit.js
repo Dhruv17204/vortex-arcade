@@ -4,15 +4,15 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { getGlowSpriteTexture, createPBRTextureSet } from './aaa-3d-assets.js';
+import { getGlowSpriteTexture, createPBRTextureSet, createProceduralEnvMap } from './aaa-3d-assets.js';
 
 export * from './aaa-3d-assets.js';
 
 export const QUALITY_PRESETS = {
-  ULTRA: { dprCap: 1.5, shadows: true, shadowSize: 1024, pixelScale: 1, particleMult: 1.2, bloom: true },
-  HIGH: { dprCap: 1.25, shadows: true, shadowSize: 512, pixelScale: 1, particleMult: 1.0, bloom: true },
-  MED: { dprCap: 1.0, shadows: false, shadowSize: 512, pixelScale: 0.9, particleMult: 0.65, bloom: false },
-  LOW: { dprCap: 0.85, shadows: false, shadowSize: 256, pixelScale: 0.75, particleMult: 0.4, bloom: false }
+  ULTRA: { dprCap: 2, shadows: true, shadowSize: 2048, pixelScale: 1, particleMult: 1.4, bloom: true, fullResBloom: true },
+  HIGH: { dprCap: 1.5, shadows: true, shadowSize: 1024, pixelScale: 1, particleMult: 1.0, bloom: true, fullResBloom: false },
+  MED: { dprCap: 1.0, shadows: false, shadowSize: 512, pixelScale: 0.9, particleMult: 0.65, bloom: false, fullResBloom: false },
+  LOW: { dprCap: 0.85, shadows: false, shadowSize: 256, pixelScale: 0.75, particleMult: 0.4, bloom: false, fullResBloom: false }
 };
 
 export function getQualityPreset(quality = 'HIGH') {
@@ -100,22 +100,33 @@ export function createThreeContext(canvas, opts = {}) {
   };
   canvas.addEventListener('webglcontextlost', onContextLost);
 
-  // PMREM Studio/Sky Environment Map for true PBR metallic & clearcoat reflections
+  // PMREM Sky/Sun/Horizon Environment Map for true PBR metallic & clearcoat reflections
   let pmrem = null;
   let envRT = null;
   try {
-    pmrem = new THREE.PMREMGenerator(renderer);
-    pmrem.compileEquirectangularShader();
-    const roomEnv = new RoomEnvironment();
-    envRT = pmrem.fromScene(roomEnv, 0.04);
+    if (opts.envStyle === 'studio') {
+      pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+      const roomEnv = new RoomEnvironment();
+      envRT = pmrem.fromScene(roomEnv, 0.04);
+      roomEnv.dispose();
+    } else {
+      const env = createProceduralEnvMap(renderer, {
+        skyTop: '#' + new THREE.Color(opts.bg ?? 0x0b1020).getHexString(),
+        skyHorizon: '#' + new THREE.Color(opts.skyColor ?? opts.fogColor ?? 0x38bdf8).getHexString(),
+        groundColor: '#' + new THREE.Color(opts.groundColor ?? 0x1e293b).getHexString(),
+        sunColor: '#' + new THREE.Color(opts.sunColor ?? 0xfff5e4).getHexString()
+      });
+      pmrem = env.pmrem;
+      envRT = env.rt;
+    }
     scene.environment = envRT.texture;
-    if ('environmentIntensity' in scene) scene.environmentIntensity = opts.envIntensity ?? 0.82;
-    roomEnv.dispose();
+    if ('environmentIntensity' in scene) scene.environmentIntensity = opts.envIntensity ?? 0.85;
   } catch (_) {
     // Fallback gracefully if headless WebGL lacks PMREM support
   }
 
-  // HDR Bloom Post-Processing Pipeline (auto-applied to renderer.render on HIGH/ULTRA)
+  // HDR Bloom Post-Processing Pipeline (full-res on ULTRA, half-res on HIGH)
   let composer = null;
   let bloomPass = null;
   let bloomActive = Boolean(quality.bloom && opts.bloom !== false);
@@ -126,8 +137,10 @@ export function createThreeContext(canvas, opts = {}) {
     try {
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
+      const bw = quality.fullResBloom ? w : Math.max(1, Math.floor(w * 0.5));
+      const bh = quality.fullResBloom ? h : Math.max(1, Math.floor(h * 0.5));
       bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(Math.max(1, Math.floor(w * 0.5)), Math.max(1, Math.floor(h * 0.5))),
+        new THREE.Vector2(bw, bh),
         opts.bloomStrength ?? 0.28,
         opts.bloomRadius ?? 0.5,
         opts.bloomThreshold ?? 1.05
@@ -352,37 +365,64 @@ export function createVehicleMesh({
     return group;
   }
 
-  // Default hypercar / rally / drift car (sculpted multi-part silhouette)
-  const lowerTub = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.24, 4.38), carbonMat);
-  lowerTub.position.y = 0.28;
+  // Default hypercar / rally / drift car (beveled ExtrudeGeometry aerodynamic silhouette)
+  const lowerTub = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.2, 4.38), carbonMat);
+  lowerTub.position.y = 0.26;
   lowerTub.castShadow = true;
   group.add(lowerTub);
 
-  const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.44, 4.18), bodyMat);
-  chassis.position.y = 0.56;
+  const sideShape = new THREE.Shape();
+  sideShape.moveTo(-2.12, 0.28);
+  sideShape.lineTo(2.14, 0.28);
+  sideShape.lineTo(2.12, 0.52);
+  sideShape.lineTo(1.25, 0.74);
+  sideShape.lineTo(0.45, 0.82);
+  sideShape.lineTo(-1.35, 0.78);
+  sideShape.lineTo(-2.12, 0.64);
+  sideShape.closePath();
+
+  const bodyGeo = new THREE.ExtrudeGeometry(sideShape, {
+    depth: 1.76,
+    bevelEnabled: true,
+    bevelThickness: 0.1,
+    bevelSize: 0.08,
+    bevelSegments: 2
+  });
+  bodyGeo.center();
+  bodyGeo.rotateY(Math.PI / 2);
+  const chassis = new THREE.Mesh(bodyGeo, bodyMat);
+  chassis.position.y = 0.55;
   chassis.castShadow = true;
   group.add(chassis);
 
-  // Sculpted sloped hood + rear deck
-  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.16, 1.45), bodyMat);
-  hood.position.set(0, 0.74, 1.25);
-  hood.rotation.x = 0.12;
-  hood.castShadow = true;
-  group.add(hood);
-
   // Side aero skirts + intake vents
   for (const sx of [-1.01, 1.01]) {
-    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 2.35), carbonMat);
-    skirt.position.set(sx, 0.26, 0);
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 2.35), carbonMat);
+    skirt.position.set(sx, 0.24, 0);
     group.add(skirt);
     const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.14), bodyMat);
-    mirror.position.set(sx * 0.94, 0.9, 0.42);
+    mirror.position.set(sx * 0.94, 0.88, 0.42);
     group.add(mirror);
   }
 
-  // Streamlined glass cockpit
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.46, 1.95), cabinMat);
-  cabin.position.set(0, 0.98, -0.18);
+  // Sculpted fastback glass canopy
+  const cabShape = new THREE.Shape();
+  cabShape.moveTo(-1.05, 0);
+  cabShape.lineTo(0.95, 0);
+  cabShape.lineTo(0.32, 0.44);
+  cabShape.lineTo(-0.55, 0.44);
+  cabShape.closePath();
+  const cabGeo = new THREE.ExtrudeGeometry(cabShape, {
+    depth: 1.32,
+    bevelEnabled: true,
+    bevelThickness: 0.06,
+    bevelSize: 0.05,
+    bevelSegments: 2
+  });
+  cabGeo.center();
+  cabGeo.rotateY(Math.PI / 2);
+  const cabin = new THREE.Mesh(cabGeo, cabinMat);
+  cabin.position.set(0, 0.96, -0.16);
   cabin.castShadow = true;
   group.add(cabin);
 
@@ -446,6 +486,9 @@ export function createVehicleMesh({
  * Automatically repeats cleanly and uses hardware anisotropy when supported.
  */
 export function createSurfaceTexture(kind = 'turf', repeatX = 8, repeatY = 8) {
+  if (kind !== 'water') {
+    return createPBRTextureSet(kind, repeatX, repeatY).map;
+  }
   const cv = document.createElement('canvas');
   cv.width = 256;
   cv.height = 256;

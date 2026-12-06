@@ -66,7 +66,13 @@ export class Merge2048Grid extends BaseCanvas2DGame {
       const px = 300 + c * 92, py = 95 + r * 92;
       if (v) {
         const [hi, lo, fg] = palette[v] || ['#e9d5ff', '#9333ea', '#ffffff'];
+        ctx.save();
+        ctx.shadowColor = hi;
+        ctx.shadowBlur = 14;
         drawBevelBlock(ctx, px, py, 84, 84, hi, lo, 12);
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(px + 10, py + 6, 64, 10);
         ctx.fillStyle = fg; ctx.font = '900 28px Inter, sans-serif';
         ctx.fillText(String(v), px + (v >= 10 ? 24 : 33), py + 52);
       } else {

@@ -316,9 +316,14 @@ export function drawBevelBlock(ctx, x, y, w, h, topCol, botCol, radius = 8, rimC
     ctx.strokeStyle = rimCol;
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
     ctx.beginPath();
-    ctx.roundRect(x + 3, y + 2, Math.max(4, w - 6), Math.max(2, Math.min(6, h * 0.2)), radius * 0.5);
+    ctx.roundRect(x + 3, y + 2, Math.max(4, w - 6), Math.max(2, Math.min(7, h * 0.22)), radius * 0.5);
+    ctx.fill();
+    // Subtle 2.5D lower shadow lip
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath();
+    ctx.roundRect(x + 2, y + h - Math.max(3, Math.min(6, h * 0.14)), Math.max(4, w - 4), Math.max(2, Math.min(5, h * 0.12)), radius * 0.4);
     ctx.fill();
   }
   ctx.restore();
@@ -326,6 +331,8 @@ export function drawBevelBlock(ctx, x, y, w, h, topCol, botCol, radius = 8, rimC
 
 export function drawOrb(ctx, x, y, r, hiCol, midCol, edgeCol) {
   ctx.save();
+  ctx.shadowColor = midCol;
+  ctx.shadowBlur = Math.max(6, r * 0.65);
   const g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.34, r * 0.08, x, y, r);
   g.addColorStop(0, hiCol);
   g.addColorStop(0.5, midCol);

@@ -252,11 +252,13 @@ export function createArticulatedCharacter({
   body.position.y = 0.92;
   root.add(body);
 
-  const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.34), darkMat);
+  const pelvis = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.14, 4, 10), darkMat);
+  pelvis.rotation.z = Math.PI / 2;
   pelvis.castShadow = true;
   body.add(pelvis);
 
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.4), primaryMat);
+  const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.31, 0.34, 6, 12), primaryMat);
+  chest.scale.set(1.12, 1.0, 0.72);
   chest.position.y = 0.42;
   chest.castShadow = true;
   body.add(chest);
@@ -517,18 +519,32 @@ export function buildForestProps(scene, { count = 34, minRadius = 22, maxRadius 
 
     const tree = new THREE.Group();
     const s = 0.85 + (i % 5) * 0.18;
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * s, 0.42 * s, 2.2 * s, 7), trunkMat);
-    trunk.position.y = 1.1 * s;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * s, 0.44 * s, 2.4 * s, 8), trunkMat);
+    trunk.position.y = 1.2 * s;
     trunk.castShadow = true;
     tree.add(trunk);
 
-    const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.65 * s, 2.8 * s, 8), leafMat1);
-    c1.position.y = 2.8 * s;
-    c1.castShadow = true;
-    const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.2 * s, 2.3 * s, 8), leafMat2);
-    c2.position.y = 4.2 * s;
-    c2.castShadow = true;
-    tree.add(c1, c2);
+    // Organic foliage canopy clusters (oak/pine hybrid)
+    const isPine = i % 2 === 0;
+    if (isPine) {
+      for (let tier = 0; tier < 3; tier++) {
+        const c = new THREE.Mesh(
+          new THREE.ConeGeometry((1.75 - tier * 0.42) * s, (2.2 - tier * 0.25) * s, 9),
+          tier % 2 === 0 ? leafMat1 : leafMat2
+        );
+        c.position.y = (2.4 + tier * 1.15) * s;
+        c.castShadow = true;
+        tree.add(c);
+      }
+    } else {
+      const puffs = [[0, 3.3, 0, 1.45], [-0.7, 2.9, 0.4, 1.05], [0.75, 2.95, -0.35, 1.1]];
+      puffs.forEach(([px, py, pz, pr], pi) => {
+        const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(pr * s, 1), pi === 0 ? leafMat1 : leafMat2);
+        puff.position.set(px * s, py * s, pz * s);
+        puff.castShadow = true;
+        tree.add(puff);
+      });
+    }
 
     tree.position.set(x, 0, z);
     group.add(tree);
@@ -627,6 +643,128 @@ export function createHudOverlay(canvas) {
     },
     cleanup() {
       if (el.parentElement) el.parentElement.removeChild(el);
+    }
+  };
+}
+
+/**
+ * Generates an equirectangular sky/sun/horizon/ground environment map via PMREM
+ * so metallic, clearcoat, and glass PBR materials reflect realistic sky & sun highlights.
+ */
+export function createProceduralEnvMap(renderer, {
+  skyTop = '#0f2544',
+  skyHorizon = '#7dd3fc',
+  groundColor = '#1e293b',
+  sunColor = '#fff7d6'
+} = {}) {
+  const cv = document.createElement('canvas');
+  cv.width = 256;
+  cv.height = 128;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, skyTop);
+  g.addColorStop(0.46, skyHorizon);
+  g.addColorStop(0.52, '#ffffff');
+  g.addColorStop(0.56, groundColor);
+  g.addColorStop(1, '#090d16');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 128);
+
+  // Soft solar disc reflection hotspot
+  const sun = ctx.createRadialGradient(64, 42, 2, 64, 42, 34);
+  sun.addColorStop(0, sunColor);
+  sun.addColorStop(0.35, 'rgba(255,244,200,0.45)');
+  sun.addColorStop(1, 'rgba(255,244,200,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, 256, 128);
+
+  const equirect = new THREE.CanvasTexture(cv);
+  equirect.mapping = THREE.EquirectangularReflectionMapping;
+  equirect.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const rt = pmrem.fromEquirectangular(equirect);
+  equirect.dispose();
+  return { rt, pmrem };
+}
+
+/**
+ * Builds an undulating heightfield terrain surrounding a flat central arena/track.
+ */
+export function buildTerrainPlane(scene, {
+  width = 220,
+  depth = 220,
+  segments = 48,
+  groundKind = 'turf',
+  hillHeight = 7.5,
+  flatRadius = 22
+} = {}) {
+  const pbr = createPBRTextureSet(groundKind, 18, 18);
+  const geo = new THREE.PlaneGeometry(width, depth, segments, segments);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const dist = Math.hypot(x, z);
+    if (dist > flatRadius) {
+      const blend = Math.min(1, (dist - flatRadius) / 28);
+      const h = (Math.sin(x * 0.065) * Math.cos(z * 0.065) * 0.6 + Math.sin(x * 0.14 + z * 0.11) * 0.4 + 0.5) * hillHeight * blend;
+      pos.setY(i, Math.max(-0.5, h));
+    }
+  }
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({
+    map: pbr.map,
+    normalMap: pbr.normalMap,
+    roughnessMap: pbr.roughnessMap,
+    roughness: 0.88
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.y = -0.05;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+
+/**
+ * Lightweight GPU weather particle system ('rain' | 'snow' | 'embers').
+ */
+export function createWeatherSystem(scene, { type = 'snow', count = 260, area = 55 } = {}) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * area;
+    pos[i * 3 + 1] = Math.random() * 26;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * area;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const color = type === 'embers' ? 0xf97316 : (type === 'rain' ? 0x93c5fd : 0xf8fafc);
+  const size = type === 'rain' ? 0.24 : (type === 'embers' ? 0.34 : 0.38);
+  const mat = new THREE.PointsMaterial({
+    color,
+    size,
+    map: getGlowSpriteTexture(),
+    transparent: true,
+    opacity: type === 'rain' ? 0.65 : 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  scene.add(pts);
+
+  return {
+    update(dt, t = 0) {
+      const fall = type === 'embers' ? -2.2 : (type === 'rain' ? 24 : 3.2);
+      for (let i = 0; i < count; i++) {
+        const i3 = i * 3;
+        pos[i3 + 1] -= fall * dt;
+        if (type === 'snow') pos[i3] += Math.sin(t + i) * 0.8 * dt;
+        if (pos[i3 + 1] < 0) pos[i3 + 1] = 26;
+        if (pos[i3 + 1] > 26) pos[i3 + 1] = 0;
+      }
+      geo.attributes.position.needsUpdate = true;
     }
   };
 }

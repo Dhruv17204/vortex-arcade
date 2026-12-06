@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createSurfaceTexture } from '../shared/v2/three-kit.js';
+import { createPBRTextureSet, createArticulatedCharacter, animateCharacter, buildTerrainPlane, buildForestProps, createWeatherSystem } from '../shared/v2/three-kit.js';
 
 export class BastionOfTheAncients extends BaseThreeGame {
   getControls() {
@@ -11,13 +11,20 @@ export class BastionOfTheAncients extends BaseThreeGame {
   }
   setupWorld() {
     const { scene, camera } = this.ctx3d;
-    const stoneTex = createSurfaceTexture('stone', 8, 3);
-    const lane = new THREE.Mesh(new THREE.BoxGeometry(28, 0.5, 6), new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x475569, roughness: 0.85 }));
-    lane.position.y = -0.25;
-    const dais = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 0.6, 8), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5 }));
-    dais.position.set(12, 0.3, 0);
+    const stonePbr = createPBRTextureSet('stone', 8, 3);
+    const lane = new THREE.Mesh(
+      new THREE.BoxGeometry(28, 0.5, 6),
+      new THREE.MeshStandardMaterial({ map: stonePbr.map, normalMap: stonePbr.normalMap, roughnessMap: stonePbr.roughnessMap, color: 0x475569, roughness: 0.78 })
+    );
+    lane.position.y = -0.25; lane.receiveShadow = true;
+    const dais = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 0.6, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.3 }));
+    dais.position.set(12, 0.3, 0); dais.receiveShadow = true;
     scene.add(lane, dais);
-    this.core = new THREE.Mesh(new THREE.OctahedronGeometry(1.4, 0), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.75 }));
+    buildTerrainPlane(scene, { width: 160, depth: 160, groundKind: 'turf', hillHeight: 6, flatRadius: 18 });
+    buildForestProps(scene, { count: 26, minRadius: 19, maxRadius: 55 });
+    this.weather = createWeatherSystem(scene, { type: 'embers', count: 180, area: 40 });
+    this.t = 0;
+    this.core = new THREE.Mesh(new THREE.OctahedronGeometry(1.4, 0), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.4, metalness: 0.4, roughness: 0.1, clearcoat: 1 }));
     this.core.position.set(12, 1.9, 0); scene.add(this.core);
 
     this.slots = [-6, 0, 6];
@@ -32,12 +39,16 @@ export class BastionOfTheAncients extends BaseThreeGame {
     });
     this.gold = 180; this.coreHp = 100; this.kills = 0; this.fireCd = 0;
     this.enemies = [0, 1, 2, 3].map(i => {
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 1.1), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 }));
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.25, 0.3), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-      visor.position.set(0.45, 0.35, 0);
-      g.add(body, visor);
-      g.position.set(-14 - i * 5, 0.7, 0); scene.add(g);
+      const g = createArticulatedCharacter({
+        primaryColor: 0xdc2626,
+        secondaryColor: 0x1e293b,
+        accentColor: 0xfacc15,
+        weapon: 'sword',
+        hasCape: false,
+        scale: 0.95
+      });
+      g.rotation.y = Math.PI / 2;
+      g.position.set(-14 - i * 5, 0, 0); scene.add(g);
       return { mesh: g, x: -14 - i * 5, hp: 40, dead: false };
     });
     camera.position.set(0, 14, 16);
@@ -50,6 +61,8 @@ export class BastionOfTheAncients extends BaseThreeGame {
     this.sound?.collect?.();
   }
   update(dt) {
+    this.t += dt;
+    this.weather?.update(dt, this.t);
     this.core.rotation.y += 1.4 * dt;
     if (this.input.consumePress('Digit1')) this.buildTower(0);
     if (this.input.consumePress('Digit2')) this.buildTower(1);
@@ -79,6 +92,7 @@ export class BastionOfTheAncients extends BaseThreeGame {
         this.sound?.collect?.(); continue;
       }
       e.x += 2.6 * dt; e.mesh.position.x = e.x;
+      animateCharacter(e.mesh, { time: this.t + e.x, speed: 4.5, grounded: true });
       if (e.x >= 11) {
         e.dead = true; e.mesh.visible = false; this.coreHp -= 30; this.sound?.hit?.();
       }
