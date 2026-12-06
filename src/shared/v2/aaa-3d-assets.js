@@ -755,6 +755,7 @@ export function createWeatherSystem(scene, { type = 'snow', count = 260, area = 
   scene.add(pts);
 
   return {
+    points: pts,
     update(dt, t = 0) {
       const fall = type === 'embers' ? -2.2 : (type === 'rain' ? 24 : 3.2);
       for (let i = 0; i < count; i++) {

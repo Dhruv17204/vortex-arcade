@@ -9,8 +9,8 @@ import { getGlowSpriteTexture, createPBRTextureSet, createProceduralEnvMap } fro
 export * from './aaa-3d-assets.js';
 
 export const QUALITY_PRESETS = {
-  ULTRA: { dprCap: 2, shadows: true, shadowSize: 2048, pixelScale: 1, particleMult: 1.4, bloom: true, fullResBloom: true },
-  HIGH: { dprCap: 1.5, shadows: true, shadowSize: 1024, pixelScale: 1, particleMult: 1.0, bloom: true, fullResBloom: false },
+  ULTRA: { dprCap: 1.25, shadows: true, shadowSize: 1024, pixelScale: 1, particleMult: 1.25, bloom: true, fullResBloom: false },
+  HIGH: { dprCap: 1.0, shadows: true, shadowSize: 1024, pixelScale: 1, particleMult: 1.0, bloom: true, fullResBloom: false },
   MED: { dprCap: 1.0, shadows: false, shadowSize: 512, pixelScale: 0.9, particleMult: 0.65, bloom: false, fullResBloom: false },
   LOW: { dprCap: 0.85, shadows: false, shadowSize: 256, pixelScale: 0.75, particleMult: 0.4, bloom: false, fullResBloom: false }
 };
@@ -53,18 +53,20 @@ export function createThreeContext(canvas, opts = {}) {
 
   const sun = new THREE.DirectionalLight(opts.sunColor ?? 0xfff5e4, opts.sunIntensity ?? 1.65);
   sun.position.set(opts.sunX ?? 35, opts.sunY ?? 55, opts.sunZ ?? 25);
-  if (quality.shadows) {
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(quality.shadowSize, quality.shadowSize);
-    sun.shadow.camera.near = 5;
-    sun.shadow.camera.far = 220;
-    const d = opts.shadowSpan ?? 60;
-    sun.shadow.camera.left = -d;
-    sun.shadow.camera.right = d;
-    sun.shadow.camera.top = d;
-    sun.shadow.camera.bottom = -d;
-  }
-  scene.add(sun);
+    if (quality.shadows) {
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(quality.shadowSize, quality.shadowSize);
+      sun.shadow.camera.near = 5;
+      sun.shadow.camera.far = 160;
+      const d = opts.shadowSpan ?? 38;
+      sun.shadow.camera.left = -d;
+      sun.shadow.camera.right = d;
+      sun.shadow.camera.top = d;
+      sun.shadow.camera.bottom = -d;
+      sun.shadow.bias = -0.0005;
+    }
+    scene.add(sun);
+    scene.add(sun.target);
 
   // Studio rim light from opposite angle for crisp 3D silhouette separation
   const rim = new THREE.DirectionalLight(opts.rimColor ?? 0xff9f7a, opts.rimIntensity ?? 0.55);
@@ -574,11 +576,11 @@ export function createThreeParticlePool(scene, maxCount = 180) {
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
   const mat = new THREE.PointsMaterial({
-    size: 0.72,
+    size: 0.36,
     map: getGlowSpriteTexture(),
     vertexColors: true,
     transparent: true,
-    opacity: 0.95,
+    opacity: 0.88,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
