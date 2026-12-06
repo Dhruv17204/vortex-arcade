@@ -2,6 +2,11 @@
 // High-Visibility Lighting, Tokyo Midnight Highway, Procedural PBR Supercar, Streetlights, Tunnels & Volumetric FX
 
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 export class NeonDrift3DRenderer {
   constructor() {
@@ -22,8 +27,8 @@ export class NeonDrift3DRenderer {
       LOW:   { dpr: 1.0, shadows: false, particles: 25, reflections: false, buildingCount: 16 }
     };
 
-    // Brightness / Exposure (High visibility cinematic night)
-    this.exposure = 1.75;
+    // Brightness / Exposure (Crisp Midnight Highway)
+    this.exposure = 1.35;
 
     // Subsystems
     this.car = null;
@@ -112,10 +117,19 @@ export class NeonDrift3DRenderer {
       this.renderer.shadowMap.enabled = this.qualitySettings[this.quality].shadows;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-      // 3. Scene & Bright Atmospheric Night Sky
+      // 3. Scene & Bright Atmospheric Night Sky + PMREM Environment Reflections
       this.scene = new THREE.Scene();
-      this.scene.background = new THREE.Color(0x0c172d); // Rich midnight navy
-      this.scene.fog = new THREE.FogExp2(0x0e1b36, 0.0035); // Gentle atmospheric blue mist
+      this.scene.background = new THREE.Color(0x091326); // Rich midnight navy
+      this.scene.fog = new THREE.FogExp2(0x0c1933, 0.0032); // Atmospheric blue mist
+
+      try {
+        this.pmrem = new THREE.PMREMGenerator(this.renderer);
+        const roomEnv = new RoomEnvironment();
+        this.envRT = this.pmrem.fromScene(roomEnv, 0.04);
+        this.scene.environment = this.envRT.texture;
+        if ('environmentIntensity' in this.scene) this.scene.environmentIntensity = 0.22;
+        roomEnv.dispose();
+      } catch (_) {}
 
       // 4. Perspective Camera
       this.camera = new THREE.PerspectiveCamera(56, width / height, 0.1, 450);
@@ -150,6 +164,7 @@ export class NeonDrift3DRenderer {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
+    if (this.composer) this.composer.setSize(width, height);
   }
 
   setQuality(qualityKey) {
@@ -1653,6 +1668,18 @@ export class NeonDrift3DRenderer {
       this.canvas3d = null;
     }
 
+    if (this.composer) {
+      this.composer.dispose();
+      this.composer = null;
+    }
+    if (this.envRT) {
+      this.envRT.dispose();
+      this.envRT = null;
+    }
+    if (this.pmrem) {
+      this.pmrem.dispose();
+      this.pmrem = null;
+    }
     if (this.renderer) {
       this.renderer.dispose();
       this.renderer = null;

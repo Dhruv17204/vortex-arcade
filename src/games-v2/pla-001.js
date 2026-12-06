@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createSurfaceTexture } from '../shared/v2/three-kit.js';
+import { createPBRTextureSet, createArticulatedCharacter, animateCharacter, buildFloatingClouds } from '../shared/v2/three-kit.js';
 
 export class AetherboundSkyIsles extends BaseThreeGame {
   getControls() {
@@ -14,15 +14,16 @@ export class AetherboundSkyIsles extends BaseThreeGame {
     this.px = 0; this.py = 2; this.pz = 14; this.vy = 0; this.jumps = 2; this.dashCd = 0; this.shards = 0;
     this.isles = [{ x: 0, y: 1, z: 10, w: 12, d: 12 }, { x: -10, y: 3, z: -4, w: 9, d: 9 }, { x: 10, y: 4, z: -6, w: 9, d: 9 }, { x: 0, y: 6, z: -20, w: 12, d: 12 }];
 
-    const turfTex = createSurfaceTexture('turf', 4, 4);
-    const stoneTex = createSurfaceTexture('stone', 3, 2);
-    const grassMat = new THREE.MeshStandardMaterial({ map: turfTex, color: 0x4ade80, roughness: 0.8 });
-    const rockMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x78350f, roughness: 0.9 });
-    const rimMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.4, roughness: 0.4 });
+    const turfPbr = createPBRTextureSet('turf', 4, 4);
+    const stonePbr = createPBRTextureSet('stone', 3, 2);
+    const grassMat = new THREE.MeshStandardMaterial({ map: turfPbr.map, normalMap: turfPbr.normalMap, color: 0x4ade80, roughness: 0.78 });
+    const rockMat = new THREE.MeshStandardMaterial({ map: stonePbr.map, normalMap: stonePbr.normalMap, color: 0x78350f, roughness: 0.88 });
+    const rimMat = new THREE.MeshPhysicalMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25, clearcoat: 0.8 });
     for (const r of this.isles) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(r.w, 1.0, r.d), grassMat);
       m.position.set(r.x, r.y - 0.5, r.z);
-      const under = new THREE.Mesh(new THREE.ConeGeometry(r.w * 0.56, 4.2, 4), rockMat);
+      m.receiveShadow = true;
+      const under = new THREE.Mesh(new THREE.ConeGeometry(r.w * 0.56, 4.2, 5), rockMat);
       under.rotation.x = Math.PI;
       under.rotation.y = Math.PI / 4;
       under.position.set(r.x, r.y - 3.0, r.z);
@@ -31,19 +32,12 @@ export class AetherboundSkyIsles extends BaseThreeGame {
       scene.add(m, under, pillar);
     }
 
-    // Floating Cumulus Clouds Below Sky Isles
-    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.95 });
-    for (const [cx, cy, cz] of [[-18, -5, 4], [18, -4, -12], [-8, -6, -24], [14, -7, 10]]) {
-      const cl = new THREE.Mesh(new THREE.SphereGeometry(3.4, 10, 8), cloudMat);
-      cl.scale.set(1.8, 0.55, 1.3);
-      cl.position.set(cx, cy, cz);
-      scene.add(cl);
-    }
+    buildFloatingClouds(scene, { count: 14, radius: 55, yMin: -8, yMax: 22 });
 
     // Orbiting Aether Sky-Shards
     this.shardObjs = [[-10, 4.5, -4], [10, 5.5, -6], [0, 7.5, -20], [0, 2.5, 6]].map(([x, y, z]) => {
       const g = new THREE.Group();
-      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7 }));
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.5, metalness: 0.3, roughness: 0.1, clearcoat: 1 }));
       const halo = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.08, 6, 18), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
       halo.rotation.x = Math.PI / 3;
       g.add(gem, halo);
@@ -51,14 +45,16 @@ export class AetherboundSkyIsles extends BaseThreeGame {
     });
 
     // Articulated Sky-Knight Hero with Flowing Glide Cape
-    this.player = new THREE.Group();
-    const tunic = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.15, 0.7), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 }));
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfdba74 }));
-    head.position.y = 0.85;
-    this.cape = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.0, 0.12), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
-    this.cape.position.set(0, 0.15, 0.45);
-    this.cape.rotation.x = 0.25;
-    this.player.add(tunic, head, this.cape);
+    this.player = createArticulatedCharacter({
+      primaryColor: 0x38bdf8,
+      secondaryColor: 0x1e293b,
+      accentColor: 0xfacc15,
+      weapon: 'sword',
+      hasCape: true,
+      scale: 0.95
+    });
+    this.cape = this.player.userData.rig.cape;
+    this.animT = 0;
     scene.add(this.player); camera.position.set(0, 10, 24);
   }
   update(dt) {
@@ -93,7 +89,10 @@ export class AetherboundSkyIsles extends BaseThreeGame {
         if (this.sound?.score) this.sound.score();
       }
     }
-    this.player.position.set(this.px, this.py + 0.9, this.pz);
+    this.animT = (this.animT || 0) + dt;
+    this.player.position.set(this.px, this.py, this.pz);
+    if (mx !== 0 || mz !== 0) this.player.rotation.y = Math.atan2(mx, mz);
+    animateCharacter(this.player, { time: this.animT, speed: Math.hypot(mx, mz) * 10, grounded: this.vy === 0 });
     this.ctx3d.camera.position.set(this.px * 0.6, this.py + 8, this.pz + 14);
     this.ctx3d.camera.lookAt(this.px, this.py + 1, this.pz - 6);
     if (this.shards >= 4) this.finishStage(3);

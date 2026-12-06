@@ -1,15 +1,25 @@
-// Zombie Outbreak - Barricade Defense Shooter with 30 Levels
-import { CharacterRenderer } from '../character-renderer.js';
+// Zombie Survival - AAA 3D Barricade Defense Shooter (30 Stages)
+import * as THREE from 'three';
+import {
+  createThreeContext,
+  createPBRTextureSet,
+  createArticulatedCharacter,
+  animateCharacter,
+  buildCitySkyline,
+  createThreeParticlePool,
+  createHudOverlay
+} from '../shared/v2/three-kit.js';
 
 export class ZombieSurvival {
   constructor() {
     this.canvas = null;
-    this.ctx = null;
     this.sound = null;
     this.onScore = null;
     this.onGameOver = null;
 
     this.running = false;
+    this.paused = false;
+    this.quality = 'ULTRA';
     this.animId = null;
     this.listenersAttached = false;
 
@@ -17,342 +27,344 @@ export class ZombieSurvival {
     this.currentLevel = 1;
     this.barricadeHp = 100;
     this.maxBarricadeHp = 100;
-
-    // Player aiming
-    this.aimX = 600;
-    this.aimY = 300;
     this.ammo = 12;
     this.maxAmmo = 12;
     this.reloading = false;
     this.reloadTimer = 0;
+    this.flashlightOn = true;
 
-    // Horde
     this.zombies = [];
-    this.splatters = [];
     this.zombiesKilled = 0;
-    this.waveTarget = 15;
+    this.waveTarget = 12;
+    this.spawnTimer = 0;
+    this.time = 0;
+    this.ndc = new THREE.Vector2(0, 0);
+    this.raycaster = new THREE.Raycaster();
+
+    this.three = null;
+    this.hud = null;
+    this.vfx = null;
+    this.flashlight = null;
+    this.crosshairMesh = null;
 
     this.handleMouseMove = this.handleMouseMove.bind(this);
     this.handleMouseDown = this.handleMouseDown.bind(this);
     this.handleKeyDown = this.handleKeyDown.bind(this);
+    this.handleResize = this.handleResize.bind(this);
   }
 
   getControls() {
-    return 'Mouse: Aim Crosshair | Left Click: Shoot | R: Reload Ammo | Space: Flashlight Beam';
+    return 'Mouse: Aim Crosshair | Left Click: Shoot | R: Reload | Space: Flashlight | P: Pause';
   }
 
   init(canvas, sound, onScore, onGameOver) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
     this.sound = sound;
     this.onScore = onScore;
     this.onGameOver = onGameOver;
 
+    this.three = createThreeContext(canvas, {
+      quality: this.quality,
+      bg: 0x090d16,
+      skyColor: 0x1e293b,
+      groundColor: 0x0f172a,
+      fogColor: 0x111827,
+      fogDensity: 0.028,
+      fov: 56,
+      sunIntensity: 0.85,
+      bloomStrength: 0.35,
+      bloomThreshold: 1.05
+    });
+    this.hud = createHudOverlay(canvas);
+    this.vfx = createThreeParticlePool(this.three.scene, 240);
+
     this.attachListeners();
-    this.startWave();
+    this.loadLevel(1);
+    this.running = true;
+    this.lastTime = performance.now();
+    this.loop(this.lastTime);
   }
 
-  setLevel(levelNum, profile) {
-    this.currentLevel = levelNum;
-    this.waveTarget = 15 + levelNum * 4;
-    this.barricadeHp = 100;
-    this.zombiesKilled = 0;
-    this.startWave();
+  start() {}
+
+  setQuality(q) {
+    this.quality = q;
+    this.three?.setQuality(q);
   }
 
-  startWave() {
-    this.zombies = [];
-    this.barricadeHp = 100;
-    this.ammo = this.maxAmmo;
-    this.reloading = false;
-    this.zombiesKilled = 0;
+  togglePause() {
+    this.paused = !this.paused;
+    this.hud?.banner(this.paused ? 'PAUSED' : '');
   }
 
   attachListeners() {
     if (this.listenersAttached) return;
+    window.addEventListener('keydown', this.handleKeyDown);
+    window.addEventListener('resize', this.handleResize);
     if (this.canvas) {
       this.canvas.addEventListener('mousemove', this.handleMouseMove);
       this.canvas.addEventListener('mousedown', this.handleMouseDown);
     }
-    window.addEventListener('keydown', this.handleKeyDown);
     this.listenersAttached = true;
   }
 
-  detachListeners() {
-    if (!this.listenersAttached) return;
-    if (this.canvas) {
-      this.canvas.removeEventListener('mousemove', this.handleMouseMove);
-      this.canvas.removeEventListener('mousedown', this.handleMouseDown);
-    }
-    window.removeEventListener('keydown', this.handleKeyDown);
-    this.listenersAttached = false;
+  handleResize() {
+    this.three?.resize();
   }
 
   handleMouseMove(e) {
+    if (!this.canvas) return;
     const rect = this.canvas.getBoundingClientRect();
-    this.aimX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
-    this.aimY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
-  }
-
-  handleMouseDown(e) {
-    if (e.button === 0) {
-      this.shoot();
-    }
+    this.ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    this.ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
   handleKeyDown(e) {
-    if (e.code === 'KeyR') {
-      this.reload();
-    }
+    if (e.code === 'Space') e.preventDefault();
+    if (e.code === 'KeyP') this.togglePause();
+    if (e.code === 'KeyR') this.startReload();
     if (e.code === 'Space') {
-      e.preventDefault();
-      this.shoot();
+      this.flashlightOn = !this.flashlightOn;
+      if (this.flashlight) this.flashlight.intensity = this.flashlightOn ? 45 : 0;
     }
   }
 
-  reload() {
-    if (this.reloading || this.ammo === this.maxAmmo) return;
+  startReload() {
+    if (this.reloading || this.ammo >= this.maxAmmo) return;
     this.reloading = true;
-    this.reloadTimer = 45;
+    this.reloadTimer = 1.05;
   }
 
-  shoot() {
-    if (!this.running || this.reloading) return;
-
+  handleMouseDown() {
+    if (!this.running || this.paused) return;
+    if (this.reloading) return;
     if (this.ammo <= 0) {
-      this.reload();
+      this.startReload();
       return;
     }
-
     this.ammo--;
-    if (this.sound) this.sound.shoot();
+    if (this.sound?.click) this.sound.click();
 
-    // Check hit on closest zombie near crosshair
+    this.raycaster.setFromCamera(this.ndc, this.three.camera);
+    const dir = this.raycaster.ray.direction;
+    this.vfx?.spawn(dir.x * 4, 2.2 + dir.y * 2, 10 + dir.z * 4, { count: 8, color: '#fbbf24', speed: 6 });
+
+    let hit = false;
     for (let i = this.zombies.length - 1; i >= 0; i--) {
       const z = this.zombies[i];
-      const dist = Math.hypot(this.aimX - z.x, this.aimY - z.y);
-      if (dist < 32) {
-        // Hit!
-        const isHeadshot = this.aimY < z.y - 12;
-        const damage = isHeadshot ? 100 : 50;
-        z.hp -= damage;
-        z.hitTimer = 6;
-        if (this.sound) this.sound.impact();
-
-        // Blood splatter
-        this.splatters.push({
-          x: z.x,
-          y: z.y,
-          r: 6 + Math.random() * 8,
-          alpha: 1.0
-        });
-
+      const targetPos = new THREE.Vector3(z.x, 1.35, z.z);
+      const distToRay = this.raycaster.ray.distanceToPoint(targetPos);
+      if (distToRay < 1.15) {
+        hit = true;
+        z.hp -= 50;
+        this.vfx?.spawn(z.x, 1.4, z.z, { count: 20, color: '#ef4444', speed: 8 });
         if (z.hp <= 0) {
-          // Killed
+          this.three.scene.remove(z.mesh);
           this.zombies.splice(i, 1);
           this.zombiesKilled++;
-          this.score += isHeadshot ? 250 : 100;
+          this.score += 100;
           if (this.onScore) this.onScore(this.score);
-
-          // Wave cleared?
-          if (this.zombiesKilled >= this.waveTarget) {
-            if (this.sound) this.sound.levelUp();
-            this.score += 1500;
-            if (this.onScore) this.onScore(this.score);
-            setTimeout(() => {
-              this.running = false;
-              if (this.onGameOver) this.onGameOver(this.score);
-            }, 800);
-          }
         }
-        break; // Only hit one per bullet
+        break;
       }
     }
+    if (!hit) {
+      const groundY = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const pt = new THREE.Vector3();
+      if (this.raycaster.ray.intersectPlane(groundY, pt)) {
+        this.vfx?.spawn(pt.x, 0.3, pt.z, { count: 10, color: '#f97316', speed: 5 });
+      }
+    }
+
+    if (this.ammo === 0) this.startReload();
   }
 
-  start() {
-    this.running = true;
-    this.loop();
+  loadLevel(level) {
+    this.currentLevel = Math.max(1, Math.min(30, level));
+    this.zombiesKilled = 0;
+    this.waveTarget = 10 + this.currentLevel * 3;
+    this.barricadeHp = 100;
+    this.ammo = this.maxAmmo;
+    this.reloading = false;
+    this.zombies = [];
+
+    const { scene, camera } = this.three;
+    const vfxPoints = this.vfx?.points;
+    for (let i = scene.children.length - 1; i >= 0; i--) {
+      const ch = scene.children[i];
+      if (!ch.isLight && ch !== vfxPoints && !(ch.geometry?.type === 'SphereGeometry' && ch.material?.side === THREE.BackSide)) {
+        scene.remove(ch);
+      }
+    }
+
+    const asphalt = createPBRTextureSet('asphalt', 6, 18);
+    const street = new THREE.Mesh(
+      new THREE.PlaneGeometry(34, 90),
+      new THREE.MeshStandardMaterial({ map: asphalt.map, normalMap: asphalt.normalMap, roughnessMap: asphalt.roughnessMap, roughness: 0.55, metalness: 0.25 })
+    );
+    street.rotation.x = -Math.PI / 2;
+    street.position.z = -18;
+    street.receiveShadow = true;
+    scene.add(street);
+
+    buildCitySkyline(scene, { count: 30, minRadius: 26, maxRadius: 72, neon: true });
+
+    // Foreground Steel & Sandbag Barricade + Burning Fire Barrels
+    const barMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.45 });
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(24, 1.35, 1.1), barMat);
+    bar.position.set(0, 0.68, 7.5);
+    bar.castShadow = true;
+    bar.receiveShadow = true;
+    scene.add(bar);
+
+    for (const bx of [-8.5, 8.5]) {
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.4, 12), barMat);
+      barrel.position.set(bx, 0.7, 6.2);
+      const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.45, 0.9, 8),
+        new THREE.MeshBasicMaterial({ color: 0xf97316 })
+      );
+      flame.position.set(bx, 1.75, 6.2);
+      const fireLight = new THREE.PointLight(0xf97316, 14, 18);
+      fireLight.position.set(bx, 2.2, 6.2);
+      scene.add(barrel, flame, fireLight);
+    }
+
+    // Tactical Flashlight Spotlight
+    if (!this.flashlight) {
+      this.flashlight = new THREE.SpotLight(0xe0f2fe, 45, 48, Math.PI / 6, 0.45, 1.2);
+      scene.add(this.flashlight);
+      scene.add(this.flashlight.target);
+    }
+    this.flashlight.position.set(0, 3.2, 11.5);
+    this.flashlight.intensity = this.flashlightOn ? 45 : 0;
+
+    // 3D Aim Reticle Ring
+    this.crosshairMesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.32, 0.44, 20),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+    );
+    scene.add(this.crosshairMesh);
+
+    camera.position.set(0, 4.2, 13.5);
+    camera.lookAt(0, 1.2, -10);
+    this.hud?.banner('');
   }
 
-  restart() {
-    this.score = 0;
-    this.startWave();
-    this.attachListeners();
-    this.running = true;
+  spawnZombie() {
+    const x = (Math.random() - 0.5) * 18;
+    const z = -34 - Math.random() * 10;
+    const isBrute = Math.random() > 0.78;
+    const mesh = createArticulatedCharacter({
+      primaryColor: isBrute ? 0x7f1d1d : 0x3f6212,
+      secondaryColor: 0x1e293b,
+      accentColor: isBrute ? 0xf97316 : 0xef4444,
+      skinColor: 0x65a30d,
+      weapon: 'none',
+      hasCape: false,
+      scale: isBrute ? 1.28 : 1.0
+    });
+    mesh.position.set(x, 0, z);
+    this.three.scene.add(mesh);
+    this.zombies.push({
+      x, z,
+      hp: isBrute ? 100 : 50,
+      speed: (isBrute ? 2.6 : 4.1) + Math.min(3.5, this.currentLevel * 0.16),
+      mesh
+    });
   }
 
-  update() {
-    if (!this.running) return;
+  update(dt) {
+    if (!this.running || this.paused) return;
+    this.time += dt;
 
-    // Reloading timer
     if (this.reloading) {
-      this.reloadTimer--;
+      this.reloadTimer -= dt;
       if (this.reloadTimer <= 0) {
         this.reloading = false;
         this.ammo = this.maxAmmo;
       }
     }
 
-    // Spawn zombies
-    if (this.zombies.length < 8 && Math.random() < 0.035 + this.currentLevel * 0.003) {
-      const laneY = 240 + Math.random() * 200;
-      this.zombies.push({
-        x: 980,
-        y: laneY,
-        speed: 0.8 + Math.random() * 0.7 + this.currentLevel * 0.04,
-        walkCycle: Math.random() * 6,
-        hp: 100,
-        hitTimer: 0
-      });
+    this.spawnTimer -= dt;
+    if (this.spawnTimer <= 0 && this.zombies.length < 10 + this.currentLevel) {
+      this.spawnZombie();
+      this.spawnTimer = Math.max(0.45, 1.5 - this.currentLevel * 0.04);
     }
 
-    // Move zombies towards barricade at x = 200
-    this.zombies.forEach(z => {
-      z.walkCycle += 0.06;
-      if (z.hitTimer > 0) z.hitTimer--;
+    // Update flashlight & 3D crosshair target
+    this.raycaster.setFromCamera(this.ndc, this.three.camera);
+    const aimTarget = this.raycaster.ray.origin.clone().add(this.raycaster.ray.direction.clone().multiplyScalar(18));
+    if (this.flashlight) {
+      this.flashlight.target.position.copy(aimTarget);
+      this.flashlight.target.updateMatrixWorld();
+    }
+    if (this.crosshairMesh) {
+      const pt = this.raycaster.ray.origin.clone().add(this.raycaster.ray.direction.clone().multiplyScalar(12));
+      this.crosshairMesh.position.copy(pt);
+      this.crosshairMesh.lookAt(this.three.camera.position);
+    }
 
-      if (z.x > 210) {
-        z.x -= z.speed;
-      } else {
-        // Attacking barricade!
-        this.barricadeHp -= 0.12;
-        if (Math.random() < 0.04 && this.sound) {
-          this.sound.impact();
+    // Move zombies
+    for (let i = this.zombies.length - 1; i >= 0; i--) {
+      const z = this.zombies[i];
+      z.z += z.speed * dt;
+      z.mesh.position.set(z.x, 0, z.z);
+      animateCharacter(z.mesh, { time: this.time + z.x, speed: z.speed, grounded: true });
+      if (z.z >= 6.8) {
+        this.barricadeHp = Math.max(0, this.barricadeHp - 15);
+        this.three.scene.remove(z.mesh);
+        this.zombies.splice(i, 1);
+        this.vfx?.spawn(z.x, 1.1, 7.2, { count: 16, color: '#ef4444', speed: 6 });
+        if (this.barricadeHp <= 0) {
+          this.running = false;
+          if (this.onGameOver) this.onGameOver(this.score);
+          return;
         }
       }
-    });
-
-    // Barricade breached
-    if (this.barricadeHp <= 0) {
-      this.barricadeHp = 0;
-      if (this.sound) this.sound.explosion();
-      this.running = false;
-      if (this.onGameOver) this.onGameOver(this.score);
     }
+
+    if (this.zombiesKilled >= this.waveTarget) {
+      this.loadLevel(this.currentLevel + 1);
+      return;
+    }
+
+    this.vfx?.update(dt);
+    this.hud?.update([
+      { label: `WAVE ${this.currentLevel}/30`, value: 'ZOMBIE SURVIVAL 3D', color: '#ffc94a' },
+      { label: 'BARRICADE', value: `${this.barricadeHp}%`, color: this.barricadeHp > 40 ? '#32c46a' : '#ef4444' },
+      { label: 'KILLS', value: `${this.zombiesKilled}/${this.waveTarget}`, color: '#38bdf8' },
+      { label: 'AMMO', value: this.reloading ? 'RELOADING...' : `${this.ammo}/${this.maxAmmo}`, color: '#ffb36d' }
+    ]);
   }
 
-  draw() {
-    const { ctx, canvas } = this;
-    const w = canvas.width;
-    const h = canvas.height;
-
-    // Dark foggy apocalyptic street
-    const streetGrad = ctx.createLinearGradient(0, 0, 0, h);
-    streetGrad.addColorStop(0, '#090a0f');
-    streetGrad.addColorStop(0.4, '#12141c');
-    streetGrad.addColorStop(1, '#1c1917');
-    ctx.fillStyle = streetGrad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Flashlight cone from player barricade
-    const flashGrad = ctx.createRadialGradient(160, 320, 20, this.aimX, this.aimY, 260);
-    flashGrad.addColorStop(0, 'rgba(254, 240, 138, 0.22)');
-    flashGrad.addColorStop(0.8, 'rgba(254, 240, 138, 0.05)');
-    flashGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-    ctx.fillStyle = flashGrad;
-    ctx.beginPath();
-    ctx.moveTo(160, 320);
-    ctx.lineTo(this.aimX - 120, this.aimY - 180);
-    ctx.lineTo(this.aimX + 120, this.aimY + 180);
-    ctx.closePath();
-    ctx.fill();
-
-    // Blood splatters on ground
-    this.splatters.forEach(s => {
-      ctx.fillStyle = 'rgba(127, 29, 29, 0.7)';
-      ctx.beginPath();
-      ctx.arc(s.x, s.y + 24, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Barricade at X = 180 (Sandbags & Barbed Wire)
-    ctx.fillStyle = '#78350f'; // Sandbags
-    for (let by = 200; by < 480; by += 32) {
-      ctx.beginPath();
-      ctx.roundRect(170, by, 30, 26, 6);
-      ctx.roundRect(190, by + 12, 28, 24, 6);
-      ctx.fill();
-      ctx.strokeStyle = '#451a03';
-      ctx.strokeRect(170, by, 30, 26);
-    }
-
-    // Barbed Wire coils
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 2;
-    for (let wy = 210; wy < 460; wy += 25) {
-      ctx.beginPath();
-      ctx.arc(220, wy, 14, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Draw Advancing Realistic Zombies
-    this.zombies.forEach(z => {
-      CharacterRenderer.drawZombie(
-        ctx,
-        z.x,
-        z.y,
-        z.walkCycle,
-        z.hitTimer > 0
-      );
-
-      // Zombie HP Bar
-      if (z.hp < 100) {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(z.x - 14, z.y - 40, 28, 4);
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(z.x - 14, z.y - 40, 28 * (z.hp / 100), 4);
-      }
-    });
-
-    // Crosshair (Tactical Red Dot Reticle)
-    ctx.save();
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(this.aimX, this.aimY, 14, 0, Math.PI * 2);
-    ctx.moveTo(this.aimX - 20, this.aimY); ctx.lineTo(this.aimX + 20, this.aimY);
-    ctx.moveTo(this.aimX, this.aimY - 20); ctx.lineTo(this.aimX, this.aimY + 20);
-    ctx.stroke();
-    ctx.restore();
-
-    // HUD (Barricade Integrity, Ammo, Kills)
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 15px "Space Grotesk", sans-serif';
-    ctx.fillText(`STAGE ${this.currentLevel} / 30: DEFENSE OUTPOST`, 24, 34);
-
-    // Barricade Health Bar
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(24, 46, 220, 14);
-    const hpColor = this.barricadeHp > 50 ? '#22c55e' : this.barricadeHp > 25 ? '#f59e0b' : '#ef4444';
-    ctx.fillStyle = hpColor;
-    ctx.fillRect(24, 46, 220 * (this.barricadeHp / 100), 14);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 10px monospace';
-    ctx.fillText(`BARRICADE: ${Math.round(this.barricadeHp)}%`, 30, 57);
-
-    // Ammo
-    ctx.font = '700 14px monospace';
-    ctx.fillStyle = this.ammo > 3 ? '#38bdf8' : '#ef4444';
-    const ammoStr = this.reloading ? 'RELOADING...' : `AMMO: ${this.ammo} / ${this.maxAmmo} [R]`;
-    ctx.fillText(ammoStr, 24, 84);
-
-    // Wave Progress
-    ctx.fillStyle = '#fbbf24';
-    ctx.fillText(`KILLS: ${this.zombiesKilled} / ${this.waveTarget}`, 24, 106);
-  }
-
-  loop() {
+  loop(now) {
     if (!this.running) return;
-    this.update();
-    this.draw();
-    this.animId = requestAnimationFrame(() => this.loop());
+    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+    this.lastTime = now;
+    this.update(dt);
+    if (this.three) this.three.renderer.render(this.three.scene, this.three.camera);
+    this.animId = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  cleanup() {
+    this.running = false;
+    if (this.animId) cancelAnimationFrame(this.animId);
+    if (this.listenersAttached) {
+      window.removeEventListener('keydown', this.handleKeyDown);
+      window.removeEventListener('resize', this.handleResize);
+      if (this.canvas) {
+        this.canvas.removeEventListener('mousemove', this.handleMouseMove);
+        this.canvas.removeEventListener('mousedown', this.handleMouseDown);
+      }
+      this.listenersAttached = false;
+    }
+    this.hud?.cleanup();
+    this.three?.cleanup();
+    this.three = null;
   }
 
   destroy() {
-    this.running = false;
-    if (this.animId) cancelAnimationFrame(this.animId);
-    this.detachListeners();
+    this.cleanup();
   }
 }

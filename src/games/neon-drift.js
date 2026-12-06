@@ -1407,15 +1407,32 @@ export class NeonDrift {
     };
     const diffColor = diffColors[diff] || '#fbbf24';
 
-    ctx.textAlign = 'center';
+    const titleStr = `STAGE ${this.currentLevel} / 30: ${stageName}`;
+    const diffStr = `[${diff}]`;
+    ctx.font = '800 13px "Syne", sans-serif';
+    const titleW = ctx.measureText(titleStr).width;
+    ctx.font = '900 11px "JetBrains Mono", monospace';
+    const diffW = ctx.measureText(diffStr).width;
+    const totalW = titleW + 10 + diffW;
+    const startX = w / 2 - totalW / 2;
+
+    // Frosted dark-glass top banner pill for crisp legibility
+    const pillW = Math.max(520, totalW + 40);
+    ctx.fillStyle = 'rgba(10, 15, 30, 0.78)';
+    ctx.beginPath();
+    ctx.roundRect(w / 2 - pillW / 2, 4, pillW, 54, 12);
+    ctx.fill();
+
+    ctx.textAlign = 'left';
     ctx.font = '800 13px "Syne", sans-serif';
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(`STAGE ${this.currentLevel} / 30: ${stageName}  `, w / 2 - 28, barY - 7);
+    ctx.fillText(titleStr, startX, barY - 6);
 
-    // Color-Coded Difficulty Badge
+    // Color-Coded Difficulty Badge cleanly spaced after title
     ctx.fillStyle = diffColor;
     ctx.font = '900 11px "JetBrains Mono", monospace';
-    ctx.fillText(`[${diff}]`, w / 2 + (stageName.length * 4.2) + 12, barY - 7);
+    ctx.fillText(diffStr, startX + titleW + 10, barY - 6);
+    ctx.textAlign = 'center';
 
     // Objective Status Banner (Top Center below bar)
     const obj = this.stageConfig ? this.stageConfig.objective : null;
@@ -1518,11 +1535,7 @@ export class NeonDrift {
       ctx.fillText(this.apexBannerText, w / 2, h / 2 - 80);
     }
 
-    // 6. Controls Reminder Pill (Bottom Right)
-    ctx.textAlign = 'right';
-    ctx.font = '600 10px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#64748b';
-    ctx.fillText('[W] Gas  [S] Brake  [A/D] Steer  [SPACE] Drift  [R] Reset  [ESC] Pause', w - 28, h - 18);
+    // 6. Controls are displayed in the portal footer bar cleanly below the viewport
   }
 
   // In-Game Pause Overlay

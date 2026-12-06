@@ -105,7 +105,9 @@ export class GameRuntime {
       this.callbacks.onGameOver,
       this.callbacks.onStageComplete
     );
-    this.instance.start();
+    if (typeof this.instance.start === 'function') {
+      this.instance.start();
+    }
     this.state = 'RUNNING';
     return true;
   }

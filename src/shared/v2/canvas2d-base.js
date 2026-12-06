@@ -107,8 +107,17 @@ export class BaseCanvas2DGame {
       g.addColorStop(0, 'rgba(0,0,0,0)');
       g.addColorStop(1, 'rgba(4, 6, 14, 0.34)');
       this._vigGrad = g;
+
+      const key = ctx.createRadialGradient(this.W * 0.22, this.H * 0.08, 10, this.W * 0.22, this.H * 0.08, this.W * 0.55);
+      key.addColorStop(0, 'rgba(255, 224, 178, 0.08)');
+      key.addColorStop(1, 'rgba(255, 224, 178, 0)');
+      this._keyGrad = key;
     }
     ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = this._keyGrad;
+    ctx.fillRect(0, 0, this.W, this.H);
+    ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = this._vigGrad;
     ctx.fillRect(0, 0, this.W, this.H);
     ctx.restore();

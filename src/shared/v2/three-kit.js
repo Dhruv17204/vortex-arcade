@@ -1,10 +1,18 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { getGlowSpriteTexture, createPBRTextureSet } from './aaa-3d-assets.js';
+
+export * from './aaa-3d-assets.js';
 
 export const QUALITY_PRESETS = {
-  ULTRA: { dprCap: 2, shadows: true, shadowSize: 1024, pixelScale: 1, particleMult: 1.2 },
-  HIGH: { dprCap: 1.75, shadows: true, shadowSize: 512, pixelScale: 1, particleMult: 1.0 },
-  MED: { dprCap: 1.25, shadows: false, shadowSize: 512, pixelScale: 0.9, particleMult: 0.65 },
-  LOW: { dprCap: 1.0, shadows: false, shadowSize: 256, pixelScale: 0.75, particleMult: 0.4 }
+  ULTRA: { dprCap: 1.5, shadows: true, shadowSize: 1024, pixelScale: 1, particleMult: 1.2, bloom: true },
+  HIGH: { dprCap: 1.25, shadows: true, shadowSize: 512, pixelScale: 1, particleMult: 1.0, bloom: true },
+  MED: { dprCap: 1.0, shadows: false, shadowSize: 512, pixelScale: 0.9, particleMult: 0.65, bloom: false },
+  LOW: { dprCap: 0.85, shadows: false, shadowSize: 256, pixelScale: 0.75, particleMult: 0.4, bloom: false }
 };
 
 export function getQualityPreset(quality = 'HIGH') {
@@ -92,6 +100,57 @@ export function createThreeContext(canvas, opts = {}) {
   };
   canvas.addEventListener('webglcontextlost', onContextLost);
 
+  // PMREM Studio/Sky Environment Map for true PBR metallic & clearcoat reflections
+  let pmrem = null;
+  let envRT = null;
+  try {
+    pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const roomEnv = new RoomEnvironment();
+    envRT = pmrem.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = opts.envIntensity ?? 0.82;
+    roomEnv.dispose();
+  } catch (_) {
+    // Fallback gracefully if headless WebGL lacks PMREM support
+  }
+
+  // HDR Bloom Post-Processing Pipeline (auto-applied to renderer.render on HIGH/ULTRA)
+  let composer = null;
+  let bloomPass = null;
+  let bloomActive = Boolean(quality.bloom && opts.bloom !== false);
+  const rawRender = renderer.render.bind(renderer);
+  let inComposer = false;
+
+  if (opts.bloom !== false) {
+    try {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(Math.max(1, Math.floor(w * 0.5)), Math.max(1, Math.floor(h * 0.5))),
+        opts.bloomStrength ?? 0.28,
+        opts.bloomRadius ?? 0.5,
+        opts.bloomThreshold ?? 1.05
+      );
+      composer.addPass(bloomPass);
+      composer.addPass(new OutputPass());
+      renderer.render = (sc, cam) => {
+        if (!inComposer && bloomActive && composer && sc === scene && cam === camera) {
+          inComposer = true;
+          try {
+            composer.render();
+          } finally {
+            inComposer = false;
+          }
+          return;
+        }
+        return rawRender(sc, cam);
+      };
+    } catch (_) {
+      composer = null;
+    }
+  }
+
   const resize = () => {
     const cw = canvas.clientWidth || 960;
     const ch = canvas.clientHeight || 540;
@@ -99,6 +158,7 @@ export function createThreeContext(canvas, opts = {}) {
       camera.aspect = cw / ch;
       camera.updateProjectionMatrix();
       renderer.setSize(cw, ch, false);
+      if (composer) composer.setSize(cw, ch);
     }
   };
 
@@ -109,15 +169,20 @@ export function createThreeContext(canvas, opts = {}) {
     hemi,
     sun,
     quality,
+    composer,
     resize,
     setQuality(q) {
       const p = getQualityPreset(q);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, p.dprCap));
       renderer.shadowMap.enabled = p.shadows;
       sun.castShadow = p.shadows;
+      bloomActive = Boolean(p.bloom && opts.bloom !== false);
     },
     cleanup() {
       canvas.removeEventListener('webglcontextlost', onContextLost);
+      if (composer) composer.dispose();
+      if (envRT) envRT.dispose();
+      if (pmrem) pmrem.dispose();
       disposeThreeScene(scene, renderer);
     }
   };
@@ -195,11 +260,29 @@ export function createVehicleMesh({
   style = 'hypercar'
 } = {}) {
   const group = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.65, roughness: 0.25 });
-  const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.35, roughness: 0.3 });
-  const cabinMat = new THREE.MeshStandardMaterial({ color: cabinColor, metalness: 0.85, roughness: 0.15 });
-  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.2 });
+  const bodyMat = new THREE.MeshPhysicalMaterial({
+    color: bodyColor,
+    metalness: 0.78,
+    roughness: 0.18,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08
+  });
+  const carbonMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.55, roughness: 0.42 });
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: accentColor,
+    emissive: accentColor,
+    emissiveIntensity: 0.9,
+    roughness: 0.25
+  });
+  const cabinMat = new THREE.MeshPhysicalMaterial({
+    color: cabinColor,
+    metalness: 0.9,
+    roughness: 0.08,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05
+  });
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.78 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.15 });
 
   if (style === 'moto') {
     const frame = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.7, 2.2), bodyMat);
@@ -269,44 +352,86 @@ export function createVehicleMesh({
     return group;
   }
 
-  // Default hypercar / rally / drift car
-  const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.58, 4.3), bodyMat);
+  // Default hypercar / rally / drift car (sculpted multi-part silhouette)
+  const lowerTub = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.24, 4.38), carbonMat);
+  lowerTub.position.y = 0.28;
+  lowerTub.castShadow = true;
+  group.add(lowerTub);
+
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.44, 4.18), bodyMat);
   chassis.position.y = 0.56;
   chassis.castShadow = true;
   group.add(chassis);
 
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.48, 2.0), cabinMat);
-  cabin.position.set(0, 1.02, -0.15);
+  // Sculpted sloped hood + rear deck
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.16, 1.45), bodyMat);
+  hood.position.set(0, 0.74, 1.25);
+  hood.rotation.x = 0.12;
+  hood.castShadow = true;
+  group.add(hood);
+
+  // Side aero skirts + intake vents
+  for (const sx of [-1.01, 1.01]) {
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 2.35), carbonMat);
+    skirt.position.set(sx, 0.26, 0);
+    group.add(skirt);
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.14), bodyMat);
+    mirror.position.set(sx * 0.94, 0.9, 0.42);
+    group.add(mirror);
+  }
+
+  // Streamlined glass cockpit
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.46, 1.95), cabinMat);
+  cabin.position.set(0, 0.98, -0.18);
   cabin.castShadow = true;
   group.add(cabin);
 
-  const wing = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 0.42), accentMat);
-  wing.position.set(0, 1.08, -1.95);
+  // Twin-pillar GT rear wing
+  for (const px of [-0.52, 0.52]) {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.22), carbonMat);
+    pillar.position.set(px, 0.94, -1.92);
+    group.add(pillar);
+  }
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 0.44), accentMat);
+  wing.position.set(0, 1.14, -1.98);
+  wing.castShadow = true;
   group.add(wing);
 
-  const noseStrip = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 0.25), accentMat);
-  noseStrip.position.set(0, 0.52, 2.1);
+  // Front carbon splitter + neon strip
+  const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.08, 0.45), carbonMat);
+  splitter.position.set(0, 0.22, 2.18);
+  group.add(splitter);
+
+  const noseStrip = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.09, 0.12), accentMat);
+  noseStrip.position.set(0, 0.44, 2.15);
   group.add(noseStrip);
 
-  // Emissive twin headlights & wide rear lightbar for distinct silhouette lighting
-  const headMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
-  const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2a55 });
-  for (const hx of [-0.62, 0.62]) {
-    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.12), headMat);
+  // Emissive twin headlights, rear LED lightbar & twin exhaust glow
+  const headMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+  const tailMat = new THREE.MeshBasicMaterial({ color: 0xff1e4d });
+  for (const hx of [-0.66, 0.66]) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.11, 0.14), headMat);
     hl.position.set(hx, 0.56, 2.12);
     group.add(hl);
   }
-  const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.13, 0.12), tailMat);
-  tailBar.position.set(0, 0.68, -2.14);
+  const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.11, 0.12), tailMat);
+  tailBar.position.set(0, 0.66, -2.12);
   group.add(tailBar);
 
-  const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 14);
+  for (const ex of [-0.36, 0.36]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.18, 10), accentMat);
+    pipe.rotation.x = Math.PI / 2;
+    pipe.position.set(ex, 0.32, -2.18);
+    group.add(pipe);
+  }
+
+  const wheelGeo = new THREE.CylinderGeometry(0.39, 0.39, 0.3, 18);
   wheelGeo.rotateZ(Math.PI / 2);
-  const rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.3, 10);
+  const rimGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.32, 12);
   rimGeo.rotateZ(Math.PI / 2);
   for (const [x, z] of [[-0.98, 1.35], [0.98, 1.35], [-0.98, -1.35], [0.98, -1.35]]) {
     const w = new THREE.Mesh(wheelGeo, wheelMat);
-    w.position.set(x, 0.38, z);
+    w.position.set(x, 0.39, z);
     w.castShadow = true;
     const r = new THREE.Mesh(rimGeo, rimMat);
     r.position.copy(w.position);
@@ -406,10 +531,12 @@ export function createThreeParticlePool(scene, maxCount = 180) {
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
   const mat = new THREE.PointsMaterial({
-    size: 0.42,
+    size: 0.72,
+    map: getGlowSpriteTexture(),
     vertexColors: true,
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.95,
+    blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
 

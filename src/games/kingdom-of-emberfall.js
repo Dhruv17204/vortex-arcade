@@ -1,9 +1,27 @@
-// 051 — Kingdom of Emberfall: Top-Down Fantasy Action-Adventure (30 Stages, 5 Realms)
+// 051 — Kingdom of Emberfall: AAA 3D Fantasy Action-Adventure (30 Stages, 5 Realms)
+import * as THREE from 'three';
+import {
+  createThreeContext,
+  createPBRTextureSet,
+  createArticulatedCharacter,
+  animateCharacter,
+  buildForestProps,
+  buildFloatingClouds,
+  createThreeParticlePool,
+  createHudOverlay
+} from '../shared/v2/three-kit.js';
+
+const REALMS = [
+  { name: 'Emberwood Ruins', sky: 0x1e293b, fog: 0x1e293b, ground: 'turf', accent: 0xf97316 },
+  { name: 'Obsidian Citadel', sky: 0x1a1025, fog: 0x1a1025, ground: 'stone', accent: 0xec4899 },
+  { name: 'Frostspire Keep', sky: 0x0f2942, fog: 0x163859, ground: 'stone', accent: 0x38bdf8 },
+  { name: 'Sunken Sanctum', sky: 0x062c2b, fog: 0x093a38, ground: 'turf', accent: 0x10b981 },
+  { name: 'Ashen Throne', sky: 0x2a0f0f, fog: 0x2a0f0f, ground: 'stone', accent: 0xfacc15 }
+];
 
 export class KingdomOfEmberfall {
   constructor() {
     this.canvas = null;
-    this.ctx = null;
     this.sound = null;
     this.onScore = null;
     this.onGameOver = null;
@@ -18,31 +36,37 @@ export class KingdomOfEmberfall {
     this.currentLevel = 1;
     this.score = 0;
     this.keys = {};
-    this.mouse = { x: 480, y: 270 };
+    this.time = 0;
 
     this.player = {
-      x: 140, y: 270, vx: 0, vy: 0,
+      x: -14, z: 0, vx: 0, vz: 0,
       hp: 100, maxHp: 100,
-      facing: 0,
+      facing: Math.PI / 2,
       attackTimer: 0, attackCooldown: 0,
       dashTimer: 0, dashCooldown: 0,
-      invuln: 0, walkCycle: 0
+      invuln: 0
     };
 
     this.enemies = [];
-    this.projectiles = [];
     this.relics = [];
-    this.obstacles = [];
-    this.particles = [];
+    this.pillars = [];
     this.relicsCollected = 0;
     this.relicsTarget = 3;
     this.portalOpen = false;
-    this.portal = { x: 860, y: 270, r: 28 };
+    this.portalPos = new THREE.Vector3(16, 0, 0);
+
+    this.three = null;
+    this.hud = null;
+    this.vfx = null;
+    this.heroMesh = null;
+    this.slashArc = null;
+    this.portalGroup = null;
+    this.heroLight = null;
 
     this.handleKeyDown = this.handleKeyDown.bind(this);
     this.handleKeyUp = this.handleKeyUp.bind(this);
-    this.handleMouseMove = this.handleMouseMove.bind(this);
     this.handleMouseDown = this.handleMouseDown.bind(this);
+    this.handleResize = this.handleResize.bind(this);
   }
 
   getControls() {
@@ -51,514 +75,437 @@ export class KingdomOfEmberfall {
 
   init(canvas, sound, onScore, onGameOver, onStageComplete) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
     this.sound = sound;
     this.onScore = onScore;
     this.onGameOver = onGameOver;
     this.onStageComplete = onStageComplete;
+
+    this.three = createThreeContext(canvas, {
+      quality: this.quality,
+      bg: 0x162032,
+      fogColor: 0x162032,
+      fogDensity: 0.016,
+      fov: 52,
+      sunIntensity: 1.9,
+      bloomStrength: 0.32,
+      bloomThreshold: 1.05
+    });
+    this.hud = createHudOverlay(canvas);
+    this.vfx = createThreeParticlePool(this.three.scene, 240);
+
     this.attachListeners();
-    this.setupStage();
+    this.loadLevel(1);
+    this.running = true;
+    this.lastTime = performance.now();
+    this.loop(this.lastTime);
   }
 
-  setLevel(levelNum, profile) {
-    this.currentLevel = Math.max(1, Math.min(30, levelNum || 1));
-    this.setupStage();
-  }
+  start() {}
 
   setQuality(q) {
-    this.quality = q || 'ULTRA';
+    this.quality = q;
+    if (this.three) this.three.setQuality(q);
   }
 
   togglePause() {
     this.paused = !this.paused;
-  }
-
-  setupStage() {
-    const w = this.canvas ? this.canvas.width : 960;
-    const h = this.canvas ? this.canvas.height : 540;
-    const lvl = this.currentLevel;
-
-    this.player.x = 110;
-    this.player.y = h / 2;
-    this.player.vx = 0;
-    this.player.vy = 0;
-    this.player.hp = 100;
-    this.player.attackTimer = 0;
-    this.player.attackCooldown = 0;
-    this.player.dashTimer = 0;
-    this.player.dashCooldown = 0;
-    this.player.invuln = 0;
-
-    this.enemies = [];
-    this.projectiles = [];
-    this.relics = [];
-    this.obstacles = [];
-    this.particles = [];
-    this.portalOpen = false;
-    this.portal = { x: w - 90, y: h / 2, r: 28 };
-
-    // Stone pillars / crates
-    const pillarCount = 3 + (lvl % 4);
-    for (let i = 0; i < pillarCount; i++) {
-      this.obstacles.push({
-        x: 240 + ((i * 157 + lvl * 31) % Math.max(160, w - 420)),
-        y: 90 + ((i * 113 + lvl * 47) % Math.max(120, h - 180)),
-        w: 44, h: 44,
-        destructible: i % 2 === 1, hp: 30
-      });
-    }
-
-    // Sun Relics to collect
-    this.relicsCollected = 0;
-    this.relicsTarget = 3 + Math.floor(lvl / 8);
-    for (let i = 0; i < this.relicsTarget; i++) {
-      this.relics.push({
-        x: 260 + ((i * 190 + lvl * 43) % Math.max(200, w - 400)),
-        y: 80 + ((i * 137 + lvl * 29) % Math.max(120, h - 160)),
-        collected: false,
-        bob: i * 1.3
-      });
-    }
-
-    // Enemies scaled by stage; boss every 5th stage
-    const enemyCount = 4 + Math.min(12, Math.floor(lvl * 0.5));
-    for (let i = 0; i < enemyCount; i++) {
-      const kind = i % 3 === 0 ? 'slime' : (i % 3 === 1 ? 'sentinel' : 'archer');
-      this.enemies.push({
-        x: 340 + ((i * 123 + lvl * 53) % Math.max(200, w - 440)),
-        y: 75 + ((i * 97 + lvl * 37) % Math.max(140, h - 150)),
-        kind,
-        hp: (kind === 'sentinel' ? 65 : 38) + lvl * 4,
-        maxHp: (kind === 'sentinel' ? 65 : 38) + lvl * 4,
-        speed: kind === 'slime' ? 1.5 + lvl * 0.04 : (kind === 'archer' ? 1.1 : 1.35 + lvl * 0.03),
-        r: kind === 'sentinel' ? 18 : 14,
-        cooldown: 60 + (i * 25) % 80,
-        hitFlash: 0
-      });
-    }
-
-    if (lvl % 5 === 0) {
-      this.enemies.push({
-        x: w - 190, y: h / 2,
-        kind: 'boss',
-        hp: 220 + lvl * 12,
-        maxHp: 220 + lvl * 12,
-        speed: 1.45,
-        r: 28,
-        cooldown: 90,
-        hitFlash: 0
-      });
-    }
+    if (this.hud) this.hud.banner(this.paused ? 'PAUSED' : '');
   }
 
   attachListeners() {
     if (this.listenersAttached) return;
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('keyup', this.handleKeyUp);
-    if (this.canvas) {
-      this.canvas.addEventListener('mousemove', this.handleMouseMove);
-      this.canvas.addEventListener('mousedown', this.handleMouseDown);
-    }
+    window.addEventListener('resize', this.handleResize);
+    if (this.canvas) this.canvas.addEventListener('mousedown', this.handleMouseDown);
     this.listenersAttached = true;
   }
 
-  detachListeners() {
-    if (!this.listenersAttached) return;
-    window.removeEventListener('keydown', this.handleKeyDown);
-    window.removeEventListener('keyup', this.handleKeyUp);
-    if (this.canvas) {
-      this.canvas.removeEventListener('mousemove', this.handleMouseMove);
-      this.canvas.removeEventListener('mousedown', this.handleMouseDown);
-    }
-    this.listenersAttached = false;
-  }
-
-  handleMouseMove(e) {
-    if (!this.canvas) return;
-    const rect = this.canvas.getBoundingClientRect();
-    this.mouse.x = ((e.clientX - rect.left) / (rect.width || 1)) * this.canvas.width;
-    this.mouse.y = ((e.clientY - rect.top) / (rect.height || 1)) * this.canvas.height;
-  }
-
-  handleMouseDown(e) {
-    if (!this.running || this.paused) return;
-    this.handleMouseMove(e);
-    this.player.facing = Math.atan2(this.mouse.y - this.player.y, this.mouse.x - this.player.x);
-    this.triggerAttack();
+  handleResize() {
+    if (this.three) this.three.resize();
   }
 
   handleKeyDown(e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     this.keys[e.code] = true;
-    if (!this.running) return;
-    if (e.code === 'KeyP') {
-      this.togglePause();
-      return;
-    }
-    if (e.code === 'KeyR') {
-      this.restart();
-      return;
-    }
-    if (this.paused) return;
-    if (e.code === 'Space') {
-      e.preventDefault();
-      this.triggerAttack();
-    } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-      this.triggerDash();
-    }
+    if (e.code === 'KeyP') this.togglePause();
+    if (e.code === 'KeyR') this.loadLevel(this.currentLevel);
+    if (e.code === 'Space') this.triggerAttack();
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.triggerDash();
   }
 
   handleKeyUp(e) {
     this.keys[e.code] = false;
   }
 
-  triggerAttack() {
-    if (this.player.attackCooldown > 0) return;
-    this.player.attackTimer = 12;
-    this.player.attackCooldown = 20;
-    if (this.sound) this.sound.click();
+  handleMouseDown() {
+    this.triggerAttack();
+  }
 
-    const reach = 64;
+  triggerAttack() {
+    if (this.paused || !this.running || this.player.attackCooldown > 0) return;
+    this.player.attackTimer = 0.24;
+    this.player.attackCooldown = 0.34;
+    if (this.sound?.click) this.sound.click();
+
+    const fx = this.player.x + Math.sin(this.player.facing) * 2.2;
+    const fz = this.player.z + Math.cos(this.player.facing) * 2.2;
+    this.vfx?.spawn(fx, 1.2, fz, { count: 14, color: '#fb923c', speed: 7 });
+
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const en = this.enemies[i];
       const dx = en.x - this.player.x;
-      const dy = en.y - this.player.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist <= reach + en.r) {
-        const angDiff = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - this.player.facing), Math.cos(Math.atan2(dy, dx) - this.player.facing)));
-        if (angDiff < 1.35 || dist < 30) {
-          en.hp -= 35;
-          en.hitFlash = 8;
-          en.x += Math.cos(this.player.facing) * 14;
-          en.y += Math.sin(this.player.facing) * 14;
-          this.spawnSparks(en.x, en.y, '#fbbf24', 8);
-          if (en.hp <= 0) {
-            this.score += en.kind === 'boss' ? 350 : 90;
-            if (this.onScore) this.onScore(this.score);
-            if (this.sound) this.sound.score();
-            this.spawnSparks(en.x, en.y, '#f97316', 14);
-            this.enemies.splice(i, 1);
-          }
+      const dz = en.z - this.player.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist <= 3.6) {
+        en.hp -= 35;
+        en.vx = (dx / Math.max(0.1, dist)) * 10;
+        en.vz = (dz / Math.max(0.1, dist)) * 10;
+        this.vfx?.spawn(en.x, 1.4, en.z, { count: 18, color: '#facc15', speed: 8 });
+        if (en.hp <= 0) {
+          this.three.scene.remove(en.mesh);
+          this.enemies.splice(i, 1);
+          this.score += 50;
+          if (this.onScore) this.onScore(this.score);
         }
       }
     }
   }
 
   triggerDash() {
-    if (this.player.dashCooldown > 0) return;
-    this.player.dashTimer = 10;
-    this.player.dashCooldown = 48;
-    this.player.invuln = 14;
-    if (this.sound) this.sound.turbo();
-    this.spawnSparks(this.player.x, this.player.y, '#f59e0b', 10);
+    if (this.paused || !this.running || this.player.dashCooldown > 0) return;
+    this.player.dashTimer = 0.18;
+    this.player.dashCooldown = 1.05;
+    this.player.invuln = 0.22;
+    this.vfx?.spawn(this.player.x, 0.8, this.player.z, { count: 20, color: '#f97316', speed: 9 });
   }
 
-  spawnSparks(x, y, color, count) {
-    const mult = this.quality === 'LOW' ? 0.35 : (this.quality === 'MED' || this.quality === 'MEDIUM' ? 0.65 : 1);
-    const n = Math.max(2, Math.floor(count * mult));
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = 1.5 + Math.random() * 3.2;
-      this.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 20, maxLife: 20, color });
+  loadLevel(level) {
+    this.currentLevel = Math.max(1, Math.min(30, level));
+    const realm = REALMS[(this.currentLevel - 1) % REALMS.length];
+    const { scene } = this.three;
+
+    // Preserve particle points while rebuilding stage objects
+    const vfxPoints = this.vfx?.points;
+    for (let i = scene.children.length - 1; i >= 0; i--) {
+      const ch = scene.children[i];
+      if (!ch.isLight && ch !== vfxPoints && !(ch.geometry?.type === 'SphereGeometry' && ch.material?.side === THREE.BackSide)) {
+        scene.remove(ch);
+      }
     }
+
+    scene.background = new THREE.Color(realm.sky);
+    scene.fog = new THREE.FogExp2(realm.fog, 0.015);
+
+    // PBR Courtyard Floor
+    const pbr = createPBRTextureSet(realm.ground, 10, 6);
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(46, 30),
+      new THREE.MeshStandardMaterial({ map: pbr.map, normalMap: pbr.normalMap, roughnessMap: pbr.roughnessMap, roughness: 0.82 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Outer Meadow & Forest Backdrop
+    const outerPbr = createPBRTextureSet('turf', 24, 24);
+    const outerGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(180, 180),
+      new THREE.MeshStandardMaterial({ map: outerPbr.map, normalMap: outerPbr.normalMap, roughness: 0.92 })
+    );
+    outerGround.rotation.x = -Math.PI / 2;
+    outerGround.position.y = -0.08;
+    outerGround.receiveShadow = true;
+    scene.add(outerGround);
+
+    buildForestProps(scene, { count: 32, minRadius: 27, maxRadius: 68 });
+    buildFloatingClouds(scene, { count: 10, radius: 75, yMin: 22, yMax: 34 });
+
+    // Stone Arena Border & Ruined Ember Braziers
+    this.pillars = [];
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72, metalness: 0.15 });
+    const brazierMat = new THREE.MeshStandardMaterial({ color: realm.accent, emissive: realm.accent, emissiveIntensity: 2.2 });
+    const pillarCoords = [[-7, -5], [0, 6], [6, -6], [-3, 1], [8, 5]];
+    pillarCoords.forEach(([px, pz], idx) => {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 3.2, 2.1), wallMat);
+      base.position.y = 1.6;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      g.add(base);
+      if (idx % 2 === 0) {
+        const bowl = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.7, 8), brazierMat);
+        bowl.position.y = 3.55;
+        g.add(bowl);
+      }
+      g.position.set(px, 0, pz);
+      scene.add(g);
+      this.pillars.push({ x: px, z: pz, r: 1.35 });
+    });
+
+    // Player Hero Knight
+    this.player.x = -16;
+    this.player.z = 0;
+    this.player.hp = 100;
+    this.player.facing = Math.PI / 2;
+    this.heroMesh = createArticulatedCharacter({
+      primaryColor: 0x2563eb,
+      secondaryColor: 0x1e293b,
+      accentColor: realm.accent,
+      weapon: 'sword',
+      hasCape: true,
+      scale: 1.05
+    });
+    this.heroMesh.position.set(this.player.x, 0, this.player.z);
+    scene.add(this.heroMesh);
+
+    this.heroLight = new THREE.PointLight(realm.accent, 2.2, 12);
+    this.heroLight.position.set(0, 2.2, 0);
+    this.heroMesh.add(this.heroLight);
+
+    // Glowing Sword Slash Arc
+    this.slashArc = new THREE.Mesh(
+      new THREE.TorusGeometry(2.3, 0.12, 8, 20, Math.PI * 0.75),
+      new THREE.MeshBasicMaterial({ color: realm.accent, transparent: true, opacity: 0 })
+    );
+    this.slashArc.rotation.x = Math.PI / 2;
+    this.slashArc.position.y = 1.2;
+    this.heroMesh.add(this.slashArc);
+
+    // Relics
+    this.relics = [];
+    this.relicsCollected = 0;
+    this.relicsTarget = 3 + Math.floor(this.currentLevel / 8);
+    const relicGeo = new THREE.OctahedronGeometry(0.65, 0);
+    const relicMat = new THREE.MeshPhysicalMaterial({
+      color: 0xfacc15,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 1.8,
+      metalness: 0.4,
+      roughness: 0.1,
+      clearcoat: 1
+    });
+    for (let i = 0; i < this.relicsTarget; i++) {
+      const rx = -8 + i * 7 + (Math.sin(i * 2.1) * 2);
+      const rz = ((i % 2 === 0) ? 1 : -1) * (5 + (i % 3) * 2.5);
+      const m = new THREE.Mesh(relicGeo, relicMat);
+      m.position.set(rx, 1.35, rz);
+      m.castShadow = true;
+      scene.add(m);
+      this.relics.push({ x: rx, z: rz, mesh: m, collected: false });
+    }
+
+    // Runic Portal
+    this.portalOpen = false;
+    this.portalGroup = new THREE.Group();
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(2.0, 0.22, 12, 32),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.6 })
+    );
+    ring.position.y = 2.2;
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(1.85, 24),
+      new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+    );
+    disc.position.y = 2.2;
+    this.portalGroup.add(ring, disc);
+    this.portalGroup.position.copy(this.portalPos);
+    this.portalGroup.rotation.y = Math.PI / 2;
+    this.portalGroup.visible = false;
+    scene.add(this.portalGroup);
+
+    // Articulated Enemies
+    this.enemies = [];
+    const enemyCount = 4 + Math.min(10, this.currentLevel);
+    for (let i = 0; i < enemyCount; i++) {
+      const ex = -4 + (i % 4) * 5.5;
+      const ez = -9 + Math.floor(i / 4) * 6;
+      const isCaster = i % 3 === 2;
+      const mesh = createArticulatedCharacter({
+        primaryColor: isCaster ? 0x7c3aed : 0x16a34a,
+        secondaryColor: 0x1e293b,
+        accentColor: isCaster ? 0xe879f9 : 0xef4444,
+        weapon: isCaster ? 'staff' : 'sword',
+        hasCape: isCaster,
+        scale: isCaster ? 0.95 : 1.05
+      });
+      mesh.position.set(ex, 0, ez);
+      scene.add(mesh);
+      this.enemies.push({
+        x: ex, z: ez, vx: 0, vz: 0,
+        hp: 50 + this.currentLevel * 5,
+        speed: 3.1 + Math.min(2.5, this.currentLevel * 0.12),
+        mesh
+      });
+    }
+
+    this.hud?.banner('');
   }
 
-  start() {
-    this.running = true;
-    this.paused = false;
-    this.loop();
-  }
-
-  restart() {
-    this.score = 0;
-    this.paused = false;
-    this.setupStage();
-    this.attachListeners();
-    this.running = true;
-    if (!this.animId) this.loop();
-  }
-
-  update() {
-    if (!this.running || this.paused) return;
-    const w = this.canvas.width;
-    const h = this.canvas.height;
+  update(dt) {
+    if (this.paused || !this.running) return;
+    this.time += dt;
     const p = this.player;
+    p.attackTimer = Math.max(0, p.attackTimer - dt);
+    p.attackCooldown = Math.max(0, p.attackCooldown - dt);
+    p.dashTimer = Math.max(0, p.dashTimer - dt);
+    p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+    p.invuln = Math.max(0, p.invuln - dt);
 
     let mx = 0;
-    let my = 0;
-    if (this.keys['KeyW'] || this.keys['ArrowUp']) my -= 1;
-    if (this.keys['KeyS'] || this.keys['ArrowDown']) my += 1;
+    let mz = 0;
+    if (this.keys['KeyW'] || this.keys['ArrowUp']) mz -= 1;
+    if (this.keys['KeyS'] || this.keys['ArrowDown']) mz += 1;
     if (this.keys['KeyA'] || this.keys['ArrowLeft']) mx -= 1;
     if (this.keys['KeyD'] || this.keys['ArrowRight']) mx += 1;
 
-    if (mx !== 0 || my !== 0) {
-      const len = Math.hypot(mx, my);
+    const len = Math.hypot(mx, mz);
+    const spd = p.dashTimer > 0 ? 22 : 9.5;
+    if (len > 0) {
       mx /= len;
-      my /= len;
-      p.facing = Math.atan2(my, mx);
-      p.walkCycle += 0.25;
+      mz /= len;
+      p.vx = mx * spd;
+      p.vz = mz * spd;
+      p.facing = Math.atan2(mx, mz);
+    } else {
+      p.vx *= 0.82;
+      p.vz *= 0.82;
     }
 
-    const moveSpeed = p.dashTimer > 0 ? 9.5 : 3.8;
-    p.x = Math.max(28, Math.min(w - 28, p.x + (p.dashTimer > 0 ? Math.cos(p.facing) * moveSpeed : mx * moveSpeed)));
-    p.y = Math.max(28, Math.min(h - 28, p.y + (p.dashTimer > 0 ? Math.sin(p.facing) * moveSpeed : my * moveSpeed)));
+    p.x = Math.max(-21, Math.min(21, p.x + p.vx * dt));
+    p.z = Math.max(-13, Math.min(13, p.z + p.vz * dt));
 
-    if (p.attackTimer > 0) p.attackTimer--;
-    if (p.attackCooldown > 0) p.attackCooldown--;
-    if (p.dashTimer > 0) p.dashTimer--;
-    if (p.dashCooldown > 0) p.dashCooldown--;
-    if (p.invuln > 0) p.invuln--;
+    for (const pil of this.pillars) {
+      const dx = p.x - pil.x;
+      const dz = p.z - pil.z;
+      const d = Math.hypot(dx, dz);
+      if (d < pil.r + 0.6 && d > 0.01) {
+        p.x = pil.x + (dx / d) * (pil.r + 0.6);
+        p.z = pil.z + (dz / d) * (pil.r + 0.6);
+      }
+    }
 
-    // Relics collection
+    if (this.heroMesh) {
+      this.heroMesh.position.set(p.x, 0, p.z);
+      this.heroMesh.rotation.y = p.facing;
+      animateCharacter(this.heroMesh, {
+        time: this.time,
+        speed: Math.hypot(p.vx, p.vz),
+        grounded: true,
+        attacking: p.attackTimer > 0 ? p.attackTimer / 0.24 : 0,
+        dash: p.dashTimer > 0
+      });
+    }
+    if (this.slashArc) {
+      this.slashArc.material.opacity = p.attackTimer > 0 ? 0.85 : 0;
+      this.slashArc.rotation.z = (1 - p.attackTimer / 0.24) * 2.2;
+    }
+
+    // Relics
     for (const r of this.relics) {
-      r.bob += 0.08;
-      if (!r.collected && Math.hypot(r.x - p.x, r.y - p.y) < 28) {
+      if (r.collected) continue;
+      r.mesh.rotation.y += dt * 2.4;
+      r.mesh.position.y = 1.35 + Math.sin(this.time * 3 + r.x) * 0.22;
+      if (Math.hypot(p.x - r.x, p.z - r.z) < 1.6) {
         r.collected = true;
+        r.mesh.visible = false;
         this.relicsCollected++;
-        this.score += 150;
+        this.score += 100;
         if (this.onScore) this.onScore(this.score);
-        if (this.sound) this.sound.score();
-        this.spawnSparks(r.x, r.y, '#fde047', 12);
-      }
-    }
-
-    if (this.relicsCollected >= this.relicsTarget && this.enemies.length === 0) {
-      this.portalOpen = true;
-    }
-
-    // Enemy AI
-    for (const en of this.enemies) {
-      if (en.hitFlash > 0) en.hitFlash--;
-      const dx = p.x - en.x;
-      const dy = p.y - en.y;
-      const dist = Math.hypot(dx, dy) || 1;
-
-      if (en.kind === 'archer') {
-        if (dist > 220) {
-          en.x += (dx / dist) * en.speed;
-          en.y += (dy / dist) * en.speed;
-        }
-        en.cooldown--;
-        if (en.cooldown <= 0) {
-          en.cooldown = 110;
-          this.projectiles.push({
-            x: en.x, y: en.y,
-            vx: (dx / dist) * 4.5, vy: (dy / dist) * 4.5,
-            life: 130, color: '#c084fc'
-          });
-        }
-      } else {
-        en.x += (dx / dist) * en.speed;
-        en.y += (dy / dist) * en.speed;
-        if (en.kind === 'boss') {
-          en.cooldown--;
-          if (en.cooldown <= 0) {
-            en.cooldown = 95;
-            for (let k = -1; k <= 1; k++) {
-              const ang = Math.atan2(dy, dx) + k * 0.25;
-              this.projectiles.push({ x: en.x, y: en.y, vx: Math.cos(ang) * 4.2, vy: Math.sin(ang) * 4.2, life: 120, color: '#fb7185' });
-            }
-          }
+        this.vfx?.spawn(r.x, 1.4, r.z, { count: 24, color: '#facc15', speed: 8 });
+        if (this.relicsCollected >= this.relicsTarget) {
+          this.portalOpen = true;
+          this.portalGroup.visible = true;
         }
       }
-
-      if (dist < en.r + 16 && p.invuln <= 0) {
-        p.hp -= en.kind === 'boss' ? 20 : 12;
-        p.invuln = 35;
-        if (this.sound) this.sound.hit();
-        this.spawnSparks(p.x, p.y, '#ef4444', 10);
-        if (p.hp <= 0) {
-          this.running = false;
-          if (this.onGameOver) this.onGameOver(this.score);
-          return;
-        }
-      }
-    }
-
-    // Enemy projectiles
-    for (let i = this.projectiles.length - 1; i >= 0; i--) {
-      const pr = this.projectiles[i];
-      pr.x += pr.vx;
-      pr.y += pr.vy;
-      pr.life--;
-      if (Math.hypot(pr.x - p.x, pr.y - p.y) < 18 && p.invuln <= 0) {
-        p.hp -= 12;
-        p.invuln = 30;
-        this.projectiles.splice(i, 1);
-        if (this.sound) this.sound.hit();
-        if (p.hp <= 0) {
-          this.running = false;
-          if (this.onGameOver) this.onGameOver(this.score);
-          return;
-        }
-        continue;
-      }
-      if (pr.life <= 0 || pr.x < 0 || pr.x > w || pr.y < 0 || pr.y > h) {
-        this.projectiles.splice(i, 1);
-      }
-    }
-
-    // Particles
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      const pt = this.particles[i];
-      pt.x += pt.vx;
-      pt.y += pt.vy;
-      pt.life--;
-      if (pt.life <= 0) this.particles.splice(i, 1);
     }
 
     // Portal win
-    if (this.portalOpen && Math.hypot(p.x - this.portal.x, p.y - this.portal.y) < this.portal.r + 16) {
-      this.running = false;
-      this.score += 300 + p.hp * 2;
-      if (this.onScore) this.onScore(this.score);
-      const stars = p.hp >= 75 ? 3 : (p.hp >= 40 ? 2 : 1);
-      if (this.onStageComplete) this.onStageComplete(this.score, stars, this.currentLevel);
-    }
-  }
-
-  draw() {
-    const { ctx, canvas } = this;
-    const w = canvas.width;
-    const h = canvas.height;
-    const realmIdx = Math.floor((this.currentLevel - 1) / 6) % 5;
-    const groundColors = ['#2d4a35', '#343d46', '#1e3a3a', '#2c3e50', '#3d2424'];
-    const tileColors = ['rgba(255,255,255,0.04)', 'rgba(251,191,36,0.04)', 'rgba(56,189,248,0.04)', 'rgba(148,163,184,0.05)', 'rgba(249,115,22,0.05)'];
-
-    ctx.fillStyle = groundColors[realmIdx];
-    ctx.fillRect(0, 0, w, h);
-
-    // Cobblestone tile grid
-    ctx.strokeStyle = tileColors[realmIdx];
-    ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 48) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = 0; y < h; y += 48) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
-
-    // Obstacles
-    for (const ob of this.obstacles) {
-      ctx.fillStyle = ob.destructible ? '#78350f' : '#475569';
-      ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
-      ctx.strokeStyle = '#94a3b8';
-      ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
-    }
-
-    // Sun Relics
-    for (const r of this.relics) {
-      if (r.collected) continue;
-      const by = r.y + Math.sin(r.bob) * 4;
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath();
-      ctx.moveTo(r.x, by - 12);
-      ctx.lineTo(r.x + 10, by);
-      ctx.lineTo(r.x, by + 12);
-      ctx.lineTo(r.x - 10, by);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Portal
-    ctx.save();
-    ctx.strokeStyle = this.portalOpen ? '#38bdf8' : '#64748b';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(this.portal.x, this.portal.y, this.portal.r, 0, Math.PI * 2);
-    ctx.stroke();
     if (this.portalOpen) {
-      ctx.fillStyle = 'rgba(56,189,248,0.28)';
-      ctx.fill();
+      this.portalGroup.children[0].rotation.z += dt * 2.2;
+      if (Math.hypot(p.x - this.portalPos.x, p.z - this.portalPos.z) < 2.2) {
+        this.score += 250;
+        if (this.onScore) this.onScore(this.score);
+        if (this.onStageComplete) {
+          this.onStageComplete({ stage: this.currentLevel, score: this.score });
+        } else {
+          this.loadLevel(this.currentLevel + 1);
+        }
+        return;
+      }
     }
-    ctx.restore();
 
-    // Enemies
+    // Enemies AI
     for (const en of this.enemies) {
-      ctx.save();
-      ctx.translate(en.x, en.y);
-      ctx.fillStyle = en.hitFlash > 0 ? '#ffffff' : (en.kind === 'slime' ? '#22c55e' : (en.kind === 'archer' ? '#a855f7' : (en.kind === 'boss' ? '#e11d48' : '#64748b')));
-      ctx.beginPath();
-      ctx.arc(0, 0, en.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-en.r, -en.r - 8, en.r * 2, 4);
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(-en.r, -en.r - 8, (en.r * 2) * Math.max(0, en.hp / en.maxHp), 4);
-      ctx.restore();
+      const dx = p.x - en.x;
+      const dz = p.z - en.z;
+      const dist = Math.hypot(dx, dz) || 1;
+      if (dist < 22) {
+        en.x += (dx / dist) * en.speed * dt + en.vx * dt;
+        en.z += (dz / dist) * en.speed * dt + en.vz * dt;
+      }
+      en.vx *= 0.86;
+      en.vz *= 0.86;
+      en.mesh.position.set(en.x, 0, en.z);
+      en.mesh.rotation.y = Math.atan2(dx, dz);
+      animateCharacter(en.mesh, { time: this.time + en.x, speed: en.speed, grounded: true });
+
+      if (dist < 1.35 && p.invuln <= 0) {
+        p.hp = Math.max(0, p.hp - 18);
+        p.invuln = 0.75;
+        this.vfx?.spawn(p.x, 1.2, p.z, { count: 16, color: '#ef4444', speed: 7 });
+        if (p.hp <= 0) {
+          this.running = false;
+          if (this.onGameOver) this.onGameOver(this.score);
+          return;
+        }
+      }
     }
 
-    // Projectiles
-    for (const pr of this.projectiles) {
-      ctx.fillStyle = pr.color;
-      ctx.beginPath();
-      ctx.arc(pr.x, pr.y, 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // Smooth Isometric-Action 3D Chase Camera
+    const cam = this.three.camera;
+    const targetCamX = p.x * 0.75;
+    const targetCamZ = p.z * 0.65 + 16.5;
+    cam.position.x += (targetCamX - cam.position.x) * Math.min(1, dt * 6);
+    cam.position.y += (14.5 - cam.position.y) * Math.min(1, dt * 6);
+    cam.position.z += (targetCamZ - cam.position.z) * Math.min(1, dt * 6);
+    cam.lookAt(p.x * 0.85, 0.8, p.z * 0.85);
 
-    // Player Knight (articulated cape + helm + sword arc)
-    const p = this.player;
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.facing);
-    if (p.invuln % 4 < 2) {
-      // Cape
-      ctx.fillStyle = '#b91c1c';
-      ctx.beginPath();
-      ctx.moveTo(-6, -10); ctx.lineTo(-22, 0); ctx.lineTo(-6, 10); ctx.closePath(); ctx.fill();
-      // Armor body
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
-      // Visor
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(4, -6, 7, 12);
-      // Shield
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(-2, -16, 10, 5);
-    }
-    if (p.attackTimer > 0) {
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.arc(0, 0, 44, -0.9, 0.9);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // Particles
-    for (const pt of this.particles) {
-      ctx.globalAlpha = pt.life / pt.maxLife;
-      ctx.fillStyle = pt.color;
-      ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
-    }
-    ctx.globalAlpha = 1;
-
-    // HUD
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 15px "Syne", sans-serif';
-    ctx.fillText(`STAGE ${this.currentLevel}/30: KINGDOM OF EMBERFALL`, 20, 30);
-    ctx.font = '700 12px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#fde047';
-    ctx.fillText(`HP: ${Math.max(0, p.hp)}  |  RELICS: ${this.relicsCollected}/${this.relicsTarget}  |  FOES: ${this.enemies.length}`, 20, 52);
-    if (this.paused) {
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 28px "Syne", sans-serif';
-      ctx.fillText('PAUSED', w / 2 - 60, h / 2);
-    }
+    this.vfx?.update(dt);
+    const realm = REALMS[(this.currentLevel - 1) % REALMS.length];
+    this.hud?.update([
+      { label: `STAGE ${this.currentLevel}/30`, value: realm.name, color: '#ffc94a' },
+      { label: 'HP', value: `${p.hp}%`, color: p.hp > 40 ? '#32c46a' : '#ef4444' },
+      { label: 'RELICS', value: `${this.relicsCollected}/${this.relicsTarget}`, color: '#facc15' },
+      { label: 'FOES', value: `${this.enemies.length}`, color: '#ff795c' }
+    ]);
   }
 
-  loop() {
+  loop(now) {
     if (!this.running) return;
-    this.update();
-    this.draw();
-    this.animId = requestAnimationFrame(() => this.loop());
+    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+    this.lastTime = now;
+    this.update(dt);
+    if (this.three) this.three.renderer.render(this.three.scene, this.three.camera);
+    this.animId = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  cleanup() {
+    this.running = false;
+    if (this.animId) cancelAnimationFrame(this.animId);
+    if (this.listenersAttached) {
+      window.removeEventListener('keydown', this.handleKeyDown);
+      window.removeEventListener('keyup', this.handleKeyUp);
+      window.removeEventListener('resize', this.handleResize);
+      if (this.canvas) this.canvas.removeEventListener('mousedown', this.handleMouseDown);
+      this.listenersAttached = false;
+    }
+    this.hud?.cleanup();
+    this.three?.cleanup();
+    this.three = null;
   }
 
   destroy() {
-    this.running = false;
-    if (this.animId) cancelAnimationFrame(this.animId);
-    this.animId = null;
-    this.detachListeners();
+    this.cleanup();
   }
 }

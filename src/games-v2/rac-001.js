@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
-import { createRoadTexture, createVehicleMesh } from '../shared/v2/three-kit.js';
+import { createRoadTexture, createVehicleMesh, createPBRTextureSet, buildCitySkyline, buildFloatingClouds } from '../shared/v2/three-kit.js';
 
 export class VelocityCityOfDreams extends BaseThreeGame {
   getControls() {
@@ -42,15 +42,37 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     sea.position.set(-130, -0.3, -this.trackLength / 2);
     scene.add(sea);
 
-    const roadTex = createRoadTexture({ asphalt: '#1a2232', edge: '#f59e0b', dash: '#f8fafc', lanes: 4, repeatY: 140 });
+    const roadTex = createRoadTexture({ asphalt: '#141b29', edge: '#f59e0b', dash: '#f8fafc', lanes: 4, repeatY: 140 });
+    const asphaltPbr = createPBRTextureSet('asphalt', 4, 160);
     const road = new THREE.Mesh(
       new THREE.PlaneGeometry(this.roadWidth, this.trackLength + 300),
-      new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.55 })
+      new THREE.MeshStandardMaterial({
+        map: roadTex,
+        normalMap: asphaltPbr.normalMap,
+        roughnessMap: asphaltPbr.roughnessMap,
+        roughness: 0.36,
+        metalness: 0.28
+      })
     );
     road.rotation.x = -Math.PI / 2;
     road.position.set(0, 0, -this.trackLength / 2);
     road.receiveShadow = true;
     scene.add(road);
+
+    // Coastal Promenade Curb & Neon Light Poles
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 });
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+    for (let z = -30; z > -this.trackLength; z -= 65) {
+      for (const sx of [-10.2, 10.2]) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 6.2, 6), poleMat);
+        pole.position.set(sx, 3.1, z);
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 0.35), lampMat);
+        lamp.position.set(sx * 0.9, 6.2, z);
+        scene.add(pole, lamp);
+      }
+    }
+    buildCitySkyline(scene, { count: 32, minRadius: 48, maxRadius: 130, neon: true, corridorHalfWidth: 18 });
+    buildFloatingClouds(scene, { count: 12, radius: 120, yMin: 26, yMax: 44 });
 
     // Bandra Cable Bridge Pylons + BKC Skyscrapers
     const pylonMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.4 });
