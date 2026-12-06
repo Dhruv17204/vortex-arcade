@@ -2,34 +2,188 @@ import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
 import { createWeatherSystem } from '../shared/v2/three-kit.js';
 import { createGltfVehicle, animateVehicleRig, preloadGlbBatch } from '../shared/v2/racing-assets.js';
-import { SplineTrack, createStageSplinePoints, buildSplineRoadMeshes } from '../shared/v2/racing-spline.js';
+import { SplineTrack, createStageSplinePoints, buildSplineRoadMeshes, updateSplineOcean } from '../shared/v2/racing-spline.js';
 import { RacingHud } from '../shared/v2/racing-hud.js';
 import { RacingAudioEngine } from '../shared/v2/racing-audio.js';
 
+// Golden-Hour Marine Promenade anchor + clean coastal/dusk/night/monsoon biomes
 const STAGE_BIOMES = [
-  { name: 'Marine Promenade', weather: 'CLEAR BAY', bg: 0x0e4d92, skyColor: 0xbae6fd, fogColor: 0x7dd3fc, groundColor: 0x1e293b, sunColor: 0xfffbeb, fogDensity: 0.0014, rain: false, bridge: [0.42, 0.56], tunnel: [0.76, 0.84], rivals: 3, traffic: 14 },
-  { name: 'Bandra Cable Bridge', weather: 'GOLDEN SUNSET', bg: 0x5c1d0c, skyColor: 0xfb923c, fogColor: 0xd97706, groundColor: 0x29150e, sunColor: 0xfde047, fogDensity: 0.0018, rain: false, bridge: [0.24, 0.62], tunnel: [0.74, 0.82], rivals: 4, traffic: 16 },
-  { name: 'BKC Neon Loop', weather: 'MIDNIGHT NEON', bg: 0x050816, skyColor: 0x1e293b, fogColor: 0x0f172a, groundColor: 0x090d16, sunColor: 0xa5f3fc, fogDensity: 0.0022, rain: false, bridge: [0.35, 0.48], tunnel: [0.58, 0.84], rivals: 5, traffic: 18 },
-  { name: 'Monsoon Harbor Tempest', weather: 'MONSOON STORM', bg: 0x0b1628, skyColor: 0x334155, fogColor: 0x1e293b, groundColor: 0x090d16, sunColor: 0x93c5fd, fogDensity: 0.0038, rain: true, bridge: [0.32, 0.55], tunnel: [0.68, 0.80], rivals: 5, traffic: 20 },
-  { name: 'Expressway Outrun', weather: 'DAWN RUSH', bg: 0x2e084d, skyColor: 0xf472b6, fogColor: 0x7e22ce, groundColor: 0x1e1b4b, sunColor: 0xfef08a, fogDensity: 0.0019, rain: false, bridge: [0.30, 0.46], tunnel: [0.62, 0.74], rivals: 5, traffic: 24 },
-  { name: 'Grand Syndicate Finale', weather: 'STORM FINALE', bg: 0x060918, skyColor: 0x38bdf8, fogColor: 0x1e1b4b, groundColor: 0x090d16, sunColor: 0xffd29d, fogDensity: 0.0028, rain: true, bridge: [0.28, 0.54], tunnel: [0.64, 0.82], rivals: 6, traffic: 22 }
+  {
+    name: 'Marine Promenade',
+    weather: 'GOLDEN HOUR',
+    bg: 0x164176,
+    skyColor: 0xffab76,
+    fogColor: 0xdf9e78,
+    groundColor: 0x261d1c,
+    sunColor: 0xffd08a,
+    sunIntensity: 2.35,
+    rimColor: 0x7dd3fc,
+    fogDensity: 0.0016,
+    rain: false,
+    bridge: [0.42, 0.56],
+    tunnel: [0.76, 0.84],
+    rivals: 4,
+    traffic: 12
+  },
+  {
+    name: 'Bandra Cable Bridge',
+    weather: 'CRIMSON SUNSET',
+    bg: 0x5c1d0c,
+    skyColor: 0xfb923c,
+    fogColor: 0xd97706,
+    groundColor: 0x29150e,
+    sunColor: 0xfde047,
+    sunIntensity: 2.2,
+    rimColor: 0xff8a65,
+    fogDensity: 0.0023,
+    rain: false,
+    bridge: [0.24, 0.62],
+    tunnel: [0.74, 0.82],
+    rivals: 4,
+    traffic: 16
+  },
+  {
+    name: 'BKC Neon Loop',
+    weather: 'MIDNIGHT NEON',
+    bg: 0x050816,
+    skyColor: 0x1e293b,
+    fogColor: 0x0f172a,
+    groundColor: 0x090d16,
+    sunColor: 0xa5f3fc,
+    sunIntensity: 1.6,
+    rimColor: 0x38bdf8,
+    fogDensity: 0.0026,
+    rain: false,
+    bridge: [0.35, 0.48],
+    tunnel: [0.58, 0.84],
+    rivals: 5,
+    traffic: 18
+  },
+  {
+    name: 'Monsoon Harbor Tempest',
+    weather: 'MONSOON STORM',
+    bg: 0x0b1628,
+    skyColor: 0x334155,
+    fogColor: 0x1e293b,
+    groundColor: 0x090d16,
+    sunColor: 0x93c5fd,
+    sunIntensity: 1.45,
+    rimColor: 0x60a5fa,
+    fogDensity: 0.0044,
+    rain: true,
+    bridge: [0.32, 0.55],
+    tunnel: [0.68, 0.80],
+    rivals: 5,
+    traffic: 20
+  },
+  {
+    name: 'Expressway Outrun',
+    weather: 'DAWN RUSH',
+    bg: 0x2e084d,
+    skyColor: 0xf472b6,
+    fogColor: 0x7e22ce,
+    groundColor: 0x1e1b4b,
+    sunColor: 0xfef08a,
+    sunIntensity: 2.0,
+    rimColor: 0xf472b6,
+    fogDensity: 0.0024,
+    rain: false,
+    bridge: [0.30, 0.46],
+    tunnel: [0.62, 0.74],
+    rivals: 5,
+    traffic: 22
+  },
+  {
+    name: 'Grand Syndicate Finale',
+    weather: 'STORM FINALE',
+    bg: 0x060918,
+    skyColor: 0x38bdf8,
+    fogColor: 0x1e1b4b,
+    groundColor: 0x090d16,
+    sunColor: 0xffd29d,
+    sunIntensity: 1.75,
+    rimColor: 0xff9f7a,
+    fogDensity: 0.0032,
+    rain: true,
+    bridge: [0.28, 0.54],
+    tunnel: [0.64, 0.82],
+    rivals: 6,
+    traffic: 22
+  }
 ];
 
 const RIVAL_MODELS = [
-  { model: 'cars/race.glb', tint: 0xf97316, accent: 0xfacc15, name: 'Viper-X' },
-  { model: 'cars/sedan-sports.glb', tint: 0xec4899, accent: 0xf43f5e, name: 'Kuro-GT' },
-  { model: 'cars/hatchback-sports.glb', tint: 0x22c55e, accent: 0x4ade80, name: 'Apex-R' },
-  { model: 'cars/race.glb', tint: 0xa855f7, accent: 0x38bdf8, name: 'Nova-7' },
-  { model: 'cars/sedan-sports.glb', tint: 0xeab308, accent: 0xffffff, name: 'Solaris' },
-  { model: 'cars/race-future.glb', tint: 0xef4444, accent: 0xfacc15, name: 'Syndicate King' }
+  { model: 'cars/race.glb', tint: 0xf97316, accent: 0xfacc15, rim: 0xfef3c7, name: 'Viper-X' },
+  { model: 'cars/sedan-sports.glb', tint: 0xe11d48, accent: 0xfda4af, rim: 0xf1f5f9, name: 'Kuro-GT' },
+  { model: 'cars/hatchback-sports.glb', tint: 0x10b981, accent: 0x6ee7b7, rim: 0xe2e8f0, name: 'Apex-R' },
+  { model: 'cars/race.glb', tint: 0x8b5cf6, accent: 0x38bdf8, rim: 0xe0f2fe, name: 'Nova-7' },
+  { model: 'cars/sedan-sports.glb', tint: 0xeab308, accent: 0xffffff, rim: 0x475569, name: 'Solaris' },
+  { model: 'cars/race-future.glb', tint: 0xef4444, accent: 0xfacc15, rim: 0xfde047, name: 'Syndicate King' }
 ];
 
 const TRAFFIC_MODELS = ['cars/taxi.glb', 'cars/suv-luxury.glb', 'cars/truck.glb', 'cars/sedan-sports.glb'];
-const CAM_MODES = ['CHASE', 'FAR', 'HOOD'];
+const CAM_MODES = ['CHASE', 'SWIVEL', 'FAR', 'HOOD', 'BUMPER', 'COCKPIT'];
+
+/**
+ * Pooled zero-allocation spline-surface rubber skidmark ribbon painter.
+ */
+class SkidmarkPool {
+  constructor(scene, maxQuads = 200) {
+    this.maxQuads = maxQuads;
+    this.cursor = 0;
+    this.count = 0;
+    this.positions = new Float32Array(maxQuads * 4 * 3);
+    const indices = [];
+    for (let q = 0; q < maxQuads; q++) {
+      const b = q * 4;
+      indices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+    }
+    this.geo = new THREE.BufferGeometry();
+    this.posAttr = new THREE.BufferAttribute(this.positions, 3);
+    this.posAttr.setUsage(THREE.DynamicDrawUsage);
+    this.geo.setAttribute('position', this.posAttr);
+    this.geo.setIndex(indices);
+    this.mat = new THREE.MeshBasicMaterial({
+      color: 0x090b10,
+      transparent: true,
+      opacity: 0.62,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    this.mesh = new THREE.Mesh(this.geo, this.mat);
+    this.mesh.frustumCulled = false;
+    scene.add(this.mesh);
+  }
+
+  stampPair(pCenter, tangent, right, halfTrack = 0.85, len = 1.15, width = 0.24) {
+    for (const side of [-1, 1]) {
+      const q = this.cursor;
+      const off = q * 12;
+      const wBase = pCenter.clone().addScaledVector(right, side * halfTrack);
+      const back = wBase.clone().addScaledVector(tangent, -len * 0.5);
+      const fwd = wBase.clone().addScaledVector(tangent, len * 0.5);
+
+      const p0 = back.clone().addScaledVector(right, -width * 0.5);
+      const p1 = back.clone().addScaledVector(right, width * 0.5);
+      const p2 = fwd.clone().addScaledVector(right, -width * 0.5);
+      const p3 = fwd.clone().addScaledVector(right, width * 0.5);
+
+      this.positions[off + 0] = p0.x; this.positions[off + 1] = p0.y + 0.045; this.positions[off + 2] = p0.z;
+      this.positions[off + 3] = p1.x; this.positions[off + 4] = p1.y + 0.045; this.positions[off + 5] = p1.z;
+      this.positions[off + 6] = p2.x; this.positions[off + 7] = p2.y + 0.045; this.positions[off + 8] = p2.z;
+      this.positions[off + 9] = p3.x; this.positions[off + 10] = p3.y + 0.045; this.positions[off + 11] = p3.z;
+
+      this.cursor = (this.cursor + 1) % this.maxQuads;
+      this.count = Math.min(this.maxQuads, this.count + 1);
+    }
+    this.geo.setDrawRange(0, this.count * 6);
+    this.posAttr.needsUpdate = true;
+  }
+}
 
 export class VelocityCityOfDreams extends BaseThreeGame {
   getControls() {
-    return 'W/S: Gas/Brake • A/D: Steer • Space: Drift • Shift: Nitro • T: Tune Spec • C: Camera • P: Pause';
+    return 'W/S: Gas/Brake • A/D: Steer • Space: Drift • Shift: Nitro • T: Tune Spec • C: 6 Cameras • P: Pause';
   }
 
   _getBiome() {
@@ -42,13 +196,18 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     return {
       bg: b.bg,
       fogColor: b.fogColor,
-      fogDensity: Math.max(b.fogDensity, b.rain ? 0.0046 : 0.0024),
+      fogDensity: b.fogDensity,
       skyColor: b.skyColor,
       groundColor: b.groundColor,
       sunColor: b.sunColor,
-      sunIntensity: b.rain ? 1.35 : 2.1,
-      envIntensity: 0.5,
-      far: 320,
+      sunIntensity: b.sunIntensity,
+      rimColor: b.rimColor,
+      rimIntensity: 0.72,
+      sunX: -34,
+      sunY: 22,
+      sunZ: 24,
+      envIntensity: 0.75,
+      far: 245,
       bloom: false
     };
   }
@@ -58,116 +217,151 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     const biome = this._getBiome();
     this.biome = biome;
 
-    // Remove generic base overlay so dedicated RacingHud owns telemetry & minimap
     if (this.hud) {
       this.hud.destroy();
       this.hud = null;
     }
 
-    // Track geometry along true undulating CatmullRomCurve3 spline
+    // Track geometry along 14.5m 4-lane undulating CatmullRomCurve3 spline
     this.trackLength = 2100 + this.level * 140;
     const pts = createStageSplinePoints(this.level, this.trackLength);
-    this.spline = new SplineTrack(pts, { roadWidth: 18, segments: 200 });
+    this.spline = new SplineTrack(pts, { roadWidth: 14.5, segments: 240 });
     this.trackLength = this.spline.totalLength;
     this.roadEnv = buildSplineRoadMeshes(scene, this.spline, {
       isRain: biome.rain,
       bridgeStart: biome.bridge[0],
       bridgeEnd: biome.bridge[1],
       tunnelStart: biome.tunnel[0],
-      tunnelEnd: biome.tunnel[1]
+      tunnelEnd: biome.tunnel[1],
+      districtLabel: biome.name.toUpperCase()
     });
 
-    // Vehicle Physics & Telemetry State
-    this.s = 8;
-    this.lat = 0;
+    // Pooled spline tyre skidmarks
+    this.skids = new SkidmarkPool(scene, 200);
+    this.lastSkidS = 0;
+
+    // Vehicle Physics, Countdown & Telemetry State
+    this.s = 12;
+    this.lat = -1.8;
     this.vLat = 0;
     this.speed = 0;
     this.driftAngle = 0;
+    this.driftTime = 0;
     this.driftScore = 0;
-    this.gear = 1;
-    this.rpm = 1600;
+    this.driftMult = 1;
+    this.gear = 'N';
+    this.rpm = 1200;
     this.nitro = 100;
     this.integrity = 100;
     this.tuneMode = 'BALANCED';
     this.camModeIdx = 0;
-    this.camPos = new THREE.Vector3(0, 6, 12);
-    this.camLook = new THREE.Vector3(0, 1.5, -20);
+    this.camPos = new THREE.Vector3(0, 4, 16);
+    this.camLook = new THREE.Vector3(0, 1.4, -20);
     this.shake = 0;
     this.wheelSpin = 0;
     this.tokensCollected = 0;
     this.nearMisses = 0;
-    this.timeLeft = 88 + Math.min(24, this.level * 1.2);
+    this.timeLeft = 92 + Math.min(24, this.level * 1.2);
     this.animTime = 0;
+
+    // 3-2-1-GO Race Launch State (2.1s total countdown, zero delay for automated starts after green)
+    this.countdownTimer = 2.1;
+    this.lastBeepStep = 4;
+    this.bannerMsg = '';
+    this.bannerTimer = 0;
+    this.drafting = false;
+
     this.perfFrames = 0;
     this.perfDtSum = 0;
     this.adaptiveScaled = false;
     this.audioStarted = false;
 
-    // Preload CC0 models smoothly & instantiate Player Hypercar
     preloadGlbBatch([
       'cars/race-future.glb', 'cars/race.glb', 'cars/sedan-sports.glb',
       'cars/hatchback-sports.glb', 'cars/suv-luxury.glb', 'cars/taxi.glb', 'cars/truck.glb'
     ]);
 
+    // Player Hero Hypercar (multi-material metallic ocean-cyan clearcoat, carbon GT wing & splitter, custom rims/calipers)
     this.playerContainer = new THREE.Group();
     scene.add(this.playerContainer);
     this.playerRig = null;
-    createGltfVehicle('cars/race-future.glb', { scale: 1.82, bodyAccent: 0x38bdf8, tintHex: 0x06b6d4 }).then((mesh) => {
+    createGltfVehicle('cars/race-future.glb', {
+      scale: 1.82,
+      tintHex: 0x0284c7,
+      bodyAccent: 0x38bdf8,
+      rimColor: 0xe2e8f0,
+      isHero: true
+    }).then((mesh) => {
       if (!this.ctx3d || this.ended) return;
       this.playerContainer.add(mesh);
       this.playerRig = mesh;
     });
 
-    // Syndicate AI Pack (3 to 6 intelligent overtaking & corner-braking opponents)
+    // Syndicate Competitive AI Pack (starts cleanly alongside grid at s=14..26)
     this.rivals = [];
     const rivalCount = biome.rivals;
     for (let i = 0; i < rivalCount; i++) {
       const def = RIVAL_MODELS[i % RIVAL_MODELS.length];
       const container = new THREE.Group();
       scene.add(container);
-      const laneTarget = -5.5 + (i % 4) * 3.6;
-      const startS = 18 + i * 24;
+      const laneTarget = [-4.2, 1.8, -1.6, 4.4, -4.6, 2.2][i % 6];
+      const startS = 14 + i * 7;
       const entry = {
         container,
         rig: null,
         s: startS,
         lat: laneTarget,
         targetLat: laneTarget,
-        speed: 48 + i * 2.5,
-        baseMax: 56 + this.level * 1.15 + i * 1.6,
+        speed: 0,
+        baseMax: 60 + this.level * 1.15 + i * 1.8,
         braking: false,
-        mistakeTimer: 0,
+        boosting: false,
+        boostTimer: 0,
         spin: 0,
         name: def.name
       };
       this.rivals.push(entry);
-      createGltfVehicle(def.model, { scale: 1.76, tintHex: def.tint, bodyAccent: def.accent }).then((mesh) => {
+      createGltfVehicle(def.model, {
+        scale: 1.78,
+        tintHex: def.tint,
+        bodyAccent: def.accent,
+        rimColor: def.rim,
+        isHero: false,
+        isRival: true
+      }).then((mesh) => {
         if (!this.ctx3d || this.ended) return;
         container.add(mesh);
         entry.rig = mesh;
       });
     }
 
-    // Dynamic Multi-Class City Traffic
+    // Dynamic Multi-Class City Traffic (Mumbai Kaali-Peeli Taxis, Luxury SUVs, Box Trucks & Coupes)
     this.traffic = [];
     for (let i = 0; i < biome.traffic; i++) {
       const container = new THREE.Group();
       scene.add(container);
-      const laneX = [-6.4, -2.2, 2.2, 6.4][i % 4];
-      const ts = 95 + i * (this.trackLength / (biome.traffic + 2));
+      const laneX = [-5.1, -1.7, 1.7, 5.1][i % 4];
+      const ts = 115 + i * ((this.trackLength - 180) / Math.max(1, biome.traffic));
+      const mPath = TRAFFIC_MODELS[i % TRAFFIC_MODELS.length];
+      const isTaxi = mPath.includes('taxi');
       const tr = {
         container,
         rig: null,
         s: ts,
         lat: laneX,
-        targetLat: laneX,
-        speed: 19 + (i % 4) * 4.5,
+        speed: 20 + (i % 4) * 4.5,
         passed: false,
         spin: 0
       };
       this.traffic.push(tr);
-      const mPath = TRAFFIC_MODELS[i % TRAFFIC_MODELS.length];
-      createGltfVehicle(mPath, { scale: mPath.includes('truck') ? 1.85 : 1.72, addLights: false }).then((mesh) => {
+      createGltfVehicle(mPath, {
+        scale: mPath.includes('truck') ? 1.84 : 1.72,
+        addLights: false,
+        isHero: false,
+        isRival: false,
+        isTaxi,
+        tintHex: isTaxi ? 0xfbbf24 : null
+      }).then((mesh) => {
         if (!this.ctx3d || this.ended) return;
         container.add(mesh);
         tr.rig = mesh;
@@ -176,12 +370,19 @@ export class VelocityCityOfDreams extends BaseThreeGame {
 
     // Nitro & Repair Checkpoints along the curved spline
     this.tokens = [];
-    const tokGeo = new THREE.OctahedronGeometry(0.9, 0);
-    const tokMat = new THREE.MeshPhysicalMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 1.6, metalness: 0.5, roughness: 0.1, clearcoat: 1 });
+    const tokGeo = new THREE.OctahedronGeometry(0.85, 0);
+    const tokMat = new THREE.MeshPhysicalMaterial({
+      color: 0xfacc15,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 1.5,
+      metalness: 0.6,
+      roughness: 0.12,
+      clearcoat: 1
+    });
     for (let i = 1; i <= 18; i++) {
       const sDist = (i / 19) * this.trackLength;
       const sample = this.spline.sampleAt(sDist);
-      const lat = [-5.2, 0, 5.2][i % 3];
+      const lat = [-4.4, 0, 4.4][i % 3];
       const mesh = new THREE.Mesh(tokGeo, tokMat);
       mesh.position.copy(sample.pos).addScaledVector(sample.right, lat);
       mesh.position.y += 1.25;
@@ -189,21 +390,45 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       this.tokens.push({ s: sDist, lat, mesh, active: true });
     }
 
-    // Rain storm weather system
     this.weather = biome.rain ? createWeatherSystem(scene, { type: 'rain', count: 380, area: 48 }) : null;
 
-    // Motorsport Audio & HUD
     this.racingAudio = new RacingAudioEngine(this.sound, { vehicleClass: 'hypercar' });
     this.racingHud = new RacingHud(this.canvas, {
       onCameraSwitch: () => this._cycleCamera(),
       onToggleMute: () => this.racingAudio?.toggleMute?.(),
       onTuneSpec: () => this._cycleTune()
     });
-    this.racingHud.setMinimapSpline(this.spline.getMinimapPoints(48));
+    this.racingHud.setMinimapSpline(this.spline.getMinimapPoints(54));
 
-    camera.fov = 64;
+    // Place grid actors cleanly immediately so starting frame renders full populated starting grid!
+    this._syncPositionsInitial();
+
+    camera.fov = 66;
     camera.updateProjectionMatrix();
-    camera.position.set(0, 5, 10);
+  }
+
+  _syncPositionsInitial() {
+    const cur = this.spline.sampleAt(this.s);
+    const pw = cur.pos.clone().addScaledVector(cur.right, this.lat);
+    this.playerContainer.position.copy(pw);
+    this.playerContainer.lookAt(pw.clone().add(cur.tangent));
+    this.camPos.copy(pw).addScaledVector(cur.tangent, -6.2).add(new THREE.Vector3(0, 2.3, 0));
+    this.camLook.copy(pw).addScaledVector(cur.tangent, 22).add(new THREE.Vector3(0, 1.15, 0));
+    this.ctx3d.camera.position.copy(this.camPos);
+    this.ctx3d.camera.lookAt(this.camLook);
+
+    for (const r of this.rivals) {
+      const rs = this.spline.sampleAt(r.s);
+      const rw = rs.pos.clone().addScaledVector(rs.right, r.lat);
+      r.container.position.copy(rw);
+      r.container.lookAt(rw.clone().add(rs.tangent));
+    }
+    for (const tr of this.traffic) {
+      const ts = this.spline.sampleAt(tr.s);
+      const tw = ts.pos.clone().addScaledVector(ts.right, tr.lat);
+      tr.container.position.copy(tw);
+      tr.container.lookAt(tw.clone().add(ts.tangent));
+    }
   }
 
   _cycleCamera() {
@@ -215,6 +440,11 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     const modes = ['BALANCED', 'GRIP', 'TOP SPEED'];
     this.tuneMode = modes[(modes.indexOf(this.tuneMode) + 1) % modes.length];
     this.racingAudio?.playTone?.(520, 740, 0.06);
+  }
+
+  _showBanner(text, sec = 1.4) {
+    this.bannerMsg = text;
+    this.bannerTimer = sec;
   }
 
   _pollGamepad() {
@@ -234,8 +464,17 @@ export class VelocityCityOfDreams extends BaseThreeGame {
 
   update(dt) {
     this.animTime += dt;
+    if (this.bannerTimer > 0) {
+      this.bannerTimer = Math.max(0, this.bannerTimer - dt);
+      if (this.bannerTimer <= 0) this.bannerMsg = '';
+    }
 
-    // Adaptive Graphics Manager: skip 2s shader/GLB warmup, then step down ULTRA -> HIGH if sustained FPS < 44
+    // Animate sunlit coastal bay ocean swells smoothly
+    if (this.roadEnv?.ocean) {
+      updateSplineOcean(this.roadEnv.ocean, this.animTime);
+    }
+
+    // Adaptive FPS guard after 2s warmup
     if (this.animTime > 2.0 && !this.adaptiveScaled) {
       this.perfFrames++;
       this.perfDtSum += dt;
@@ -258,170 +497,283 @@ export class VelocityCityOfDreams extends BaseThreeGame {
 
     const throttle = this.input.anyDown(['KeyW', 'ArrowUp']) || t.up || gp?.gas;
     const brake = this.input.anyDown(['KeyS', 'ArrowDown']) || t.down || gp?.brake;
-    const boosting = (this.input.anyDown(['ShiftLeft', 'ShiftRight']) || t.nitro || gp?.nitro) && this.nitro > 4;
+    const boostingInput = (this.input.anyDown(['ShiftLeft', 'ShiftRight']) || t.nitro || gp?.nitro) && this.nitro > 4;
     const drifting = this.input.anyDown(['Space']) || t.drift || gp?.drift;
     const rawSteer = (this.input.anyDown(['KeyD', 'ArrowRight']) || t.right ? 1 : 0)
       - (this.input.anyDown(['KeyA', 'ArrowLeft']) || t.left ? 1 : 0)
       + (gp?.steer || 0);
     const steer = THREE.MathUtils.clamp(rawSteer, -1, 1);
 
-    if (!this.audioStarted && (throttle || brake || steer !== 0 || boosting)) {
+    if (!this.audioStarted && (throttle || brake || steer !== 0 || boostingInput)) {
       this.audioStarted = true;
       this.racingAudio?.start();
     }
 
-    // Spec & Surface Physics
-    const dmgFactor = 0.72 + 0.28 * (this.integrity / 100);
-    const maxSpd = (this.tuneMode === 'TOP SPEED' ? 92 : (this.tuneMode === 'GRIP' ? 80 : 86)) * dmgFactor;
-    const grip = (this.tuneMode === 'GRIP' ? 23 : 17.5) * (this.biome.rain ? 0.8 : 1);
+    // 3 - 2 - 1 - GO Countdown Phase (Launch rev + Perfect Launch nitro burst on green!)
+    let countdownText = '';
+    let countdownColor = '#ffc94a';
+    const inCountdown = this.countdownTimer > 0;
+    if (inCountdown) {
+      this.countdownTimer = Math.max(0, this.countdownTimer - dt);
+      const step = Math.ceil(this.countdownTimer / 0.7);
+      if (step >= 1 && step <= 3) {
+        countdownText = String(step);
+        countdownColor = step === 1 ? '#facc15' : '#ef4444';
+        if (step !== this.lastBeepStep) {
+          this.lastBeepStep = step;
+          this.racingAudio?.playTone?.(440, 440, 0.08);
+        }
+      }
+      if (this.countdownTimer === 0) {
+        countdownText = 'GO!';
+        countdownColor = '#32c46a';
+        this.racingAudio?.playTone?.(880, 1080, 0.14);
+        if (throttle) {
+          this.speed = 26;
+          this.nitro = 100;
+          this._showBanner('PERFECT LAUNCH! +BOOST', 1.3);
+        } else {
+          this._showBanner('GO! RACE TO P1', 0.9);
+        }
+      }
+    }
 
+    const dmgFactor = 0.74 + 0.26 * (this.integrity / 100);
+    const maxSpd = (this.tuneMode === 'TOP SPEED' ? 94 : (this.tuneMode === 'GRIP' ? 82 : 88)) * dmgFactor;
+    const grip = (this.tuneMode === 'GRIP' ? 23 : 18.5) * (this.biome.rain ? 0.82 : 1);
+
+    const boosting = !inCountdown && boostingInput;
     let pitch = 0;
-    if (boosting) {
-      this.speed = Math.min(maxSpd * 1.24, this.speed + 54 * dt);
-      this.nitro = Math.max(0, this.nitro - 26 * dt);
+
+    if (inCountdown) {
+      this.rpm = throttle ? 4600 + Math.sin(this.animTime * 28) * 600 : 1200;
+    } else if (boosting) {
+      this.speed = Math.min(maxSpd * 1.24, this.speed + 56 * dt);
+      this.nitro = Math.max(0, this.nitro - 25 * dt);
       pitch = -0.045;
     } else if (throttle) {
-      this.speed = Math.min(maxSpd, this.speed + 35 * dt);
-      this.nitro = Math.min(100, this.nitro + 3.5 * dt);
+      this.speed = Math.min(maxSpd, this.speed + 38 * dt);
+      this.nitro = Math.min(100, this.nitro + (this.drafting ? 12 : 4) * dt);
       pitch = -0.022;
     } else if (brake) {
-      this.speed = Math.max(0, this.speed - 68 * dt);
+      this.speed = Math.max(0, this.speed - 72 * dt);
       pitch = 0.055;
     } else {
-      this.speed = Math.max(0, this.speed - 14 * dt);
+      this.speed = Math.max(0, this.speed - 13 * dt);
       this.nitro = Math.min(100, this.nitro + 5.5 * dt);
     }
 
-    // Drift & Centrifugal Curvature Push
-    const playerSample = this.spline.sampleAt(this.s);
-    const steerFactor = 0.25 + 0.75 * Math.min(1, this.speed / maxSpd);
-    const latAccel = steer * (drifting ? 1.22 : 1.0) * grip * steerFactor - playerSample.curvature * (this.speed / maxSpd) * 5.2;
-    this.vLat += (latAccel - this.vLat) * Math.min(1, dt * 7.5);
-    this.lat += this.vLat * dt;
-
-    // Guardrail contact sparks
-    if (Math.abs(this.lat) > 7.9) {
-      this.lat = Math.sign(this.lat) * 7.9;
-      this.speed *= 0.94;
-      this.integrity = Math.max(15, this.integrity - 8 * dt);
-      this.shake = Math.max(this.shake, 0.25);
-      const wp = this.playerContainer.position;
-      this.fx3d?.spawn(wp.x, wp.y + 0.6, wp.z, { count: 4, color: '#f97316', speed: 8 });
+    // Slipstream Drafting bonus check behind nearest rival/traffic ahead
+    this.drafting = false;
+    if (!inCountdown && this.speed > 38) {
+      for (const r of this.rivals) {
+        const ds = r.s - this.s;
+        if (ds > 5 && ds < 28 && Math.abs(r.lat - this.lat) < 1.9) {
+          this.drafting = true;
+          this.speed = Math.min(maxSpd * 1.12, this.speed + 14 * dt);
+          break;
+        }
+      }
     }
 
-    this.s += this.speed * dt;
-    this.wheelSpin += this.speed * dt * 0.9;
+    const curSample = this.spline.sampleAt(this.s);
+    const halfTrackLimit = this.spline.roadWidth * 0.5 - 1.15; // Tight 6.1m lateral half-width inside 14.5m road
 
-    const targetDrift = drifting && Math.abs(steer) > 0.1 && this.speed > 26 ? steer * 0.34 : 0;
-    this.driftAngle += (targetDrift - this.driftAngle) * Math.min(1, dt * 8);
+    if (!inCountdown) {
+      const steerFactor = 0.25 + 0.75 * Math.min(1, this.speed / maxSpd);
+      const latAccel = steer * (drifting ? 1.22 : 1.0) * grip * steerFactor - curSample.curvature * (this.speed / maxSpd) * 5.0;
+      this.vLat += (latAccel - this.vLat) * Math.min(1, dt * 8.0);
+      this.lat += this.vLat * dt;
 
-    if (Math.abs(this.driftAngle) > 0.14 && this.speed > 28) {
-      this.driftScore += Math.abs(this.driftAngle) * 180 * dt;
+      // Concrete Jersey Barrier Collision + Sparks
+      if (Math.abs(this.lat) > halfTrackLimit) {
+        this.lat = Math.sign(this.lat) * halfTrackLimit;
+        this.vLat *= -0.25;
+        this.speed *= 0.93;
+        this.integrity = Math.max(15, this.integrity - 9 * dt);
+        this.shake = Math.max(this.shake, 0.26);
+        const wp = this.playerContainer.position;
+        this.fx3d?.spawn(wp.x, wp.y + 0.55, wp.z, { count: 5, color: '#f97316', speed: 9 });
+      }
+
+      this.s += this.speed * dt;
+      this.wheelSpin += this.speed * dt * 0.92;
+    }
+
+    // Drift & Exit Turbo Release Mechanics
+    const targetDrift = (!inCountdown && drifting && Math.abs(steer) > 0.1 && this.speed > 26) ? steer * 0.36 : 0;
+    this.driftAngle += (targetDrift - this.driftAngle) * Math.min(1, dt * 8.5);
+    const isSliding = Math.abs(this.driftAngle) > 0.13 && this.speed > 26;
+
+    if (isSliding) {
+      this.driftTime += dt;
+      this.driftMult = Math.min(3.0, 1 + Math.floor(this.driftTime / 0.8) * 0.5);
+      this.driftScore += Math.abs(this.driftAngle) * 195 * this.driftMult * dt;
       const wp = this.playerContainer.position;
       this.fx3d?.spawn(wp.x, wp.y + 0.2, wp.z, { count: 2, color: '#e2e8f0', speed: 3, gravity: 1 });
     } else {
-      this.driftScore = Math.max(0, this.driftScore - 160 * dt);
+      if (this.driftTime > 1.05 && this.speed > 32) {
+        this.nitro = Math.min(100, this.nitro + 18);
+        this.speed = Math.min(maxSpd * 1.15, this.speed + 12);
+        this._showBanner(`DRIFT BOOST +${Math.round(this.driftScore)}`, 1.0);
+      }
+      this.driftTime = 0;
+      this.driftMult = 1;
+      this.driftScore = Math.max(0, this.driftScore - 180 * dt);
+    }
+
+    // Paint Spline Tyre Skidmarks during drift or hard braking
+    const carSample = this.spline.sampleAt(this.s);
+    const pWorld = carSample.pos.clone().addScaledVector(carSample.right, this.lat);
+    if ((isSliding || (brake && this.speed > 28)) && this.s - this.lastSkidS > 0.85) {
+      this.lastSkidS = this.s;
+      const rearCenter = pWorld.clone().addScaledVector(carSample.tangent, -1.6);
+      this.skids?.stampPair(rearCenter, carSample.tangent, carSample.right, 0.82, 1.15, 0.24);
     }
 
     // Automatic 6-Speed Gearbox & RPM Calculation
     const prevGear = this.gear;
     const kmh = this.speed * 3.1;
-    this.gear = kmh < 5 ? 'N' : (kmh < 52 ? 1 : (kmh < 98 ? 2 : (kmh < 146 ? 3 : (kmh < 194 ? 4 : (kmh < 245 ? 5 : 6)))));
-    if (prevGear !== this.gear && typeof this.gear === 'number' && typeof prevGear === 'number' && this.gear > prevGear) {
-      this.racingAudio?.playShift();
+    if (!inCountdown) {
+      this.gear = kmh < 5 ? 'N' : (kmh < 52 ? 1 : (kmh < 98 ? 2 : (kmh < 146 ? 3 : (kmh < 194 ? 4 : (kmh < 245 ? 5 : 6)))));
+      if (prevGear !== this.gear && typeof this.gear === 'number' && typeof prevGear === 'number' && this.gear > prevGear) {
+        this.racingAudio?.playShift();
+      }
     }
     const bandLo = typeof this.gear === 'number' ? (this.gear - 1) * 44 : 0;
-    const rpmNorm = typeof this.gear === 'number' ? THREE.MathUtils.clamp((kmh - bandLo) / 56 + 0.25, 0.2, 0.98) : 0.16;
-    this.rpm = 1200 + rpmNorm * 6800;
+    const rpmNorm = inCountdown
+      ? (this.rpm - 1200) / 6800
+      : (typeof this.gear === 'number' ? THREE.MathUtils.clamp((kmh - bandLo) / 56 + 0.26, 0.2, 0.98) : 0.16);
+    if (!inCountdown) this.rpm = 1200 + rpmNorm * 6800;
 
-    // Update Player 3D World Transform along curved spline
-    const curSample = this.spline.sampleAt(this.s);
-    const pWorld = curSample.pos.clone().addScaledVector(curSample.right, this.lat);
+    // Update Player 3D Transform + Suspension + Cockpit/Exterior Rig
+    const camMode = CAM_MODES[this.camModeIdx];
     this.playerContainer.position.copy(pWorld);
-    this.playerContainer.lookAt(pWorld.clone().add(curSample.tangent));
+    this.playerContainer.lookAt(pWorld.clone().add(carSample.tangent));
     if (this.playerRig) {
       animateVehicleRig(this.playerRig, {
         wheelSpin: this.wheelSpin,
         steer: -steer,
         braking: brake,
         boosting,
-        roll: -steer * 0.065,
+        roll: -steer * 0.068,
         pitch,
-        bounceY: Math.sin(this.animTime * 22) * 0.012 * (this.speed / maxSpd)
+        bounceY: Math.sin(this.animTime * 22) * 0.01 * (this.speed / maxSpd),
+        showCockpit: camMode === 'COCKPIT'
       });
       this.playerRig.rotation.y = -this.driftAngle;
     }
 
-    // Track sun directional shadow frustum cleanly around player car across full 2.5km track
+    // Track golden-hour sky dome, distance-culled scenery & animated ocean grid
+    if (this.ctx3d?.skyDome) {
+      this.ctx3d.skyDome.position.copy(pWorld);
+    }
+    if (this.roadEnv?.ocean) {
+      this.roadEnv.ocean.position.z = pWorld.z - 160;
+    }
+    if (this.roadEnv?.sceneryNodes) {
+      const nodes = this.roadEnv.sceneryNodes;
+      for (let i = 0; i < nodes.length; i++) {
+        const sn = nodes[i];
+        sn.obj.visible = sn.d > this.s - 25 && sn.d < this.s + 210;
+      }
+    }
+
     if (this.ctx3d?.sun) {
-      this.ctx3d.sun.position.set(pWorld.x + 28, pWorld.y + 42, pWorld.z + 18);
+      this.ctx3d.sun.position.set(pWorld.x - 32, pWorld.y + 24, pWorld.z + 20);
       this.ctx3d.sun.target.position.copy(pWorld);
       this.ctx3d.sun.target.updateMatrixWorld();
     }
 
     if (this.integrity < 55 && Math.random() < 0.35) {
-      this.fx3d?.spawn(pWorld.x, pWorld.y + 1.0, pWorld.z, { count: 1, color: '#64748b', speed: 3, gravity: -2 });
+      this.fx3d?.spawn(pWorld.x, pWorld.y + 0.9, pWorld.z, { count: 1, color: '#64748b', speed: 3, gravity: -2 });
     }
 
-    // Update Syndicate AI Pack (Corner braking, lane overtaking, realistic mistakes)
+    // Update Syndicate AI Pack (Drafting, Corner Braking, Nitro Surges, Traffic Overtaking)
     let aheadCount = 0;
+    let closestGapMeters = Infinity;
+    let leaderS = this.s;
+
     for (let i = 0; i < this.rivals.length; i++) {
       const r = this.rivals[i];
-      const rs = this.spline.sampleAt(r.s);
-      const sharpCorner = Math.abs(rs.curvature) > 0.45;
-      r.braking = sharpCorner && r.speed > r.baseMax * 0.72;
+      if (!inCountdown) {
+        const rs = this.spline.sampleAt(r.s);
+        const sharpCorner = Math.abs(rs.curvature) > 0.38;
+        r.braking = sharpCorner && r.speed > r.baseMax * 0.72;
 
-      // Rubber-band softly without unrealistic warping + occasional monsoon wide slide
-      const gap = this.s - r.s;
-      let targetSpd = r.baseMax + THREE.MathUtils.clamp(gap * 0.08, -7, 9);
-      if (r.braking) targetSpd *= 0.78;
-      if (this.biome.rain && sharpCorner && Math.sin(this.animTime + i * 3) > 0.85) {
-        r.targetLat = THREE.MathUtils.clamp(r.targetLat + (i % 2 === 0 ? 3.2 : -3.2), -6.8, 6.8);
-      }
+        const gap = this.s - r.s;
+        let targetSpd = r.baseMax + THREE.MathUtils.clamp(gap * 0.09, -6, 11);
+        if (r.braking) targetSpd *= 0.77;
 
-      // Overtake slower traffic ahead
-      for (const tr of this.traffic) {
-        const ds = tr.s - r.s;
-        if (ds > 4 && ds < 36 && Math.abs(tr.lat - r.lat) < 2.8) {
-          r.targetLat = tr.lat > 0 ? Math.max(-6.4, tr.lat - 4.2) : Math.min(6.4, tr.lat + 4.2);
-          targetSpd *= 0.88;
+        // Straightaway nitro surge
+        r.boostTimer -= dt;
+        if (!sharpCorner && r.boostTimer <= 0 && Math.abs(gap) < 40 && Math.sin(this.animTime * 0.7 + i * 2) > 0.88) {
+          r.boostTimer = 1.4;
+        }
+        r.boosting = r.boostTimer > 0 && !r.braking;
+        if (r.boosting) targetSpd *= 1.15;
+
+        // Overtake slower traffic AND weave around player cleanly
+        for (const tr of this.traffic) {
+          const ds = tr.s - r.s;
+          if (ds > 4 && ds < 34 && Math.abs(tr.lat - r.lat) < 2.6) {
+            r.targetLat = tr.lat > 0 ? Math.max(-halfTrackLimit + 0.8, tr.lat - 3.8) : Math.min(halfTrackLimit - 0.8, tr.lat + 3.8);
+            targetSpd *= 0.9;
+          }
+        }
+        if (Math.abs(this.s - r.s) < 16 && Math.abs(this.lat - r.lat) < 2.3) {
+          r.targetLat = this.lat > 0 ? -3.8 : 3.8;
+        }
+
+        r.speed += (targetSpd - r.speed) * Math.min(1, dt * 3.8);
+        r.lat += (r.targetLat - r.lat) * Math.min(1, dt * 2.8);
+        r.s += r.speed * dt;
+        r.spin += r.speed * dt * 0.9;
+
+        // Car-to-car bump physics
+        if (Math.abs(r.s - this.s) < 4.2 && Math.abs(r.lat - this.lat) < 2.0) {
+          const push = Math.sign(this.lat - r.lat) || 1;
+          this.lat = THREE.MathUtils.clamp(this.lat + push * 0.55, -halfTrackLimit, halfTrackLimit);
+          r.lat = THREE.MathUtils.clamp(r.lat - push * 0.45, -halfTrackLimit, halfTrackLimit);
+          this.speed *= 0.93;
+          this.fx3d?.spawn(pWorld.x, pWorld.y + 0.7, pWorld.z, { count: 8, color: '#facc15', speed: 8 });
         }
       }
-
-      r.speed += (targetSpd - r.speed) * Math.min(1, dt * 3.5);
-      r.lat += (r.targetLat - r.lat) * Math.min(1, dt * 2.5);
-      r.s += r.speed * dt;
-      r.spin += r.speed * dt * 0.9;
 
       const rsPos = this.spline.sampleAt(r.s);
       const rw = rsPos.pos.clone().addScaledVector(rsPos.right, r.lat);
       r.container.position.copy(rw);
       r.container.lookAt(rw.clone().add(rsPos.tangent));
       if (r.rig) {
-        animateVehicleRig(r.rig, { wheelSpin: r.spin, braking: r.braking, steer: THREE.MathUtils.clamp((r.targetLat - r.lat) * 0.2, -0.5, 0.5) });
-      }
-
-      // Car-to-car bump
-      if (Math.abs(r.s - this.s) < 4.2 && Math.abs(r.lat - this.lat) < 2.1) {
-        const push = Math.sign(this.lat - r.lat) || 1;
-        this.lat = THREE.MathUtils.clamp(this.lat + push * 0.6, -7.8, 7.8);
-        r.lat = THREE.MathUtils.clamp(r.lat - push * 0.5, -7.8, 7.8);
-        this.speed *= 0.92;
-        this.fx3d?.spawn(pWorld.x, pWorld.y + 0.7, pWorld.z, { count: 8, color: '#facc15', speed: 8 });
+        animateVehicleRig(r.rig, {
+          wheelSpin: r.spin,
+          braking: r.braking,
+          boosting: r.boosting,
+          steer: THREE.MathUtils.clamp((r.targetLat - r.lat) * 0.2, -0.45, 0.45)
+        });
       }
 
       if (r.s > this.s) aheadCount++;
+      if (r.s > leaderS) leaderS = r.s;
+      closestGapMeters = Math.min(closestGapMeters, Math.abs(r.s - this.s));
     }
 
-    // Update Traffic & Near-Miss Bonuses
+    // Update Multi-Class City Traffic + Near-Miss Nitrous
     for (const tr of this.traffic) {
-      tr.s += tr.speed * dt;
-      tr.spin += tr.speed * dt * 0.9;
-      if (tr.s < this.s - 35) {
-        tr.s += Math.min(this.trackLength - tr.s, 750 + Math.random() * 500);
-        tr.passed = false;
+      if (!inCountdown) {
+        tr.s += tr.speed * dt;
+        tr.spin += tr.speed * dt * 0.9;
+        if (tr.s < this.s - 35) {
+          tr.s += Math.min(this.trackLength - tr.s, 720 + Math.random() * 480);
+          tr.passed = false;
+        }
       }
-      if (tr.s > this.trackLength) continue;
+      if (tr.s > this.trackLength) {
+        tr.container.visible = false;
+        continue;
+      }
+      tr.container.visible = (tr.s > this.s - 20 && tr.s < this.s + 265);
+      if (!tr.container.visible) continue;
 
       const ts = this.spline.sampleAt(tr.s);
       const tw = ts.pos.clone().addScaledVector(ts.right, tr.lat);
@@ -429,27 +781,29 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       tr.container.lookAt(tw.clone().add(ts.tangent));
       if (tr.rig) animateVehicleRig(tr.rig, { wheelSpin: tr.spin });
 
-      const ds = Math.abs(tr.s - this.s);
-      const dl = Math.abs(tr.lat - this.lat);
-      if (ds < 4.1 && dl < 2.0) {
-        this.speed *= 0.45;
-        this.integrity = Math.max(15, this.integrity - 16);
-        this.shake = 0.6;
-        tr.s += 65;
-        this.fx3d?.spawn(pWorld.x, pWorld.y + 0.9, pWorld.z, { count: 22, color: '#f97316', speed: 12 });
-        this.racingAudio?.playCrash();
-      } else if (!tr.passed && tr.s < this.s - 4 && dl < 3.6 && this.speed > 45) {
-        tr.passed = true;
-        this.nearMisses++;
-        this.nitro = Math.min(100, this.nitro + 12);
+      if (!inCountdown) {
+        const ds = Math.abs(tr.s - this.s);
+        const dl = Math.abs(tr.lat - this.lat);
+        if (ds < 4.1 && dl < 1.9) {
+          this.speed *= 0.48;
+          this.integrity = Math.max(15, this.integrity - 16);
+          this.shake = 0.55;
+          tr.s += 60;
+          this.fx3d?.spawn(pWorld.x, pWorld.y + 0.85, pWorld.z, { count: 20, color: '#f97316', speed: 11 });
+          this.racingAudio?.playCrash();
+        } else if (!tr.passed && tr.s < this.s - 4 && dl < 3.4 && this.speed > 44) {
+          tr.passed = true;
+          this.nearMisses++;
+          this.nitro = Math.min(100, this.nitro + 14);
+        }
       }
     }
 
-    // Checkpoints / Nitro Tokens
+    // Nitro / Integrity Pickup Tokens
     for (const tok of this.tokens) {
       if (!tok.active) continue;
       tok.mesh.rotation.y += 2.6 * dt;
-      if (Math.abs(tok.s - this.s) < 4.2 && Math.abs(tok.lat - this.lat) < 2.6) {
+      if (Math.abs(tok.s - this.s) < 4.2 && Math.abs(tok.lat - this.lat) < 2.4) {
         tok.active = false;
         tok.mesh.visible = false;
         this.tokensCollected++;
@@ -460,66 +814,80 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       }
     }
 
-    // Weather update following camera corridor
     if (this.weather) {
       if (this.weather.points) this.weather.points.position.set(pWorld.x, pWorld.y, pWorld.z - 12);
       this.weather.update(dt, this.animTime);
     }
 
-    // Camera Rig (Chase / Far Cinema / Hood) + Dynamic Speed FOV & Shake
-    const camMode = CAM_MODES[this.camModeIdx];
+    // 6-Mode Tuned Hero Camera System (CHASE 6.2m/2.3m, SWIVEL, FAR, HOOD, BUMPER, COCKPIT)
     const cam = this.ctx3d.camera;
-    const speedRatio = Math.min(1.2, this.speed / maxSpd);
-    const targetFov = camMode === 'HOOD' ? 76 : (62 + speedRatio * 18 + (boosting ? 6 : 0));
+    const speedRatio = Math.min(1.25, this.speed / maxSpd);
+    const baseFov = camMode === 'BUMPER' ? 78 : (camMode === 'COCKPIT' ? 72 : (camMode === 'HOOD' ? 74 : 64));
+    const targetFov = baseFov + speedRatio * 14 + (boosting ? 5.5 : 0);
     cam.fov += (targetFov - cam.fov) * Math.min(1, dt * 6);
     cam.updateProjectionMatrix();
 
     let desiredCam, desiredLook;
-    if (camMode === 'HOOD') {
-      desiredCam = pWorld.clone().addScaledVector(curSample.tangent, 1.85).add(new THREE.Vector3(0, 1.32, 0));
-      desiredLook = pWorld.clone().addScaledVector(curSample.tangent, 42).add(new THREE.Vector3(0, 1.05, 0));
+    if (camMode === 'COCKPIT') {
+      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, 0.14).add(new THREE.Vector3(0, 1.39, 0));
+      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 38).addScaledVector(carSample.right, -this.driftAngle * 6).add(new THREE.Vector3(0, 1.25, 0));
+    } else if (camMode === 'BUMPER') {
+      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, 2.35).add(new THREE.Vector3(0, 0.62, 0));
+      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 42).add(new THREE.Vector3(0, 0.68, 0));
+    } else if (camMode === 'HOOD') {
+      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, 1.4).add(new THREE.Vector3(0, 1.18, 0));
+      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 40).add(new THREE.Vector3(0, 1.0, 0));
     } else if (camMode === 'FAR') {
-      desiredCam = pWorld.clone().addScaledVector(curSample.tangent, -13.5).add(new THREE.Vector3(0, 6.4, 0));
-      desiredLook = pWorld.clone().addScaledVector(curSample.tangent, 24).add(new THREE.Vector3(0, 1.4, 0));
+      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, -10.4).add(new THREE.Vector3(0, 4.1, 0));
+      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 24).add(new THREE.Vector3(0, 1.3, 0));
+    } else if (camMode === 'SWIVEL') {
+      const swivelLat = -this.driftAngle * 4.8 - steer * 1.1;
+      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, -6.4).addScaledVector(carSample.right, swivelLat).add(new THREE.Vector3(0, 2.4, 0));
+      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 22).addScaledVector(carSample.right, steer * 1.4).add(new THREE.Vector3(0, 1.1, 0));
     } else {
-      desiredCam = pWorld.clone().addScaledVector(curSample.tangent, -9.2).add(new THREE.Vector3(0, 4.1, 0));
-      desiredLook = pWorld.clone().addScaledVector(curSample.tangent, 26).add(new THREE.Vector3(0, 1.4, 0));
+      // Flagship Hero CHASE (~6.2m back, ~2.3m height)
+      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, -6.2).add(new THREE.Vector3(0, 2.3, 0));
+      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 22).add(new THREE.Vector3(0, 1.12, 0));
     }
 
-    this.camPos.lerp(desiredCam, camMode === 'HOOD' ? 1 : Math.min(1, dt * 10));
-    this.camLook.lerp(desiredLook, Math.min(1, dt * 12));
+    const immediateCam = camMode === 'COCKPIT' || camMode === 'BUMPER' || camMode === 'HOOD';
+    this.camPos.lerp(desiredCam, immediateCam ? 1 : Math.min(1, dt * 11));
+    this.camLook.lerp(desiredLook, immediateCam ? 1 : Math.min(1, dt * 13));
     cam.position.copy(this.camPos);
     if (this.shake > 0) {
       cam.position.x += (Math.random() - 0.5) * this.shake;
-      cam.position.y += (Math.random() - 0.5) * this.shake * 0.6;
-      this.shake = Math.max(0, this.shake - dt * 1.8);
+      cam.position.y += (Math.random() - 0.5) * this.shake * 0.55;
+      this.shake = Math.max(0, this.shake - dt * 1.9);
     }
     cam.lookAt(this.camLook);
 
-    // Update continuous WebAudio engine & surface noise
+    // WebAudio engine + surface sound
     this.racingAudio?.update({
       speedRatio,
       rpmRatio: rpmNorm,
       braking: brake,
-      drifting: Math.abs(this.driftAngle) > 0.14,
+      drifting: isSliding,
       boosting,
       rain: this.biome.rain
     });
 
-    // Update HUD & Minimap
-    this.timeLeft -= dt;
+    if (!inCountdown) this.timeLeft -= dt;
     const position = aheadCount + 1;
     const totalRacers = this.rivals.length + 1;
     const progress = this.s / this.trackLength;
     const totalScore = Math.round(this.s * 0.55 + this.tokensCollected * 150 + this.nearMisses * 100 + (position === 1 ? 450 : 0));
     this.reportScore(totalScore);
 
+    const gapMeters = Math.round(leaderS - this.s);
+    const gapText = position === 1 ? 'P1 LEAD' : `-${gapMeters}M`;
+
     this._lastHudState = {
       zone: this.biome.name,
       stageLabel: `STAGE ${this.level} / 30 • VELOCITY`,
       posText: `${position}${position === 1 ? 'st' : (position === 2 ? 'nd' : (position === 3 ? 'rd' : 'th'))} / ${totalRacers}`,
+      gapText,
       timeLeft: this.timeLeft,
-      metaText: `${this.tuneMode} • ${this.biome.weather}`,
+      metaText: `${this.tuneMode} • ${this.biome.weather}${this.drafting ? ' • DRAFT' : ''}`,
       progress,
       objectiveText: `NEAR MISSES: ${this.nearMisses} • ${Math.round(progress * 100)}%`,
       speedKmh: kmh,
@@ -530,6 +898,10 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       camName: camMode,
       hp: this.integrity,
       driftScore: this.driftScore,
+      driftMult: this.driftMult,
+      countdownText,
+      countdownColor,
+      banner: this.paused ? 'PAUSED — PRESS P TO RESUME' : this.bannerMsg,
       playerXZ: { x: pWorld.x, z: pWorld.z },
       rivalXZs: this.rivals.map((r) => ({ x: r.container.position.x, z: r.container.position.z }))
     };
@@ -547,8 +919,8 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     if (!this.racingHud) return;
     if (this.paused) this.racingAudio?.update({ speedRatio: 0, rpmRatio: 0.15 });
     this.racingHud.update({
-      ...(this._lastHudState || { zone: this.biome?.name || 'VELOCITY', stageLabel: `STAGE ${this.level} / 30` }),
-      banner: this.paused ? 'PAUSED — PRESS P TO RESUME' : ''
+      ...(this._lastHudState || { zone: this.biome?.name || 'MARINE PROMENADE', stageLabel: `STAGE ${this.level} / 30` }),
+      banner: this._silentPause ? '' : (this.paused ? 'PAUSED — PRESS P TO RESUME' : (this.bannerMsg || ''))
     });
   }
 
@@ -560,5 +932,3 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     super.teardownScene();
   }
 }
-
-export default VelocityCityOfDreams;

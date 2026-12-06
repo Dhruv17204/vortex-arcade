@@ -1,73 +1,82 @@
 /**
- * AAA Motorsport HUD + Live Spline Minimap + Touch Controls Overlay
+ * Priority 1 Motorsport HUD Overlay + Pooled SVG Curved Minimap + Touch Pad.
+ * Uses GPU-only scaleX bar transforms, strict CSS containment, and dirty-checked DOM writes
+ * with zero fullscreen alpha overlays or backdrop blur so Desktop & Mobile lock at 60 FPS.
  */
 export class RacingHud {
-  constructor(canvas, { onCameraSwitch, onToggleMute, onTuneSpec, showMinimap = true } = {}) {
+  constructor(canvas, {
+    onCameraSwitch = null,
+    onToggleMute = null,
+    onTuneSpec = null,
+    showMinimap = true
+  } = {}) {
     this.canvas = canvas;
-    this.parent = canvas?.parentElement;
+    this.parent = canvas.parentElement || document.body;
     this.onCameraSwitch = onCameraSwitch;
     this.onToggleMute = onToggleMute;
     this.onTuneSpec = onTuneSpec;
     this.showMinimap = showMinimap;
 
-    this.touch = { left: false, right: false, up: false, down: false, nitro: false, drift: false };
-    this.forceTouch = typeof window !== 'undefined' && (('ontouchstart' in window) || window.innerWidth <= 820);
+    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth <= 920;
+    this.forceTouch = isTouchDevice;
+    this.touch = { left: false, right: false, up: false, down: false, drift: false, nitro: false };
     this._listeners = [];
-    this.el = null;
-    this.minimapPath = '';
-    this.minimapBounds = { minX: -50, maxX: 50, minZ: -2000, maxZ: 50 };
-
-    if (this.parent) this._mount();
-  }
-
-  _mount() {
-    if (getComputedStyle(this.parent).position === 'static') {
-      this.parent.style.position = 'relative';
-    }
-    const existing = this.parent.querySelector('.va-racing-hud');
-    if (existing) existing.remove();
-
-    // Suppress portal's built-in mobile touch buttons so unified TouchControls never double-stack
     this._hiddenPortalControls = [];
-    for (const oldCtrl of document.querySelectorAll('.mobile-touch-controls, #mobileTouchControls, .mobile-controls-overlay')) {
-      if (oldCtrl.style.display !== 'none') {
-        this._hiddenPortalControls.push([oldCtrl, oldCtrl.style.display]);
-        oldCtrl.style.setProperty('display', 'none', 'important');
+    this._dotNodes = null;
+    this._lastHudTs = 0;
+    this._cache = {};
+
+    if (this.parent) {
+      for (const id of ['mobileTouchControls', 'touchControls']) {
+        const legacy = this.parent.querySelector(`#${id}`);
+        if (legacy) {
+          this._hiddenPortalControls.push([legacy, legacy.style.display || '']);
+          legacy.style.display = 'none';
+        }
       }
     }
 
-    const compact = typeof window !== 'undefined' && window.innerWidth <= 640;
+    this._mount();
+  }
 
+  _mount() {
+    this.parent.querySelectorAll('.va-racing-hud').forEach((n) => n.remove());
+
+    const compact = (this.parent.clientWidth || window.innerWidth) < 560;
     const el = document.createElement('div');
     el.className = 'va-racing-hud';
     el.style.cssText = [
-      'position:absolute', 'inset:0', 'pointer-events:none', 'z-index:8',
+      'position:absolute', 'inset:0', 'pointer-events:none', 'z-index:25',
       'display:flex', 'flex-direction:column', 'justify-content:space-between',
-      'padding:12px 16px', 'font-family:"Inter",system-ui,sans-serif', 'color:#fff0dc',
+      `padding:${compact ? '8px 10px' : '12px 16px'}`,
+      'font-family:"Inter",system-ui,sans-serif', 'color:#fff0dc',
       'user-select:none', '-webkit-user-select:none'
     ].join(';');
 
+    const cardStyle = 'background:rgba(14,10,14,0.88);contain:layout style paint;border:1px solid rgba(255,179,109,0.34);border-radius:12px;';
+
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
-        <div class="rh-tl" style="background:rgba(14,10,14,0.88);contain:layout style;border:1px solid rgba(255,179,109,0.32);border-radius:12px;padding:${compact ? '6px 10px' : '8px 14px'};min-width:${compact ? '120px' : '185px'};box-shadow:0 8px 20px rgba(0,0,0,0.45);">
-          <div class="rh-zone" style="font-size:10px;font-weight:800;letter-spacing:0.08em;color:#ffb36d;text-transform:uppercase;">STAGE</div>
+        <div class="rh-tl" style="${cardStyle}padding:${compact ? '6px 10px' : '8px 14px'};min-width:${compact ? '126px' : '195px'};">
+          <div class="rh-zone" style="font-size:10px;font-weight:800;letter-spacing:0.08em;color:#ffb36d;text-transform:uppercase;">MARINE PROMENADE</div>
           <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px;">
-            <span class="rh-pos" style="font-size:${compact ? '15px' : '20px'};font-weight:900;color:#ffc94a;">1st / 6</span>
-            <span class="rh-time" style="font-size:${compact ? '11px' : '13px'};font-weight:700;color:#fff0DC;font-family:'JetBrains Mono',monospace;">85.0s</span>
+            <span class="rh-pos" style="font-size:${compact ? '16px' : '22px'};font-weight:900;color:#ffc94a;">1st / 5</span>
+            <span class="rh-gap" style="font-size:${compact ? '10px' : '11px'};font-weight:800;color:#38bdf8;font-family:'JetBrains Mono',monospace;">P1 LEAD</span>
+            <span class="rh-time" style="font-size:${compact ? '10px' : '12px'};font-weight:700;color:#fff0dc;margin-left:auto;font-family:'JetBrains Mono',monospace;">92.0s</span>
           </div>
-          <div class="rh-meta" style="font-size:9px;color:#e3c9b9;margin-top:2px;">BALANCED • CLEAR</div>
+          <div class="rh-meta" style="font-size:9px;color:#e3c9b9;margin-top:2px;">BALANCED • GOLDEN HOUR</div>
         </div>
 
-        <div class="rh-tc" style="background:rgba(14,10,14,0.88);contain:layout style;border:1px solid rgba(255,179,109,0.28);border-radius:12px;padding:${compact ? '5px 9px' : '7px 14px'};min-width:${compact ? '110px' : '200px'};flex:0 1 auto;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,0.45);">
-          <div class="rh-stage-title" style="font-size:${compact ? '10px' : '11px'};font-weight:800;letter-spacing:0.05em;color:#fff0dc;">STAGE 1 / 30</div>
+        <div class="rh-tc" style="${cardStyle}padding:${compact ? '5px 9px' : '7px 14px'};min-width:${compact ? '115px' : '215px'};flex:0 1 auto;text-align:center;">
+          <div class="rh-stage-title" style="font-size:${compact ? '10px' : '11px'};font-weight:800;letter-spacing:0.05em;color:#fff0dc;">STAGE 1 / 30 • VELOCITY</div>
           <div style="height:6px;background:rgba(255,255,255,0.12);border-radius:99px;overflow:hidden;margin:4px 0 3px;">
-            <div class="rh-prog-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#ff795c,#ffc94a);border-radius:99px;"></div>
+            <div class="rh-prog-bar" style="width:100%;height:100%;transform:scaleX(0);transform-origin:left center;will-change:transform;background:linear-gradient(90deg,#ff795c,#ffc94a);border-radius:99px;"></div>
           </div>
-          <div class="rh-obj" style="font-size:9px;color:#e3c9b9;">FINISH P1 • 0%</div>
+          <div class="rh-obj" style="font-size:9px;color:#e3c9b9;">NEAR MISSES: 0 • 0%</div>
         </div>
 
         <div style="display:flex;gap:6px;align-items:flex-start;">
-          <div class="rh-map-wrap" style="background:rgba(14,10,14,0.88);contain:layout style;border:1px solid rgba(255,179,109,0.32);border-radius:12px;padding:6px;width:92px;height:102px;display:${this.showMinimap && !compact ? 'flex' : 'none'};flex-direction:column;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,0.45);">
+          <div class="rh-map-wrap" style="${cardStyle}padding:6px;width:92px;height:104px;display:${this.showMinimap && !compact ? 'flex' : 'none'};flex-direction:column;align-items:center;">
             <svg class="rh-map-svg" viewBox="0 0 84 86" style="width:82px;height:84px;overflow:visible;">
               <path class="rh-map-track" d="" fill="none" stroke="rgba(255,240,220,0.28)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
               <path class="rh-map-line" d="" fill="none" stroke="#ffb36d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -75,21 +84,24 @@ export class RacingHud {
             </svg>
             <span style="font-size:8px;font-weight:700;color:#e3c9b9;letter-spacing:0.08em;margin-top:-2px;">RADAR</span>
           </div>
-          <div style="display:flex;flex-direction:column;gap:6px;pointer-events:auto;">
-            <button type="button" class="rh-cam-btn" style="background:rgba(24,14,16,0.85);color:#fff0dc;border:1px solid rgba(255,179,109,0.35);border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;">CAM [C]</button>
-            <button type="button" class="rh-mute-btn" style="background:rgba(24,14,16,0.85);color:#fff0dc;border:1px solid rgba(255,179,109,0.35);border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;">AUDIO</button>
-            <button type="button" class="rh-touch-btn" style="background:rgba(24,14,16,0.85);color:#e3c9b9;border:1px solid rgba(255,179,109,0.22);border-radius:8px;padding:4px 8px;font-size:9px;font-weight:700;cursor:pointer;">TOUCH</button>
+          <div style="display:flex;flex-direction:column;gap:5px;pointer-events:auto;">
+            <button type="button" class="rh-cam-btn" style="background:rgba(24,14,16,0.9);color:#fff0dc;border:1px solid rgba(255,179,109,0.38);border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;">CAM [C]</button>
+            <button type="button" class="rh-mute-btn" style="background:rgba(24,14,16,0.9);color:#fff0dc;border:1px solid rgba(255,179,109,0.38);border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;">AUDIO</button>
+            <button type="button" class="rh-touch-btn" style="background:rgba(24,14,16,0.9);color:#e3c9b9;border:1px solid rgba(255,179,109,0.24);border-radius:8px;padding:4px 8px;font-size:9px;font-weight:700;cursor:pointer;">TOUCH</button>
           </div>
         </div>
       </div>
 
-      <div class="rh-banner" style="align-self:center;text-align:center;font-family:'Syne',sans-serif;font-size:26px;font-weight:900;letter-spacing:0.06em;color:#ffc94a;text-shadow:0 4px 20px rgba(0,0,0,0.9);display:none;"></div>
+      <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;">
+        <div class="rh-countdown" style="display:none;font-family:'Syne',sans-serif;font-size:${compact ? '46px' : '68px'};font-weight:900;letter-spacing:0.08em;color:#ffc94a;text-shadow:0 4px 16px rgba(0,0,0,0.9);">3</div>
+        <div class="rh-banner" style="display:none;text-align:center;font-family:'Syne',sans-serif;font-size:${compact ? '18px' : '24px'};font-weight:900;letter-spacing:0.06em;color:#38bdf8;background:rgba(12,10,16,0.82);padding:6px 16px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);"></div>
+      </div>
 
       <div style="display:flex;flex-direction:column;gap:${compact ? '6px' : '8px'};">
         <div class="rh-touch-pad" style="display:${this.forceTouch ? 'flex' : 'none'};justify-content:space-between;align-items:flex-end;gap:4px;pointer-events:auto;touch-action:none;">
           <div style="display:flex;gap:${compact ? '6px' : '10px'};">
-            <button type="button" data-tk="left" style="width:${compact ? '46px' : '62px'};height:${compact ? '46px' : '56px'};border-radius:12px;background:rgba(24,14,16,0.78);border:1.5px solid rgba(255,179,109,0.45);color:#fff0dc;font-size:${compact ? '16px' : '20px'};font-weight:900;touch-action:none;">◀</button>
-            <button type="button" data-tk="right" style="width:${compact ? '46px' : '62px'};height:${compact ? '46px' : '56px'};border-radius:12px;background:rgba(24,14,16,0.78);border:1.5px solid rgba(255,179,109,0.45);color:#fff0dc;font-size:${compact ? '16px' : '20px'};font-weight:900;touch-action:none;">▶</button>
+            <button type="button" data-tk="left" style="width:${compact ? '46px' : '62px'};height:${compact ? '46px' : '56px'};border-radius:12px;background:rgba(24,14,16,0.82);border:1.5px solid rgba(255,179,109,0.45);color:#fff0dc;font-size:${compact ? '16px' : '20px'};font-weight:900;touch-action:none;">◀</button>
+            <button type="button" data-tk="right" style="width:${compact ? '46px' : '62px'};height:${compact ? '46px' : '56px'};border-radius:12px;background:rgba(24,14,16,0.82);border:1.5px solid rgba(255,179,109,0.45);color:#fff0dc;font-size:${compact ? '16px' : '20px'};font-weight:900;touch-action:none;">▶</button>
           </div>
           <div style="display:flex;gap:${compact ? '5px' : '8px'};align-items:flex-end;">
             <button type="button" data-tk="drift" style="width:${compact ? '44px' : '58px'};height:${compact ? '42px' : '48px'};border-radius:10px;background:rgba(250,204,21,0.22);border:1.5px solid #ffc94a;color:#ffc94a;font-size:${compact ? '9px' : '11px'};font-weight:800;touch-action:none;">DRIFT</button>
@@ -100,28 +112,34 @@ export class RacingHud {
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;">
-          <div style="background:rgba(14,10,14,0.88);contain:layout style;border:1px solid rgba(255,179,109,0.32);border-radius:14px;padding:8px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 20px rgba(0,0,0,0.45);">
-            <svg viewBox="0 0 80 56" style="width:74px;height:50px;">
+          <div style="${cardStyle}border-radius:14px;padding:${compact ? '6px 10px' : '8px 14px'};display:flex;align-items:center;gap:10px;">
+            <svg viewBox="0 0 80 56" style="width:${compact ? '58px' : '74px'};height:${compact ? '42px' : '50px'};flex-shrink:0;">
               <path d="M 10 48 A 32 32 0 1 1 70 48" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="7" stroke-linecap="round"/>
               <path class="rh-rpm-arc" d="M 10 48 A 32 32 0 1 1 70 48" fill="none" stroke="#ffb36d" stroke-width="7" stroke-linecap="round" stroke-dasharray="142" stroke-dashoffset="142"/>
               <text class="rh-gear" x="40" y="42" text-anchor="middle" fill="#ffc94a" font-size="16" font-weight="900">N</text>
             </svg>
-            <div>
+            <div style="min-width:${compact ? '105px' : '142px'};">
               <div style="display:flex;align-items:baseline;gap:4px;">
-                <span class="rh-spd" style="font-size:28px;font-weight:900;line-height:1;font-family:'JetBrains Mono',monospace;color:#fff0dc;">0</span>
+                <span class="rh-spd" style="font-size:${compact ? '22px' : '28px'};font-weight:900;line-height:1;font-family:'JetBrains Mono',monospace;color:#fff0dc;">0</span>
                 <span style="font-size:10px;font-weight:700;color:#e3c9b9;">KM/H</span>
               </div>
-              <div class="rh-drift-pill" style="font-size:10px;font-weight:800;color:#ffc94a;margin-top:3px;">CAM: CHASE • HP 100%</div>
+              <div class="rh-drift-pill" style="font-size:10px;font-weight:800;color:#ffc94a;margin-top:2px;">CAM: CHASE • 100%</div>
+              <div style="display:flex;align-items:center;gap:5px;margin-top:4px;">
+                <span style="font-size:8px;font-weight:800;color:#e3c9b9;">HULL</span>
+                <div style="flex:1;height:5px;background:rgba(255,255,255,0.14);border-radius:99px;overflow:hidden;">
+                  <div class="rh-hp-bar" style="width:100%;height:100%;transform:scaleX(1);transform-origin:left center;will-change:transform;background:#32c46a;border-radius:99px;"></div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div style="background:rgba(14,10,14,0.88);contain:layout style;border:1px solid rgba(56,189,248,0.36);border-radius:14px;padding:${compact ? '6px 10px' : '8px 14px'};min-width:${compact ? '130px' : '185px'};box-shadow:0 8px 20px rgba(0,0,0,0.45);pointer-events:auto;">
+          <div style="${cardStyle}border-color:rgba(56,189,248,0.36);border-radius:14px;padding:${compact ? '6px 10px' : '8px 14px'};min-width:${compact ? '132px' : '190px'};pointer-events:auto;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
               <span style="font-size:10px;font-weight:800;color:#38bdf8;letter-spacing:0.06em;">NITROUS</span>
               <span class="rh-tokens" style="font-size:10px;font-weight:700;color:#ffc94a;">TOKENS: 0</span>
             </div>
             <div style="height:8px;background:rgba(255,255,255,0.12);border-radius:99px;overflow:hidden;margin:6px 0 4px;">
-              <div class="rh-nitro-bar" style="width:100%;height:100%;background:linear-gradient(90deg,#06b6d4,#e95f4f);border-radius:99px;"></div>
+              <div class="rh-nitro-bar" style="width:100%;height:100%;transform:scaleX(1);transform-origin:left center;will-change:transform;background:linear-gradient(90deg,#06b6d4,#e95f4f);border-radius:99px;"></div>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#e3c9b9;">
               <span>[SHIFT] Boost</span>
@@ -134,23 +152,24 @@ export class RacingHud {
 
     this.parent.appendChild(el);
     this.el = el;
-
-    // Cache DOM refs
     this.dom = {
       zone: el.querySelector('.rh-zone'),
       pos: el.querySelector('.rh-pos'),
+      gap: el.querySelector('.rh-gap'),
       time: el.querySelector('.rh-time'),
       meta: el.querySelector('.rh-meta'),
       stageTitle: el.querySelector('.rh-stage-title'),
       progBar: el.querySelector('.rh-prog-bar'),
       obj: el.querySelector('.rh-obj'),
-      banner: el.querySelector('.rh-banner'),
       spd: el.querySelector('.rh-spd'),
       gear: el.querySelector('.rh-gear'),
       rpmArc: el.querySelector('.rh-rpm-arc'),
       driftPill: el.querySelector('.rh-drift-pill'),
+      hpBar: el.querySelector('.rh-hp-bar'),
       nitroBar: el.querySelector('.rh-nitro-bar'),
       tokens: el.querySelector('.rh-tokens'),
+      countdown: el.querySelector('.rh-countdown'),
+      banner: el.querySelector('.rh-banner'),
       mapTrack: el.querySelector('.rh-map-track'),
       mapLine: el.querySelector('.rh-map-line'),
       mapDots: el.querySelector('.rh-map-dots'),
@@ -158,32 +177,39 @@ export class RacingHud {
       muteBtn: el.querySelector('.rh-mute-btn')
     };
 
-    const bind = (target, ev, fn, opts) => {
+    const listen = (target, ev, fn, opts) => {
       if (!target) return;
       target.addEventListener(ev, fn, opts);
       this._listeners.push([target, ev, fn, opts]);
     };
 
-    bind(el.querySelector('.rh-cam-btn'), 'click', () => this.onCameraSwitch?.());
-    bind(el.querySelector('.rh-mute-btn'), 'click', () => {
-      const m = this.onToggleMute?.();
-      if (this.dom.muteBtn) this.dom.muteBtn.textContent = m ? 'MUTED' : 'AUDIO';
-    });
-    bind(el.querySelector('.rh-tune-btn'), 'click', () => this.onTuneSpec?.());
-    bind(el.querySelector('.rh-touch-btn'), 'click', () => {
+    listen(el.querySelector('.rh-cam-btn'), 'click', () => this.onCameraSwitch?.());
+    listen(el.querySelector('.rh-tune-btn'), 'click', () => this.onTuneSpec?.());
+    listen(el.querySelector('.rh-touch-btn'), 'click', () => {
       this.forceTouch = !this.forceTouch;
       if (this.dom.touchPad) this.dom.touchPad.style.display = this.forceTouch ? 'flex' : 'none';
+    });
+    listen(this.dom.muteBtn, 'click', () => {
+      const muted = this.onToggleMute?.();
+      if (this.dom.muteBtn) this.dom.muteBtn.textContent = muted ? 'MUTED' : 'AUDIO';
     });
 
     el.querySelectorAll('[data-tk]').forEach((btn) => {
       const key = btn.getAttribute('data-tk');
       const down = (e) => { e.preventDefault(); this.touch[key] = true; btn.style.transform = 'scale(0.94)'; };
       const up = (e) => { e.preventDefault(); this.touch[key] = false; btn.style.transform = 'scale(1)'; };
-      bind(btn, 'pointerdown', down, { passive: false });
-      bind(btn, 'pointerup', up, { passive: false });
-      bind(btn, 'pointercancel', up, { passive: false });
-      bind(btn, 'pointerleave', up, { passive: false });
+      listen(btn, 'pointerdown', down);
+      listen(btn, 'pointerup', up);
+      listen(btn, 'pointercancel', up);
+      listen(btn, 'pointerleave', up);
     });
+  }
+
+  _setText(key, el, val) {
+    if (this._cache[key] !== val) {
+      this._cache[key] = val;
+      el.textContent = val;
+    }
   }
 
   setMinimapSpline(points = []) {
@@ -214,38 +240,86 @@ export class RacingHud {
   }
 
   update({
-    zone = '', stageLabel = '', posText = '1st', timeLeft = 0,
+    zone = '', stageLabel = '', posText = '1st / 5', gapText = 'P1 LEAD', timeLeft = 0,
     metaText = '', progress = 0, objectiveText = '',
     speedKmh = 0, rpmRatio = 0.2, gear = '1', nitro = 100, tokens = 0,
-    camName = 'CHASE', hp = 100, driftScore = 0, banner = '',
+    camName = 'CHASE', hp = 100, driftScore = 0, driftMult = 1,
+    countdownText = '', countdownColor = '#ffc94a', banner = '',
     playerXZ = null, rivalXZs = []
   } = {}) {
     if (!this.dom) return;
+
+    if (countdownText) {
+      this._setText('cd', this.dom.countdown, countdownText);
+      if (this._cache.cdc !== countdownColor) {
+        this._cache.cdc = countdownColor;
+        this.dom.countdown.style.color = countdownColor;
+      }
+      if (this.dom.countdown.style.display !== 'block') this.dom.countdown.style.display = 'block';
+    } else if (this.dom.countdown.style.display !== 'none') {
+      this.dom.countdown.style.display = 'none';
+    }
+
     if (banner) {
-      this.dom.banner.textContent = banner;
-      this.dom.banner.style.display = 'block';
+      this._setText('ban', this.dom.banner, banner);
+      if (this.dom.banner.style.display !== 'block') this.dom.banner.style.display = 'block';
     } else if (this.dom.banner.style.display !== 'none') {
       this.dom.banner.style.display = 'none';
     }
 
     const now = performance.now();
-    if (this._lastHudTs && now - this._lastHudTs < 48) return;
+    if (this._lastHudTs && now - this._lastHudTs < 75) return;
     this._lastHudTs = now;
 
-    this.dom.zone.textContent = zone;
-    this.dom.pos.textContent = posText;
-    this.dom.time.textContent = `${Math.max(0, timeLeft).toFixed(1)}s`;
-    this.dom.meta.textContent = metaText;
-    this.dom.stageTitle.textContent = stageLabel;
-    this.dom.progBar.style.width = `${Math.min(100, Math.max(0, progress * 100)).toFixed(1)}%`;
-    this.dom.obj.textContent = objectiveText;
-    this.dom.spd.textContent = `${Math.round(speedKmh)}`;
-    this.dom.gear.textContent = gear;
-    this.dom.rpmArc.setAttribute('stroke-dashoffset', (142 * (1 - Math.min(1, Math.max(0.05, rpmRatio)))).toFixed(1));
-    this.dom.rpmArc.setAttribute('stroke', rpmRatio > 0.85 ? '#f43f5e' : (rpmRatio > 0.6 ? '#ffc94a' : '#38bdf8'));
-    this.dom.driftPill.textContent = driftScore > 0 ? `DRIFT +${Math.round(driftScore)}` : `CAM: ${camName} • HP ${Math.round(hp)}%`;
-    this.dom.nitroBar.style.width = `${Math.min(100, Math.max(0, nitro)).toFixed(1)}%`;
-    this.dom.tokens.textContent = `TOKENS: ${tokens}`;
+    this._setText('zone', this.dom.zone, zone);
+    this._setText('pos', this.dom.pos, posText);
+    this._setText('gap', this.dom.gap, gapText);
+    this._setText('time', this.dom.time, `${Math.max(0, timeLeft).toFixed(1)}s`);
+    this._setText('meta', this.dom.meta, metaText);
+    this._setText('stageTitle', this.dom.stageTitle, stageLabel);
+    this._setText('obj', this.dom.obj, objectiveText);
+    this._setText('spd', this.dom.spd, `${Math.round(speedKmh)}`);
+    this._setText('gear', this.dom.gear, gear);
+    this._setText('tokens', this.dom.tokens, `TOKENS: ${tokens}`);
+
+    const progScale = Math.min(1, Math.max(0, progress)).toFixed(3);
+    if (this._cache.prog !== progScale) {
+      this._cache.prog = progScale;
+      this.dom.progBar.style.transform = `scaleX(${progScale})`;
+    }
+
+    const dashOff = (142 * (1 - Math.min(1, Math.max(0.05, rpmRatio)))).toFixed(1);
+    if (this._cache.dash !== dashOff) {
+      this._cache.dash = dashOff;
+      this.dom.rpmArc.setAttribute('stroke-dashoffset', dashOff);
+    }
+    const arcColor = rpmRatio > 0.85 ? '#f43f5e' : (rpmRatio > 0.6 ? '#ffc94a' : '#38bdf8');
+    if (this._cache.arcColor !== arcColor) {
+      this._cache.arcColor = arcColor;
+      this.dom.rpmArc.setAttribute('stroke', arcColor);
+    }
+
+    const driftTxt = driftScore > 2
+      ? `DRIFT +${Math.round(driftScore)} • x${driftMult.toFixed(1)}`
+      : `CAM: ${camName} • ${Math.round(hp)}%`;
+    this._setText('driftPill', this.dom.driftPill, driftTxt);
+
+    const hpScale = Math.min(1, Math.max(0, hp / 100)).toFixed(2);
+    if (this._cache.hpS !== hpScale) {
+      this._cache.hpS = hpScale;
+      this.dom.hpBar.style.transform = `scaleX(${hpScale})`;
+    }
+    const hpColor = hp > 60 ? '#32c46a' : (hp > 32 ? '#facc15' : '#ef4444');
+    if (this._cache.hpC !== hpColor) {
+      this._cache.hpC = hpColor;
+      this.dom.hpBar.style.background = hpColor;
+    }
+
+    const nitroScale = Math.min(1, Math.max(0, nitro / 100)).toFixed(3);
+    if (this._cache.nitro !== nitroScale) {
+      this._cache.nitro = nitroScale;
+      this.dom.nitroBar.style.transform = `scaleX(${nitroScale})`;
+    }
 
     if (this.showMinimap && playerXZ && this.dom.mapDots) {
       const svgNS = 'http://www.w3.org/2000/svg';
@@ -290,5 +364,7 @@ export class RacingHud {
     if (this.el?.parentElement) this.el.parentElement.removeChild(this.el);
     this.el = null;
     this.dom = null;
+    this._dotNodes = null;
+    this._cache = {};
   }
 }

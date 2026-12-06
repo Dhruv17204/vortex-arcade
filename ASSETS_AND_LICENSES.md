@@ -2,12 +2,14 @@
 
 All third-party 3D models and PBR textures bundled locally under `public/assets/cc0/` are released under **CC0 1.0 Universal (Public Domain Dedication)**, allowing commercial and non-commercial use without attribution requirement (documented here for provenance transparency).
 
-## 1. 3D Vehicle, City, Racing & Nature Models (.glb)
+## 1. 3D Vehicle, City, Racing & Nature Models (.glb) & Colormap Atlases
 - **Author / Source:** Kenney (`kenney.nl` / GitHub mirror `shorepine/kenney`)
 - **License:** CC0 1.0 Universal (Public Domain)
 - **Files Used:**
   - `public/assets/cc0/cars/`: `race-future.glb`, `race.glb`, `sedan-sports.glb`, `hatchback-sports.glb`, `suv-luxury.glb`, `taxi.glb`, `truck.glb`
+  - `public/assets/cc0/cars/Textures/colormap.png` (`3d/car/Textures/colormap.png` CC0 atlas referenced by all 7 vehicle `.glb` files)
   - `public/assets/cc0/city/`: `skyscraper-a.glb`, `skyscraper-b.glb`, `skyscraper-c.glb`, `skyscraper-d.glb`, `building-a.glb`, `bridge-pillar-wide.glb`, `light-curved.glb`
+  - `public/assets/cc0/city/Textures/colormap.png` (`3d/city-commercial/Textures/colormap.png` CC0 atlas referenced by all 7 city `.glb` files)
   - `public/assets/cc0/racing/`: `overhead.glb`, `grandStandCovered.glb`, `billboard.glb`, `lightPostModern.glb`, `bannerTowerGreen.glb`, `flagCheckers.glb`
   - `public/assets/cc0/nature/`: `tree_detailed.glb`, `tree_detailed_dark.glb`, `tree_detailed_fall.glb`, `tree_palm.glb`
 

@@ -74,6 +74,7 @@ export function createThreeContext(canvas, opts = {}) {
   scene.add(rim);
 
   // Procedural sky dome gradient sphere for atmospheric depth
+  let dome = null;
   if (opts.skyDome !== false) {
     const skyCanvas = document.createElement('canvas');
     skyCanvas.width = 64; skyCanvas.height = 128;
@@ -89,8 +90,8 @@ export function createThreeContext(canvas, opts = {}) {
       sctx.fillRect(0, 0, 64, 128);
       const skyTex = new THREE.CanvasTexture(skyCanvas);
       skyTex.colorSpace = THREE.SRGBColorSpace;
-      const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(opts.far ? opts.far * 0.45 : 220, 16, 12),
+      dome = new THREE.Mesh(
+        new THREE.SphereGeometry(opts.far ? opts.far * 0.88 : 260, 16, 12),
         new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, depthWrite: false, fog: false })
       );
       scene.add(dome);
@@ -183,6 +184,7 @@ export function createThreeContext(canvas, opts = {}) {
     camera,
     hemi,
     sun,
+    skyDome: dome,
     quality,
     composer,
     resize,
