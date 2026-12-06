@@ -113,12 +113,12 @@ const STAGE_BIOMES = [
 ];
 
 const RIVAL_MODELS = [
-  { variant: 'gt3', tint: 0xf97316, accent: 0xfacc15, rim: 0xfef3c7, name: 'Viper-X' },
+  { variant: 'prototype', tint: 0xf97316, accent: 0xfacc15, rim: 0xfef3c7, name: 'Viper-X' },
   { variant: 'coupe', tint: 0xe11d48, accent: 0xfda4af, rim: 0xf1f5f9, name: 'Kuro-GT' },
-  { variant: 'prototype', tint: 0x10b981, accent: 0x6ee7b7, rim: 0xe2e8f0, name: 'Apex-R' },
-  { variant: 'gt3', tint: 0x8b5cf6, accent: 0x38bdf8, rim: 0xe0f2fe, name: 'Nova-7' },
+  { variant: 'muscle', tint: 0x10b981, accent: 0x6ee7b7, rim: 0xe2e8f0, name: 'Apex-R' },
+  { variant: 'prototype', tint: 0x8b5cf6, accent: 0x38bdf8, rim: 0xe0f2fe, name: 'Nova-7' },
   { variant: 'coupe', tint: 0xeab308, accent: 0xffffff, rim: 0x475569, name: 'Solaris' },
-  { variant: 'prototype', tint: 0xef4444, accent: 0xfacc15, rim: 0xfde047, name: 'Syndicate King' }
+  { variant: 'muscle', tint: 0xef4444, accent: 0xfacc15, rim: 0xfde047, name: 'Syndicate King' }
 ];
 
 const TRAFFIC_MODELS = ['cars/taxi.glb', 'cars/suv-luxury.glb', 'cars/truck.glb', 'cars/sedan-sports.glb'];
@@ -257,7 +257,21 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     this.camModeIdx = 0;
     this.camPos = new THREE.Vector3(0, 4, 16);
     this.camLook = new THREE.Vector3(0, 1.4, -20);
+    this._v1 = new THREE.Vector3();
+    this._v2 = new THREE.Vector3();
+    this._v3 = new THREE.Vector3();
+    this._pWorld = new THREE.Vector3();
+    this._desCam = new THREE.Vector3();
+    this._desLook = new THREE.Vector3();
     this.shake = 0;
+
+    // Pre-compile WebGL shaders once roadside scenery finishes async GLB attachment to prevent 1% low spikes
+    if (this.roadEnv?.readyPromise) {
+      this.roadEnv.readyPromise.then(() => {
+        if (!this.ctx3d || this.ended) return;
+        try { this.ctx3d.renderer.compile(scene, camera); } catch (_) {}
+      });
+    }
     this.wheelSpin = 0;
     this.tokensCollected = 0;
     this.nearMisses = 0;
@@ -423,9 +437,9 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     }
     for (const tr of this.traffic) {
       const ts = this.spline.sampleAt(tr.s);
-      const tw = ts.pos.clone().addScaledVector(ts.right, tr.lat);
+      const tw = this._v1.copy(ts.pos).addScaledVector(ts.right, tr.lat);
       tr.container.position.copy(tw);
-      tr.container.lookAt(tw.clone().add(ts.tangent));
+      tr.container.lookAt(this._v2.copy(tw).add(ts.tangent));
     }
   }
 
@@ -615,12 +629,12 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       this.driftScore = Math.max(0, this.driftScore - 180 * dt);
     }
 
-    // Paint Spline Tyre Skidmarks during drift or hard braking
+    // Paint Spline Tyre Skidmarks during drift or hard braking (zero per-frame Vector3 allocations)
     const carSample = this.spline.sampleAt(this.s);
-    const pWorld = carSample.pos.clone().addScaledVector(carSample.right, this.lat);
+    const pWorld = this._pWorld.copy(carSample.pos).addScaledVector(carSample.right, this.lat);
     if ((isSliding || (brake && this.speed > 28)) && this.s - this.lastSkidS > 0.85) {
       this.lastSkidS = this.s;
-      const rearCenter = pWorld.clone().addScaledVector(carSample.tangent, -1.6);
+      const rearCenter = this._v1.copy(pWorld).addScaledVector(carSample.tangent, -1.6);
       this.skids?.stampPair(rearCenter, carSample.tangent, carSample.right, 0.82, 1.15, 0.24);
     }
 
@@ -642,7 +656,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     // Update Player 3D Transform + Suspension + Cockpit/Exterior Rig
     const camMode = CAM_MODES[this.camModeIdx];
     this.playerContainer.position.copy(pWorld);
-    this.playerContainer.lookAt(pWorld.clone().add(carSample.tangent));
+    this.playerContainer.lookAt(this._v1.copy(pWorld).add(carSample.tangent));
     if (this.playerRig) {
       animateVehicleRig(this.playerRig, {
         wheelSpin: this.wheelSpin,
@@ -738,9 +752,9 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       }
 
       const rsPos = this.spline.sampleAt(r.s);
-      const rw = rsPos.pos.clone().addScaledVector(rsPos.right, r.lat);
+      const rw = this._v1.copy(rsPos.pos).addScaledVector(rsPos.right, r.lat);
       r.container.position.copy(rw);
-      r.container.lookAt(rw.clone().add(rsPos.tangent));
+      r.container.lookAt(this._v2.copy(rw).add(rsPos.tangent));
       if (r.rig) {
         animateVehicleRig(r.rig, {
           wheelSpin: r.spin,
@@ -773,9 +787,9 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       if (!tr.container.visible) continue;
 
       const ts = this.spline.sampleAt(tr.s);
-      const tw = ts.pos.clone().addScaledVector(ts.right, tr.lat);
+      const tw = this._v1.copy(ts.pos).addScaledVector(ts.right, tr.lat);
       tr.container.position.copy(tw);
-      tr.container.lookAt(tw.clone().add(ts.tangent));
+      tr.container.lookAt(this._v2.copy(tw).add(ts.tangent));
       if (tr.rig) animateVehicleRig(tr.rig, { wheelSpin: tr.spin });
 
       if (!inCountdown) {
@@ -824,27 +838,28 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     cam.fov += (targetFov - cam.fov) * Math.min(1, dt * 6);
     cam.updateProjectionMatrix();
 
-    let desiredCam, desiredLook;
+    const desiredCam = this._desCam;
+    const desiredLook = this._desLook;
     if (camMode === 'COCKPIT') {
-      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, 0.06).add(new THREE.Vector3(0, 1.18, 0));
-      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 36).addScaledVector(carSample.right, -this.driftAngle * 6).add(new THREE.Vector3(0, 1.07, 0));
+      desiredCam.copy(pWorld).addScaledVector(carSample.tangent, 0.05).y += 1.18;
+      desiredLook.copy(pWorld).addScaledVector(carSample.tangent, 38).addScaledVector(carSample.right, -this.driftAngle * 6).y += 1.08;
     } else if (camMode === 'BUMPER') {
-      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, 2.35).add(new THREE.Vector3(0, 0.62, 0));
-      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 42).add(new THREE.Vector3(0, 0.68, 0));
+      desiredCam.copy(pWorld).addScaledVector(carSample.tangent, 2.35).y += 0.62;
+      desiredLook.copy(pWorld).addScaledVector(carSample.tangent, 42).y += 0.68;
     } else if (camMode === 'HOOD') {
-      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, 1.4).add(new THREE.Vector3(0, 1.18, 0));
-      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 40).add(new THREE.Vector3(0, 1.0, 0));
+      desiredCam.copy(pWorld).addScaledVector(carSample.tangent, 1.4).y += 1.18;
+      desiredLook.copy(pWorld).addScaledVector(carSample.tangent, 40).y += 1.0;
     } else if (camMode === 'FAR') {
-      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, -10.4).add(new THREE.Vector3(0, 4.1, 0));
-      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 24).add(new THREE.Vector3(0, 1.3, 0));
+      desiredCam.copy(pWorld).addScaledVector(carSample.tangent, -10.4).y += 4.1;
+      desiredLook.copy(pWorld).addScaledVector(carSample.tangent, 24).y += 1.3;
     } else if (camMode === 'SWIVEL') {
       const swivelLat = -this.driftAngle * 4.8 - steer * 1.1;
-      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, -6.4).addScaledVector(carSample.right, swivelLat).add(new THREE.Vector3(0, 2.4, 0));
-      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 22).addScaledVector(carSample.right, steer * 1.4).add(new THREE.Vector3(0, 1.1, 0));
+      desiredCam.copy(pWorld).addScaledVector(carSample.tangent, -6.4).addScaledVector(carSample.right, swivelLat).y += 2.4;
+      desiredLook.copy(pWorld).addScaledVector(carSample.tangent, 22).addScaledVector(carSample.right, steer * 1.4).y += 1.1;
     } else {
       // Flagship Hero CHASE (~6.2m back, ~2.3m height)
-      desiredCam = pWorld.clone().addScaledVector(carSample.tangent, -6.2).add(new THREE.Vector3(0, 2.3, 0));
-      desiredLook = pWorld.clone().addScaledVector(carSample.tangent, 22).add(new THREE.Vector3(0, 1.12, 0));
+      desiredCam.copy(pWorld).addScaledVector(carSample.tangent, -6.2).y += 2.3;
+      desiredLook.copy(pWorld).addScaledVector(carSample.tangent, 22).y += 1.12;
     }
 
     const immediateCam = camMode === 'COCKPIT' || camMode === 'BUMPER' || camMode === 'HOOD';

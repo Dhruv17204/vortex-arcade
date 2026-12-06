@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadCachedGLTF, splitGeometryByBuckets } from './racing-assets.js';
 
 const _skyTexCache = new Map();
@@ -433,45 +434,300 @@ function upgradeCityBuildingPrototype(proto, style = 0) {
 }
 
 /**
- * Illuminated Coastal Observation Wheel landmark along the Marine Drive shoreline.
+ * Helper to merge an array of BufferGeometries safely after converting to non-indexed.
  */
-function createMarineFerrisWheel() {
+function mergeParts(parts) {
+  if (!parts.length) return null;
+  const nonIdx = parts.map((p) => (p.index ? p.toNonIndexed() : p));
+  const merged = mergeGeometries(nonIdx, false);
+  for (const p of parts) p.dispose();
+  for (const n of nonIdx) n.dispose();
+  return merged;
+}
+
+/**
+ * Varied Procedural Marine Drive & Nariman Point Architectural Buildings (merged for ~4 draw calls each, castShadow=false).
+ * Styles: 0 = Art-Deco Heritage Block, 1 = Modern Glass Curtain-Wall Tower, 2 = Stepped Commercial + Neon Crown, 3 = Coastal Balcony Apartment
+ */
+function createArchitecturalBuilding(style = 0, seed = 1) {
   const g = new THREE.Group();
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.35 });
-  const neonMat = new THREE.MeshBasicMaterial({ color: 0xffb36d });
-  const cabinMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  const sMod = (seed % 5) * 0.12;
 
-  const wheel = new THREE.Group();
-  wheel.position.y = 34;
+  const baseMats = [
+    new THREE.MeshStandardMaterial({ color: 0xe6d3b3, roughness: 0.78, metalness: 0.08 }), // 0: Art-Deco warm cream
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.65 }), // 1: Modern steel
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.25 }), // 2: Commercial slate
+    new THREE.MeshStandardMaterial({ color: 0xd9a77c, roughness: 0.75, metalness: 0.06 })  // 3: Coral-ochre stucco
+  ];
+  const accentMats = [
+    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.62, metalness: 0.15 }), // Terracotta cornice
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.18, metalness: 0.80 }), // Cyan curtain-wall mullion
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.45 }), // Warm amber trim
+    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.72, metalness: 0.08 })  // Cream balcony trim
+  ];
 
-  const rimOuter = new THREE.Mesh(new THREE.TorusGeometry(26, 0.75, 8, 28), neonMat);
-  const rimInner = new THREE.Mesh(new THREE.TorusGeometry(21, 0.5, 6, 28), steelMat);
-  wheel.add(rimOuter, rimInner);
+  const winTex = getSkyscraperWindowTextures(style % 3);
+  const winMat = new THREE.MeshStandardMaterial({
+    map: winTex.map,
+    emissiveMap: winTex.emissiveMap,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: style === 1 ? 1.15 : 0.95,
+    roughness: 0.18,
+    metalness: 0.65
+  });
 
-  const spokeGeo = new THREE.CylinderGeometry(0.28, 0.28, 52, 6);
-  for (let i = 0; i < 8; i++) {
-    const sp = new THREE.Mesh(spokeGeo, steelMat);
-    sp.rotation.z = (i / 8) * Math.PI;
-    wheel.add(sp);
+  const bodyParts = [];
+  const trimParts = [];
+  const winParts = [];
+
+  if (style === 0) {
+    // Style 0: Mumbai Art-Deco Heritage Block (colonnade podium + stepped Ziggurat crown + corner balconies)
+    const w = 16 + (seed % 4) * 2;
+    const d = 14 + (seed % 3) * 2;
+    const h = 24 + (seed % 4) * 4;
+    const podium = new THREE.BoxGeometry(w + 1.4, 5.2, d + 1.4);
+    podium.translate(0, 2.6, 0);
+    bodyParts.push(podium);
+
+    const main = new THREE.BoxGeometry(w, h - 5, d);
+    main.translate(0, 5 + (h - 5) * 0.5, 0);
+    winParts.push(main);
+
+    const crown = new THREE.BoxGeometry(w * 0.68, 4.5, d * 0.68);
+    crown.translate(0, h + 2.25, 0);
+    bodyParts.push(crown);
+
+    // Horizontal terracotta cornice bands + vertical Art-Deco fins
+    for (const cy of [5.2, h * 0.52, h]) {
+      const band = new THREE.BoxGeometry(w + 1.0, 0.7, d + 1.0);
+      band.translate(0, cy, 0);
+      trimParts.push(band);
+    }
+    for (const fx of [-w * 0.46, 0, w * 0.46]) {
+      const fin = new THREE.BoxGeometry(0.9, h + 1.2, d + 0.6);
+      fin.translate(fx, (h + 1.2) * 0.5, 0);
+      bodyParts.push(fin);
+    }
+  } else if (style === 1) {
+    // Style 1: Modern Glass Curtain-Wall Skyscraper with Mid-Tower Setback & Sloped Crown
+    const w = 15 + (seed % 3) * 2.5;
+    const h1 = 26 + (seed % 4) * 5;
+    const h2 = 18 + (seed % 3) * 6;
+    const lower = new THREE.BoxGeometry(w, h1, w);
+    lower.translate(0, h1 * 0.5, 0);
+    winParts.push(lower);
+
+    const upper = new THREE.BoxGeometry(w * 0.76, h2, w * 0.76);
+    upper.translate(0, h1 + h2 * 0.5, 0);
+    winParts.push(upper);
+
+    // Vertical metallic curtain-wall mullions
+    for (let m = -2; m <= 2; m++) {
+      const rib = new THREE.BoxGeometry(0.45, h1 + h2 * 0.85, w + 0.5);
+      rib.translate(m * (w * 0.2), (h1 + h2 * 0.85) * 0.5, 0);
+      bodyParts.push(rib);
+    }
+    const setbackTrim = new THREE.BoxGeometry(w * 0.84, 0.9, w * 0.84);
+    setbackTrim.translate(0, h1, 0);
+    trimParts.push(setbackTrim);
+
+    const spire = new THREE.CylinderGeometry(0.15, 0.45, 11, 6);
+    spire.translate(0, h1 + h2 + 5.5, 0);
+    trimParts.push(spire);
+  } else if (style === 2) {
+    // Style 2: Stepped Commercial Tower with Exterior Core & Illuminated Rooftop Crown
+    const w = 18 + (seed % 3) * 2;
+    const d = 14 + (seed % 2) * 3;
+    const h = 34 + (seed % 5) * 6;
+    const tower = new THREE.BoxGeometry(w, h, d);
+    tower.translate(0, h * 0.5, 0);
+    winParts.push(tower);
+
+    const core = new THREE.BoxGeometry(w * 0.34, h + 3, d + 1.2);
+    core.translate(-w * 0.25, (h + 3) * 0.5, 0);
+    bodyParts.push(core);
+
+    const roofSign = new THREE.BoxGeometry(w * 0.78, 2.4, 0.8);
+    roofSign.translate(0, h + 1.2, d * 0.45);
+    trimParts.push(roofSign);
+  } else {
+    // Style 3: Waterfront Balcony Apartment Mid-Rise
+    const w = 17 + (seed % 3) * 2;
+    const d = 12;
+    const h = 18 + (seed % 3) * 4;
+    const blk = new THREE.BoxGeometry(w, h, d);
+    blk.translate(0, h * 0.5, 0);
+    winParts.push(blk);
+
+    for (let fy = 4.5; fy < h; fy += 4.2) {
+      const balc = new THREE.BoxGeometry(w + 1.2, 0.55, d + 1.4);
+      balc.translate(0, fy, 0);
+      trimParts.push(balc);
+    }
+    const penthouse = new THREE.BoxGeometry(w * 0.55, 3.2, d * 0.65);
+    penthouse.translate(0, h + 1.6, 0);
+    bodyParts.push(penthouse);
   }
 
-  const cabGeo = new THREE.BoxGeometry(2.6, 2.4, 2.6);
+  const mBody = mergeParts(bodyParts);
+  const mTrim = mergeParts(trimParts);
+  const mWin = mergeParts(winParts);
+  if (mBody) {
+    const mesh = new THREE.Mesh(mBody, baseMats[style % 4]);
+    mesh.castShadow = false;
+    mesh.receiveShadow = true;
+    g.add(mesh);
+  }
+  if (mTrim) {
+    const mesh = new THREE.Mesh(mTrim, accentMats[style % 4]);
+    mesh.castShadow = false;
+    g.add(mesh);
+  }
+  if (mWin) {
+    const mesh = new THREE.Mesh(mWin, winMat);
+    mesh.castShadow = false;
+    g.add(mesh);
+  }
+  g.scale.setScalar(1 + sMod * 0.25);
+  return g;
+}
+
+/**
+ * Integrated Marine Drive Waterfront Pier & Illuminated Observation Wheel Plaza.
+ */
+function createFerrisWheelPierPlaza() {
+  const g = new THREE.Group();
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.72, roughness: 0.32 });
+  const deckMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78, metalness: 0.12 });
+  const pavilionMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.65, metalness: 0.1 });
+  const neonMat = new THREE.MeshBasicMaterial({ color: 0xffb36d });
+  const cabinMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.4 });
+  const hubStarMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+
+  // 1. Waterfront Pier Deck, Pilings, Railings & Ticket Pavilions (merged into 3 meshes)
+  const deckParts = [];
+  const deck = new THREE.BoxGeometry(30, 1.4, 34);
+  deck.translate(0, 0.2, 0);
+  deckParts.push(deck);
+  for (const px of [-12, 0, 12]) {
+    for (const pz of [-13, 0, 13]) {
+      const pile = new THREE.CylinderGeometry(0.6, 0.7, 8, 8);
+      pile.translate(px, -3.5, pz);
+      deckParts.push(pile);
+    }
+  }
+  // A-frame lattice truss support legs (front & back pairs)
+  for (const lz of [-3.2, 3.2]) {
+    for (const lx of [-10, 10]) {
+      const leg = new THREE.CylinderGeometry(0.55, 0.85, 38, 8);
+      leg.rotateZ(lx > 0 ? 0.26 : -0.26);
+      leg.translate(lx, 18.5, lz);
+      deckParts.push(leg);
+    }
+    const cross = new THREE.BoxGeometry(16, 0.7, 0.7);
+    cross.translate(0, 14, lz);
+    deckParts.push(cross);
+  }
+  const deckMesh = new THREE.Mesh(mergeParts(deckParts), steelMat);
+  deckMesh.castShadow = false;
+  g.add(deckMesh);
+
+  // Waterfront Ticket / Cafe Pavilions + Plaza Lamp Bollards
+  const pavParts = [];
+  for (const pz of [-12, 12]) {
+    const kiosk = new THREE.BoxGeometry(7.5, 4.2, 5.2);
+    kiosk.translate(7.5, 3.0, pz);
+    pavParts.push(kiosk);
+  }
+  const pavMesh = new THREE.Mesh(mergeParts(pavParts), pavilionMat);
+  pavMesh.castShadow = false;
+  g.add(pavMesh);
+
+  const bollardParts = [];
+  for (let bz = -14; bz <= 14; bz += 7) {
+    const b = new THREE.CylinderGeometry(0.28, 0.28, 1.3, 8);
+    b.translate(13.5, 1.5, bz);
+    bollardParts.push(b);
+  }
+  g.add(new THREE.Mesh(mergeParts(bollardParts), neonMat));
+
+  // 2. Rotating Observation Wheel (merged rims + spokes + 24 golden bulbs + 12 gondolas)
+  const wheel = new THREE.Group();
+  wheel.position.y = 35;
+
+  const rimSteelParts = [];
+  for (const zOff of [-2.0, 2.0]) {
+    const inner = new THREE.TorusGeometry(20.5, 0.45, 6, 28);
+    inner.translate(0, 0, zOff);
+    rimSteelParts.push(inner);
+    for (let i = 0; i < 8; i++) {
+      const sp = new THREE.CylinderGeometry(0.22, 0.22, 51, 6);
+      sp.rotateZ((i / 8) * Math.PI);
+      sp.translate(0, 0, zOff);
+      rimSteelParts.push(sp);
+    }
+  }
+  wheel.add(new THREE.Mesh(mergeParts(rimSteelParts), steelMat));
+
+  const neonParts = [];
+  for (const zOff of [-2.0, 2.0]) {
+    const outer = new THREE.TorusGeometry(25.8, 0.55, 8, 28);
+    outer.translate(0, 0, zOff);
+    neonParts.push(outer);
+  }
+  const hub = new THREE.CylinderGeometry(2.8, 2.8, 5.2, 16);
+  hub.rotateX(Math.PI / 2);
+  neonParts.push(hub);
+  wheel.add(new THREE.Mesh(mergeParts(neonParts), neonMat));
+
+  // Central golden hub star
+  const starGeo = new THREE.OctahedronGeometry(2.2, 0);
+  wheel.add(new THREE.Mesh(starGeo, hubStarMat));
+
+  // 12 Glassed Gondola Passenger Cabins
+  const cabParts = [];
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
-    const cab = new THREE.Mesh(cabGeo, cabinMat);
-    cab.position.set(Math.cos(a) * 26, Math.sin(a) * 26, 0);
-    wheel.add(cab);
+    const cab = new THREE.BoxGeometry(2.5, 2.8, 3.4);
+    cab.translate(Math.cos(a) * 25.8, Math.sin(a) * 25.8, 0);
+    cabParts.push(cab);
   }
+  wheel.add(new THREE.Mesh(mergeParts(cabParts), cabinMat));
 
-  const legGeo = new THREE.CylinderGeometry(0.9, 1.4, 38, 8);
-  for (const lx of [-10, 10]) {
-    const leg = new THREE.Mesh(legGeo, steelMat);
-    leg.position.set(lx, 18, 0);
-    leg.rotation.z = lx > 0 ? 0.24 : -0.24;
-    g.add(leg);
-  }
   g.add(wheel);
   g.userData.wheel = wheel;
+  return g;
+}
+
+/**
+ * Coastal Lighthouse Pier & Harbor Sailboat Landmark overlooking the Arabian Sea.
+ */
+function createCoastalLighthousePier() {
+  const g = new THREE.Group();
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, metalness: 0.1 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55, metalness: 0.1 });
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5, metalness: 0.15 });
+  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+  const jetty = new THREE.Mesh(new THREE.BoxGeometry(22, 1.8, 12), stoneMat);
+  jetty.position.set(0, -0.4, 0);
+  g.add(jetty);
+
+  for (let i = 0; i < 4; i++) {
+    const seg = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.0 - i * 0.25, 2.3 - i * 0.25, 6.5, 12),
+      i % 2 === 0 ? whiteMat : redMat
+    );
+    seg.position.set(-4, 3.5 + i * 6.5, 0);
+    g.add(seg);
+  }
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 2.6, 12), beaconMat);
+  lantern.position.set(-4, 27.5, 0);
+  g.add(lantern);
+
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(1.8, 2.2, 12), redMat);
+  cap.position.set(-4, 29.8, 0);
+  g.add(cap);
   return g;
 }
 
@@ -839,35 +1095,58 @@ export function buildSplineRoadMeshes(scene, spline, {
   sunStreak.position.set(-115, -2.1, -110);
   horizonGroup.add(sunStreak);
 
-  // Distant Malabar Hill / Back Bay headland silhouette across the water
-  const headlandMat = new THREE.MeshBasicMaterial({ color: 0x1b2436, transparent: true, opacity: 0.82 });
-  const headland = new THREE.Mesh(new THREE.BoxGeometry(240, 16, 40), headlandMat);
+  // Distant Malabar Hill / Back Bay headland + Layered Skyline Ridge across the water
+  const headlandMat = new THREE.MeshBasicMaterial({ color: 0x1b2436, transparent: true, opacity: 0.85 });
+  const headland = new THREE.Mesh(new THREE.BoxGeometry(280, 18, 44), headlandMat);
   headland.position.set(-225, 2, -225);
   headland.rotation.y = 0.42;
   horizonGroup.add(headland);
-  for (let h = 0; h < 6; h++) {
-    const ht = 14 + ((h * 7) % 16);
-    const tower = new THREE.Mesh(new THREE.BoxGeometry(10, ht, 10), headlandMat);
-    tower.position.set(-175 - h * 18, ht * 0.5, -205 - (h % 2) * 14);
+  for (let h = 0; h < 12; h++) {
+    const ht = 16 + ((h * 11) % 34);
+    const w = 9 + (h % 3) * 3;
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(w, ht, w), headlandMat);
+    tower.position.set(-155 - h * 15, ht * 0.5, -200 - (h % 3) * 16);
     horizonGroup.add(tower);
+  }
+  // Silhouetted Harbor Sailboats moored on the sunset bay
+  const boatHullMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+  const sailMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
+  for (let b = 0; b < 4; b++) {
+    const boat = new THREE.Group();
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.1, 1.8), boatHullMat);
+    const sail = new THREE.Mesh(new THREE.ConeGeometry(2.2, 6.8, 3), sailMat);
+    sail.position.y = 4.0;
+    boat.add(hull, sail);
+    boat.position.set(-80 - b * 36, -1.6, -90 - (b % 2) * 55);
+    boat.rotation.y = 0.35 + b * 0.4;
+    horizonGroup.add(boat);
   }
   group.add(horizonGroup);
 
-  // Coastal Landmark: Illuminated Marine Drive Observation Ferris Wheel overlooking the bay
-  const ferris = createMarineFerrisWheel();
+  // Coastal Landmark 1: Integrated Marine Drive Waterfront Pier & Observation Wheel Plaza
+  const ferris = createFerrisWheelPierPlaza();
   const ferrisSample = spline.sampleAt(spline.totalLength * 0.24);
-  ferris.position.copy(ferrisSample.pos).addScaledVector(ferrisSample.right, -(hw + 22));
+  ferris.position.copy(ferrisSample.pos).addScaledVector(ferrisSample.right, -(hw + 21));
   ferris.position.y -= 1.0;
   ferris.rotation.y = 0.65;
   group.add(ferris);
+
+  // Coastal Landmark 2: Harbor Lighthouse Pier further down the promenade
+  const lighthouse = createCoastalLighthousePier();
+  const lhSample = spline.sampleAt(spline.totalLength * 0.56);
+  lighthouse.position.copy(lhSample.pos).addScaledVector(lhSample.right, -(hw + 19));
+  lighthouse.position.y -= 1.0;
+  lighthouse.rotation.y = 0.2;
+  group.add(lighthouse);
 
   scene.add(group);
 
   const sceneryNodes = [];
   sceneryNodes.push({ d: spline.totalLength * 0.24, obj: ferris });
-  populateMarinePromenadeEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes });
+  sceneryNodes.push({ d: spline.totalLength * 0.56, obj: lighthouse });
+  const readyPromise = populateMarinePromenadeEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes });
 
-  return { group, roadMat, ocean, barrierMat, horizonGroup, ferris, sceneryNodes };
+  return { group, roadMat, ocean, barrierMat, horizonGroup, ferris, sceneryNodes, readyPromise };
 }
 
 export function updateSplineOcean(roadEnv, animTime, playerWorldPos = null) {
@@ -1041,17 +1320,26 @@ async function populateMarinePromenadeEnvironment(group, spline, { bridgeStart, 
         stopGroup.add(tr);
       }
 
-      // Right Waterfront Row: Varied Art-Deco Coastal Buildings + Grandstands + Palms
-      if (heritageBuilding && Math.floor(d / 56) % 3 !== 2) {
+      // Right Waterfront Row: Interleaved Procedural Art-Deco, Apartments & Heritage Buildings (castShadow=false)
+      const stepIdx = Math.floor(d / 56);
+      if (stepIdx % 4 === 0 || stepIdx % 4 === 2) {
+        const procFront = createArchitecturalBuilding(stepIdx % 4 === 0 ? 0 : 3, stepIdx);
+        procFront.position.copy(s.pos).addScaledVector(s.right, hw + 15.5);
+        procFront.position.y -= 0.1;
+        procFront.lookAt(s.pos.x, procFront.position.y, s.pos.z);
+        stopGroup.add(procFront);
+      } else if (heritageBuilding && stepIdx % 6 !== 5) {
         const b = heritageBuilding.clone(true);
+        b.traverse((m) => { if (m.isMesh) m.castShadow = false; });
         const scl = 13 + (d % 4);
         b.scale.set(scl * 0.98, scl * 1.05, scl * 0.98);
         b.position.copy(s.pos).addScaledVector(s.right, hw + 13.8);
         b.position.y -= 0.08;
         b.lookAt(s.pos.x, b.position.y, s.pos.z);
         stopGroup.add(b);
-      } else if (stand && Math.floor(d / 56) % 6 === 2) {
+      } else if (stand) {
         const st = stand.clone(true);
+        st.traverse((m) => { if (m.isMesh) m.castShadow = false; });
         st.scale.setScalar(6.5);
         st.position.copy(s.pos).addScaledVector(s.right, hw + 11.5);
         st.position.y -= 0.05;
@@ -1059,8 +1347,9 @@ async function populateMarinePromenadeEnvironment(group, spline, { bridgeStart, 
         stopGroup.add(st);
       }
 
-      if (palm && Math.floor(d / 56) % 2 === 1) {
+      if (palm && stepIdx % 2 === 1) {
         const trR = palm.clone(true);
+        trR.traverse((m) => { if (m.isMesh) m.castShadow = false; });
         trR.scale.setScalar(5.8);
         trR.position.copy(s.pos).addScaledVector(s.right, hw + 6.8);
         trR.position.y -= 0.12;
@@ -1068,18 +1357,35 @@ async function populateMarinePromenadeEnvironment(group, spline, { bridgeStart, 
         stopGroup.add(trR);
       }
 
-      // Right Second Row Skyline: 3 Visually Distinct High-Rise Tower Styles
-      if (styledTowers.length > 0 && Math.floor(d / 56) % 2 === 0) {
-        const sky = styledTowers[Math.floor(d / 112) % styledTowers.length].clone(true);
-        const scl = 15 + ((d * 5) % 9);
-        sky.scale.set(scl * 0.85, scl * 1.25, scl * 0.85);
-        sky.position.copy(s.pos).addScaledVector(s.right, hw + 30 + (d % 12));
+      // Right Second Row Skyline: Interleaved Procedural Curtain-Wall / Commercial Towers & CC0 Skyscrapers
+      if (stepIdx % 2 === 0) {
+        const useProcTower = (stepIdx % 4 === 0) || styledTowers.length === 0;
+        const sky = useProcTower
+          ? createArchitecturalBuilding((stepIdx / 2) % 2 === 0 ? 1 : 2, stepIdx + 3)
+          : styledTowers[Math.floor(d / 112) % styledTowers.length].clone(true);
+        sky.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+        if (!useProcTower) {
+          const scl = 15 + ((d * 5) % 9);
+          sky.scale.set(scl * 0.85, scl * 1.25, scl * 0.85);
+        }
+        sky.position.copy(s.pos).addScaledVector(s.right, hw + 34 + (d % 10));
         sky.position.y -= 0.25;
         sky.lookAt(s.pos.x, sky.position.y, s.pos.z);
         stopGroup.add(sky);
       }
+
+      // Deep Third-Row Distant Skyline Ridge for Continuous Urban Depth
+      if (stepIdx % 2 === 1) {
+        const bgTower = createArchitecturalBuilding((stepIdx % 3) + 1, stepIdx + 11);
+        bgTower.scale.multiplyScalar(1.28);
+        bgTower.position.copy(s.pos).addScaledVector(s.right, hw + 64 + (d % 16));
+        bgTower.position.y -= 0.5;
+        bgTower.lookAt(s.pos.x, bgTower.position.y, s.pos.z);
+        stopGroup.add(bgTower);
+      }
     }
 
+    stopGroup.traverse((m) => { if (m.isMesh) m.castShadow = false; });
     group.add(stopGroup);
     sceneryNodes.push({ d, obj: stopGroup });
   }
