@@ -1382,11 +1382,103 @@ function createMonsoonCargoShip(seed = 0) {
   return g;
 }
 
+let _expresswayAsphaltCache = null;
+
+function getExpresswayAsphaltMaps() {
+  if (_expresswayAsphaltCache) return _expresswayAsphaltCache;
+  const W = 512;
+  const H = 512;
+
+  const colCanvas = document.createElement('canvas');
+  colCanvas.width = W;
+  colCanvas.height = H;
+  const c = colCanvas.getContext('2d');
+
+  const rghCanvas = document.createElement('canvas');
+  rghCanvas.width = W;
+  rghCanvas.height = H;
+  const rc = rghCanvas.getContext('2d');
+
+  if (c && rc) {
+    c.fillStyle = '#111520';
+    c.fillRect(0, 0, W, H);
+    rc.fillStyle = 'rgb(148,148,148)';
+    rc.fillRect(0, 0, W, H);
+
+    for (const lx of [0.16, 0.38, 0.62, 0.84]) {
+      const gx = lx * W;
+      const g = c.createLinearGradient(gx - 30, 0, gx + 30, 0);
+      g.addColorStop(0, 'rgba(6,8,14,0)');
+      g.addColorStop(0.5, 'rgba(6,8,14,0.34)');
+      g.addColorStop(1, 'rgba(6,8,14,0)');
+      c.fillStyle = g;
+      c.fillRect(gx - 30, 0, 60, H);
+    }
+
+    let seed = 7919;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let i = 0; i < 9500; i++) {
+      const x = rand() * W;
+      const y = rand() * H;
+      const v = Math.floor(14 + rand() * 20);
+      c.fillStyle = `rgb(${v},${v + 3},${v + 10})`;
+      c.fillRect(x, y, 2, 2);
+    }
+
+    c.fillStyle = '#f59e0b';
+    c.fillRect(10, 0, 10, H);
+    c.fillRect(W - 20, 0, 10, H);
+
+    c.fillStyle = '#f8fafc';
+    for (let y = 14; y < H; y += 72) {
+      c.fillRect(W * 0.27 - 3, y, 6, 36);
+      c.fillRect(W * 0.73 - 3, y, 6, 36);
+    }
+    c.fillStyle = '#38bdf8';
+    for (let y = 0; y < H; y += 64) {
+      c.fillRect(W * 0.5 - 3, y + 6, 6, 34);
+    }
+  }
+
+  const map = new THREE.CanvasTexture(colCanvas);
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(1, 130);
+  map.anisotropy = 8;
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  const roughnessMap = new THREE.CanvasTexture(rghCanvas);
+  roughnessMap.wrapS = THREE.RepeatWrapping;
+  roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.repeat.set(1, 130);
+  roughnessMap.anisotropy = 4;
+  roughnessMap.colorSpace = THREE.NoColorSpace;
+
+  _expresswayAsphaltCache = { map, roughnessMap };
+  return _expresswayAsphaltCache;
+}
+
 export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
   const numPts = 32;
   const pts = [];
   const seed = stageIndex * 1.37;
   const actIdx = Math.floor((Math.max(1, stageIndex) - 1) / 5);
+
+  if (actIdx >= 5) {
+    // Act VI: Mumbai Expressway & Grand Syndicate Finale - sweeping Ghat S-curves & +22m Twin-Viaduct Skyway
+    let z = 0;
+    const stepZ = totalLength / (numPts - 1);
+    for (let i = 0; i < numPts; i++) {
+      const t = i / (numPts - 1);
+      const env = Math.sin(t * Math.PI);
+      const x = env * (Math.sin(t * Math.PI * 2.4 + seed * 0.45) * 74 + Math.cos(t * Math.PI * 4.8) * 18);
+      const skyway = Math.exp(-Math.pow((t - 0.41) / 0.13, 2)) * 22;
+      const ghatDip = -Math.exp(-Math.pow((t - 0.72) / 0.08, 2)) * 3.0;
+      pts.push(new THREE.Vector3(x, Math.max(-2.5, skyway + ghatDip), z));
+      z -= stepZ;
+    }
+    return pts;
+  }
 
   if (actIdx === 4) {
     // Act V: Monsoon Harbor Tempest - slick breakwater causeway, sweeping harbor curves & +14m canal bridge
@@ -1432,6 +1524,39 @@ export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
       z -= stepZ;
     }
     return pts;
+  }
+
+  if (actIdx >= 5) {
+    // Act VI: Mumbai Expressway & Grand Syndicate Finale — Sahyadri Basalt Cliffs, Twin-Viaduct Skyway & Twilight Skyline
+    group.add(makeSideRibbon(-hw - 0.6, -hw - 7.5, -0.02, 0.06, 0x1e2433, 0.68));
+    group.add(makeSideRibbon(hw + 0.6, hw + 7.5, -0.02, 0.06, 0x1e2433, 0.68));
+    group.add(makeSideRibbon(-hw - 7.5, -hw - 190, 0.06, 26.0, 0x141724, 0.92));
+    group.add(makeSideRibbon(hw + 7.5, hw + 190, 0.06, -16.0, 0x0b1020, 0.90));
+
+    const horizonGroup = new THREE.Group();
+    const skyColors = [0x1e1b4b, 0x312e81, 0x1e293b];
+    for (let b = 0; b < 24; b++) {
+      const bw = 18 + (b % 4) * 9;
+      const bh = 55 + ((b * 19) % 85);
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(bw, bh, bw),
+        new THREE.MeshBasicMaterial({ color: skyColors[b % skyColors.length] })
+      );
+      m.position.set(-280 + b * 25, bh * 0.5 - 12, -230 - (b % 5) * 16);
+      horizonGroup.add(m);
+      const crown = new THREE.Mesh(
+        new THREE.BoxGeometry(bw + 0.5, 1.4, bw + 0.5),
+        new THREE.MeshBasicMaterial({ color: b % 2 === 0 ? 0xfbbf24 : 0x38bdf8 })
+      );
+      crown.position.set(m.position.x, bh - 12, m.position.z);
+      horizonGroup.add(crown);
+    }
+    group.add(horizonGroup);
+
+    scene.add(group);
+    const sceneryNodes = [];
+    const readyPromise = populateExpresswayFinaleEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes });
+    return { group, roadMat, ocean: null, barrierMat, horizonGroup, ferris: null, animCranes: [], stormBeacons: [], sceneryNodes, readyPromise };
   }
 
   if (actIdx === 4) {
@@ -1690,7 +1815,9 @@ export function buildSplineRoadMeshes(scene, spline, {
   roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   roadGeo.setIndex(indices);
 
-  const asphalt = actIdx === 4 ? getWetMonsoonAsphaltMaps() : (actIdx === 3 ? getNeonAsphaltMaps() : (actIdx === 2 ? getIndustrialAsphaltMaps() : getMotorsportAsphaltMaps()));
+  const asphalt = actIdx >= 5
+    ? getExpresswayAsphaltMaps()
+    : (actIdx === 4 ? getWetMonsoonAsphaltMaps() : (actIdx === 3 ? getNeonAsphaltMaps() : (actIdx === 2 ? getIndustrialAsphaltMaps() : getMotorsportAsphaltMaps())));
   const roadMat = new THREE.MeshStandardMaterial({
     map: asphalt.map,
     normalMap: asphalt.normalMap,
@@ -1872,6 +1999,39 @@ export function buildSplineRoadMeshes(scene, spline, {
     m.receiveShadow = true;
     return m;
   };
+
+  if (actIdx >= 5) {
+    // Act VI: Mumbai Expressway & Grand Syndicate Finale — Sahyadri Basalt Cliffs, Twin-Viaduct Skyway & Twilight Skyline
+    group.add(makeSideRibbon(-hw - 0.6, -hw - 7.5, -0.02, 0.06, 0x1e2433, 0.68));
+    group.add(makeSideRibbon(hw + 0.6, hw + 7.5, -0.02, 0.06, 0x1e2433, 0.68));
+    group.add(makeSideRibbon(-hw - 7.5, -hw - 190, 0.06, 26.0, 0x141724, 0.92));
+    group.add(makeSideRibbon(hw + 7.5, hw + 190, 0.06, -16.0, 0x0b1020, 0.90));
+
+    const horizonGroup = new THREE.Group();
+    const skyColors = [0x1e1b4b, 0x312e81, 0x1e293b];
+    for (let b = 0; b < 24; b++) {
+      const bw = 18 + (b % 4) * 9;
+      const bh = 55 + ((b * 19) % 85);
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(bw, bh, bw),
+        new THREE.MeshBasicMaterial({ color: skyColors[b % skyColors.length] })
+      );
+      m.position.set(-280 + b * 25, bh * 0.5 - 12, -230 - (b % 5) * 16);
+      horizonGroup.add(m);
+      const crown = new THREE.Mesh(
+        new THREE.BoxGeometry(bw + 0.5, 1.4, bw + 0.5),
+        new THREE.MeshBasicMaterial({ color: b % 2 === 0 ? 0xfbbf24 : 0x38bdf8 })
+      );
+      crown.position.set(m.position.x, bh - 12, m.position.z);
+      horizonGroup.add(crown);
+    }
+    group.add(horizonGroup);
+
+    scene.add(group);
+    const sceneryNodes = [];
+    const readyPromise = populateExpresswayFinaleEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes });
+    return { group, roadMat, ocean: null, barrierMat, horizonGroup, ferris: null, animCranes: [], stormBeacons: [], sceneryNodes, readyPromise };
+  }
 
   if (actIdx === 4) {
     // Act V: Monsoon Harbor Tempest - Wet Breakwater Quay, Stormy Harbor Ocean, Dark Cloud Bank & Cargo Ships
@@ -2991,6 +3151,138 @@ async function populateMonsoonHarborEnvironment(group, spline, { bridgeStart, br
         bb.add(signFace);
         bb.scale.setScalar(6.4);
         bb.position.copy(s.pos).addScaledVector(s.right, -(hw + 4.4));
+        bb.lookAt(s.pos.x - s.tangent.x * 26, bb.position.y, s.pos.z - s.tangent.z * 26);
+        stopGroup.add(bb);
+      }
+    }
+
+    stopGroup.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+    group.add(stopGroup);
+    sceneryNodes.push({ d, obj: stopGroup });
+  }
+}
+
+async function populateExpresswayFinaleEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes }) {
+  const hw = spline.roadWidth * 0.5;
+  const [lightPost, bridgePier, billboard, overhead, treeTall] = await Promise.all([
+    loadCachedGLTF('city/light-curved.glb'),
+    loadCachedGLTF('city/bridge-pillar-wide.glb'),
+    loadCachedGLTF('racing/billboard.glb'),
+    loadCachedGLTF('racing/overhead.glb'),
+    loadCachedGLTF('nature/tree_detailed_dark.glb')
+  ]);
+
+  const signTex = getBillboardTexture(districtLabel || 'MUMBAI EXPRESSWAY FINALE', 'SAHYADRI SKYWAY • GRAND SYNDICATE GP', '#facc15');
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e2230, roughness: 0.88, metalness: 0.08 });
+  const pylonMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.36, metalness: 0.72 });
+  const goldGlowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  const cyanGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+  // Start & Finish Overhead Gantries
+  if (overhead) {
+    for (const distPos of [42, spline.totalLength - 18]) {
+      const s = spline.sampleAt(distPos);
+      const g = overhead.clone(true);
+      const box = new THREE.Box3().setFromObject(g);
+      const ctr = new THREE.Vector3();
+      box.getCenter(ctr);
+      g.position.set(-ctr.x, -box.min.y, -ctr.z);
+      const pivot = new THREE.Group();
+      pivot.add(g);
+      const span = Math.max(0.5, box.max.x - box.min.x);
+      pivot.scale.set((hw * 2 + 3.6) / span, 10.5, 8);
+      pivot.position.copy(s.pos);
+      pivot.lookAt(s.pos.clone().add(s.tangent));
+      pivot.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+      group.add(pivot);
+      sceneryNodes.push({ d: distPos, obj: pivot });
+    }
+  }
+
+  if (bridgePier) {
+    for (let u = bridgeStart; u <= bridgeEnd; u += 0.04) {
+      const dist = u * spline.totalLength;
+      const s = spline.sampleAt(dist);
+      const pier = bridgePier.clone(true);
+      pier.scale.set(24, 38, 24);
+      pier.position.set(s.pos.x, s.pos.y - 19, s.pos.z);
+      pier.lookAt(pier.position.clone().add(s.tangent));
+      pier.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+      group.add(pier);
+      sceneryNodes.push({ d: dist, obj: pier });
+    }
+  }
+
+  for (let d = 60; d < spline.totalLength - 30; d += 60) {
+    const u = d / spline.totalLength;
+    if (u >= tunnelStart && u <= tunnelEnd) continue;
+    const s = spline.sampleAt(d);
+    const inBridge = u >= bridgeStart && u <= bridgeEnd;
+    const stepIdx = Math.floor(d / 60);
+    const stopGroup = new THREE.Group();
+
+    if (lightPost) {
+      for (const side of [-1, 1]) {
+        const lp = lightPost.clone(true);
+        lp.scale.setScalar(5.8);
+        lp.position.copy(s.pos).addScaledVector(s.right, side * (hw + 1.6));
+        lp.lookAt(lp.position.clone().add(s.tangent));
+        stopGroup.add(lp);
+      }
+    }
+
+    if (stepIdx % 3 === 1 || u > 0.88) {
+      const gantry = new THREE.Group();
+      for (const side of [-1, 1]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.9, 10.5, 0.9), pylonMat);
+        post.position.copy(s.pos).addScaledVector(s.right, side * (hw + 2.2));
+        post.position.y += 5.2;
+        gantry.add(post);
+      }
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(spline.roadWidth + 5.2, 1.1, 0.9), pylonMat);
+      beam.position.copy(s.pos);
+      beam.position.y += 10.2;
+      beam.lookAt(beam.position.clone().add(s.tangent));
+      gantry.add(beam);
+
+      const strip = new THREE.Mesh(
+        new THREE.BoxGeometry(spline.roadWidth + 4.4, 0.35, 1.05),
+        u > 0.88 ? goldGlowMat : cyanGlowMat
+      );
+      strip.position.copy(beam.position);
+      strip.position.y -= 0.35;
+      strip.lookAt(strip.position.clone().add(s.tangent));
+      gantry.add(strip);
+      stopGroup.add(gantry);
+    }
+
+    if (!inBridge) {
+      const cliff = new THREE.Mesh(new THREE.DodecahedronGeometry(8 + (stepIdx % 3) * 3, 0), rockMat);
+      cliff.scale.set(1.4, 1.8 + (stepIdx % 2) * 0.6, 1.6);
+      cliff.position.copy(s.pos).addScaledVector(s.right, -(hw + 18));
+      cliff.position.y += 5.5;
+      stopGroup.add(cliff);
+
+      if (treeTall && stepIdx % 2 === 0) {
+        const tr = treeTall.clone(true);
+        tr.scale.setScalar(5.8);
+        tr.position.copy(s.pos).addScaledVector(s.right, hw + 5.8);
+        stopGroup.add(tr);
+      }
+
+      if (billboard && stepIdx % 4 === 2) {
+        const bb = billboard.clone(true);
+        const bbBox = new THREE.Box3().setFromObject(bb);
+        const bbCtr = new THREE.Vector3();
+        bbBox.getCenter(bbCtr);
+        const signFace = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.06, 0.54),
+          new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide })
+        );
+        signFace.position.set(bbCtr.x, bbBox.max.y - 0.27, bbBox.max.z + 0.02);
+        bb.add(signFace);
+        bb.scale.setScalar(6.5);
+        bb.position.copy(s.pos).addScaledVector(s.right, hw + 5.2);
         bb.lookAt(s.pos.x - s.tangent.x * 26, bb.position.y, s.pos.z - s.tangent.z * 26);
         stopGroup.add(bb);
       }

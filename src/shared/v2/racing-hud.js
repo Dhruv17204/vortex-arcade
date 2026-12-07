@@ -8,6 +8,7 @@ export class RacingHud {
     onCameraSwitch = null,
     onToggleMute = null,
     onTuneSpec = null,
+    onGarage = null,
     showMinimap = true
   } = {}) {
     this.canvas = canvas;
@@ -15,6 +16,7 @@ export class RacingHud {
     this.onCameraSwitch = onCameraSwitch;
     this.onToggleMute = onToggleMute;
     this.onTuneSpec = onTuneSpec;
+    this.onGarage = onGarage;
     this.showMinimap = showMinimap;
 
     const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth <= 920;
@@ -88,6 +90,7 @@ export class RacingHud {
             <button type="button" class="rh-cam-btn" style="background:rgba(24,14,16,0.9);color:#fff0dc;border:1px solid rgba(255,179,109,0.38);border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;">CAM [C]</button>
             <button type="button" class="rh-mute-btn" style="background:rgba(24,14,16,0.9);color:#fff0dc;border:1px solid rgba(255,179,109,0.38);border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;">AUDIO</button>
             <button type="button" class="rh-touch-btn" style="background:rgba(24,14,16,0.9);color:#e3c9b9;border:1px solid rgba(255,179,109,0.24);border-radius:8px;padding:4px 8px;font-size:9px;font-weight:700;cursor:pointer;">TOUCH</button>
+            ${this.onGarage ? '<button type="button" class="rh-garage-btn" style="background:rgba(14,32,54,0.92);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);border-radius:8px;padding:4px 8px;font-size:9px;font-weight:800;cursor:pointer;">GARAGE [G]</button>' : ''}
           </div>
         </div>
       </div>
@@ -185,6 +188,7 @@ export class RacingHud {
 
     listen(el.querySelector('.rh-cam-btn'), 'click', () => this.onCameraSwitch?.());
     listen(el.querySelector('.rh-tune-btn'), 'click', () => this.onTuneSpec?.());
+    listen(el.querySelector('.rh-garage-btn'), 'click', () => this.onGarage?.());
     listen(el.querySelector('.rh-touch-btn'), 'click', () => {
       this.forceTouch = !this.forceTouch;
       if (this.dom.touchPad) this.dom.touchPad.style.display = this.forceTouch ? 'flex' : 'none';

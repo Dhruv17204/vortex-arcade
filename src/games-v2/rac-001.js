@@ -94,21 +94,21 @@ const STAGE_BIOMES = [
     traffic: 20
   },
   {
-    name: 'Grand Syndicate Finale',
-    weather: 'STORM FINALE',
-    bg: 0x060918,
-    skyColor: 0x38bdf8,
+    name: 'Mumbai Expressway Finale',
+    weather: 'TWILIGHT FINALE',
+    bg: 0x090b1a,
+    skyColor: 0x312e81,
     fogColor: 0x1e1b4b,
     groundColor: 0x090d16,
     sunColor: 0xffd29d,
-    sunIntensity: 1.75,
-    rimColor: 0xff9f7a,
-    fogDensity: 0.0032,
-    rain: true,
+    sunIntensity: 1.9,
+    rimColor: 0xfbbf24,
+    fogDensity: 0.0018,
+    rain: false,
     bridge: [0.28, 0.54],
     tunnel: [0.64, 0.82],
     rivals: 6,
-    traffic: 22
+    traffic: 20
   }
 ];
 
@@ -146,8 +146,38 @@ const STAGE_SPECS = {
   22: { mode: 'DRIFT',     title: 'WET DRIFT TRIAL',         rivals: 5, traffic: 14, driftTarget: 1900, puddles: true, crosswind: true },
   23: { mode: 'SURVIVAL',  title: 'ZERO-CRASH SURVIVAL',     rivals: 4, traffic: 18, minHull: 65, puddles: true, crosswind: true },
   24: { mode: 'NEARMISS',  title: 'MONSOON GAUNTLET',        rivals: 5, traffic: 22, nearMissTarget: 9, puddles: true, crosswind: true },
-  25: { mode: 'BOSS',      title: 'BOSS: KABIR "STORM"',     rivals: 1, traffic: 12, isBoss: true, puddles: true, crosswind: true, bossName: 'Kabir "Storm"', bossDef: { variant: 'prototype', tint: 0x0f766e, accent: 0x38bdf8, rim: 0xe0f2fe } }
+  25: { mode: 'BOSS',      title: 'BOSS: KABIR "STORM"',     rivals: 1, traffic: 12, isBoss: true, puddles: true, crosswind: true, bossName: 'Kabir "Storm"', bossDef: { variant: 'prototype', tint: 0x0f766e, accent: 0x38bdf8, rim: 0xe0f2fe } },
+  26: { mode: 'SPRINT',    title: 'EXPRESSWAY APEX SPRINT',  rivals: 6, traffic: 20 },
+  27: { mode: 'DRIFT',     title: 'GHAT HAIRPIN DRIFT',      rivals: 5, traffic: 16, driftTarget: 2200 },
+  28: { mode: 'NEARMISS',  title: 'HIGHWAY SLIPSTREAM',      rivals: 6, traffic: 24, nearMissTarget: 10 },
+  29: { mode: 'SURVIVAL',  title: 'SYNDICATE GAUNTLET',      rivals: 5, traffic: 22, minHull: 70, hazards: true, crosswind: true },
+  30: { mode: 'BOSS',      title: 'FINALE: ARJUN "SYNDICATE KING"', rivals: 1, traffic: 14, isBoss: true, bossName: 'Arjun "Syndicate King"', bossDef: { variant: 'prototype', tint: 0x09090b, accent: 0xfacc15, rim: 0xfde047 } }
 };
+
+const GARAGE_STORAGE_KEY = 'vortex_rac001_garage_v1';
+
+const GARAGE_CARS = [
+  { id: 'gt3_apex',        name: 'Apex GT3-R',        variant: 'gt3',       cost: 0,    unlockStage: 1,  topSpeed: 1.00, accel: 1.00, grip: 1.00, hullBonus: 0,  desc: 'Balanced GT3 aero & precision cornering' },
+  { id: 'coupe_vortex',    name: 'Kuro Coupe RS',     variant: 'coupe',     cost: 800,  unlockStage: 5,  topSpeed: 1.04, accel: 1.06, grip: 1.08, hullBonus: 0,  desc: 'Lightweight drift-tuned street coupe' },
+  { id: 'muscle_titan',    name: 'Torque Muscle V8',  variant: 'muscle',    cost: 1400, unlockStage: 15, topSpeed: 1.08, accel: 1.12, grip: 0.98, hullBonus: 20, desc: 'Heavy-torque V8 with reinforced chassis' },
+  { id: 'proto_syndicate', name: 'Syndicate Hyper-X', variant: 'prototype', cost: 2200, unlockStage: 25, topSpeed: 1.14, accel: 1.15, grip: 1.14, hullBonus: 15, desc: 'Flagship prototype built for the Expressway' }
+];
+
+const GARAGE_LIVERIES = [
+  { id: 'skyline_blue',  name: 'Skyline Blue',   tint: 0x0284c7, accent: 0x38bdf8, rim: 0xe2e8f0, css: '#0284c7', cost: 0 },
+  { id: 'crimson_apex',  name: 'Crimson Apex',   tint: 0xdc2626, accent: 0xfacc15, rim: 0xfef3c7, css: '#dc2626', cost: 200 },
+  { id: 'emerald_volt',  name: 'Emerald Volt',   tint: 0x059669, accent: 0x6ee7b7, rim: 0xe2e8f0, css: '#059669', cost: 250 },
+  { id: 'midnight_gold', name: 'Midnight Gold',  tint: 0x18181b, accent: 0xfacc15, rim: 0xfde047, css: '#eab308', cost: 350 },
+  { id: 'neon_magenta',  name: 'BKC Magenta',    tint: 0xdb2777, accent: 0x38bdf8, rim: 0xf0abfc, css: '#db2777', cost: 350 },
+  { id: 'obsidian_pro',  name: 'Syndicate Noir', tint: 0x09090b, accent: 0xf97316, rim: 0xffffff, css: '#f97316', cost: 450 }
+];
+
+const UPGRADE_SPECS = [
+  { key: 'engine',  label: 'Twin-Turbo Engine', desc: '+4% Top Speed & +6% Accel / lv', costs: [300, 650, 1200] },
+  { key: 'aero',    label: 'Carbon Aero & Tyres', desc: '+7% Corner Grip & Stability / lv', costs: [250, 550, 1000] },
+  { key: 'nitro',   label: 'Nitrous Injection', desc: '+15% Boost Power & Recharge / lv', costs: [250, 550, 1000] },
+  { key: 'chassis', label: 'Roll-Cage Chassis', desc: '+12 Max Hull Integrity / lv', costs: [200, 450, 900] }
+];
 
 const TRAFFIC_MODELS = ['cars/taxi.glb', 'cars/suv-luxury.glb', 'cars/truck.glb', 'cars/sedan-sports.glb'];
 const CAM_MODES = ['CHASE', 'SWIVEL', 'FAR', 'HOOD', 'BUMPER', 'COCKPIT'];
@@ -211,7 +241,74 @@ class SkidmarkPool {
 
 export class VelocityCityOfDreams extends BaseThreeGame {
   getControls() {
-    return 'W/S: Gas/Brake • A/D: Steer • Space: Drift • Shift: Nitro • T: Tune Spec • C: 6 Cameras • P: Pause';
+    return 'W/S: Gas/Brake • A/D: Steer • Space: Drift • Shift: Nitro • T: Tune Spec • G: Garage • C: 6 Cameras • P: Pause';
+  }
+
+  _defaultGarageState() {
+    return {
+      credits: 600,
+      unlockedCars: ['gt3_apex'],
+      unlockedLiveries: ['skyline_blue'],
+      selectedCar: 'gt3_apex',
+      selectedLivery: 'skyline_blue',
+      upgrades: { engine: 0, aero: 0, nitro: 0, chassis: 0 },
+      highestStage: 1,
+      stageStars: {}
+    };
+  }
+
+  _loadGarageState() {
+    const def = this._defaultGarageState();
+    try {
+      const raw = window.localStorage.getItem(GARAGE_STORAGE_KEY);
+      if (!raw) return def;
+      const parsed = JSON.parse(raw);
+      return {
+        ...def,
+        ...parsed,
+        unlockedCars: Array.isArray(parsed.unlockedCars) && parsed.unlockedCars.length ? parsed.unlockedCars : def.unlockedCars,
+        unlockedLiveries: Array.isArray(parsed.unlockedLiveries) && parsed.unlockedLiveries.length ? parsed.unlockedLiveries : def.unlockedLiveries,
+        upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
+        stageStars: { ...(parsed.stageStars || {}) }
+      };
+    } catch (_) {
+      return def;
+    }
+  }
+
+  _saveGarageState() {
+    try {
+      if (this.garage) window.localStorage.setItem(GARAGE_STORAGE_KEY, JSON.stringify(this.garage));
+    } catch (_) {}
+  }
+
+  _getCarSpec() {
+    return GARAGE_CARS.find((c) => c.id === this.garage?.selectedCar) || GARAGE_CARS[0];
+  }
+
+  _getLiverySpec() {
+    return GARAGE_LIVERIES.find((l) => l.id === this.garage?.selectedLivery) || GARAGE_LIVERIES[0];
+  }
+
+  _spawnPlayerCarMesh() {
+    const car = this._getCarSpec();
+    const liv = this._getLiverySpec();
+    if (this.playerRig && this.playerContainer) {
+      this.playerContainer.remove(this.playerRig);
+      this.playerRig = null;
+    }
+    createSculptedRacingCar({
+      variant: car.variant,
+      tintHex: liv.tint,
+      bodyAccent: liv.accent,
+      rimColor: liv.rim,
+      isHero: true
+    }).then((mesh) => {
+      if (!this.ctx3d || this.ended) return;
+      if (this.playerRig && this.playerContainer) this.playerContainer.remove(this.playerRig);
+      this.playerContainer.add(mesh);
+      this.playerRig = mesh;
+    });
   }
 
   _getActIndex() {
@@ -262,6 +359,12 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     this.actIdx = actIdx;
     this.biome = biome;
     this.stageSpec = stageSpec;
+    this.garage = this._loadGarageState();
+    this.garageOpen = false;
+    if (this.garageEl) {
+      this.garageEl.remove();
+      this.garageEl = null;
+    }
 
     if (this.hud) {
       this.hud.destroy();
@@ -301,7 +404,9 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     this.gear = 'N';
     this.rpm = 1200;
     this.nitro = 100;
-    this.integrity = 100;
+    const carInit = this._getCarSpec();
+    this.maxIntegrity = 100 + (carInit.hullBonus || 0) + (this.garage?.upgrades?.chassis || 0) * 12;
+    this.integrity = this.maxIntegrity;
     this.tuneMode = 'BALANCED';
     this.camModeIdx = 0;
     this.camPos = new THREE.Vector3(0, 4, 16);
@@ -349,21 +454,11 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       'cars/sedan-sports.glb', 'cars/suv-luxury.glb', 'cars/taxi.glb', 'cars/truck.glb'
     ]);
 
-    // Player Hero GT3 Hypercar (parametric sculpted bodywork, low-profile slicks, carbon aero, live cockpit)
+    // Player Hero Vehicle (from Garage car + livery selection)
     this.playerContainer = new THREE.Group();
     scene.add(this.playerContainer);
     this.playerRig = null;
-    createSculptedRacingCar({
-      variant: 'gt3',
-      tintHex: 0x0284c7,
-      bodyAccent: 0x38bdf8,
-      rimColor: 0xe2e8f0,
-      isHero: true
-    }).then((mesh) => {
-      if (!this.ctx3d || this.ended) return;
-      this.playerContainer.add(mesh);
-      this.playerRig = mesh;
-    });
+    this._spawnPlayerCarMesh();
 
     // Syndicate Competitive AI Pack / 1v1 Boss Rival
     this.rivals = [];
@@ -519,7 +614,8 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     this.racingHud = new RacingHud(this.canvas, {
       onCameraSwitch: () => this._cycleCamera(),
       onToggleMute: () => this.racingAudio?.toggleMute?.(),
-      onTuneSpec: () => this._cycleTune()
+      onTuneSpec: () => this._cycleTune(),
+      onGarage: () => this._toggleGarage()
     });
     this.racingHud.setMinimapSpline(this.spline.getMinimapPoints(54));
 
@@ -610,6 +706,10 @@ export class VelocityCityOfDreams extends BaseThreeGame {
 
     if (this.input.consumePress('KeyT')) this._cycleTune();
     if (this.input.consumePress('KeyC')) this._cycleCamera();
+    if (this.input.consumePress('KeyG')) {
+      this._toggleGarage();
+      return;
+    }
 
     const t = this.racingHud?.touch || {};
     const gp = this._pollGamepad();
@@ -658,9 +758,15 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     }
 
 
-    const dmgFactor = 0.74 + 0.26 * (this.integrity / 100);
-    const maxSpd = (this.tuneMode === 'TOP SPEED' ? 94 : (this.tuneMode === 'GRIP' ? 82 : 88)) * dmgFactor;
-    const grip = (this.tuneMode === 'GRIP' ? 23 : 18.5) * (this.biome.rain ? 0.82 : 1);
+    const carSpec = this._getCarSpec();
+    const upg = this.garage?.upgrades || { engine: 0, aero: 0, nitro: 0, chassis: 0 };
+    const dmgFactor = 0.74 + 0.26 * Math.min(1, this.integrity / Math.max(100, this.maxIntegrity || 100));
+    const engineBoost = 1 + upg.engine * 0.04;
+    const accelBoost = 1 + upg.engine * 0.06;
+    const aeroBoost = 1 + upg.aero * 0.07;
+    const nitroPower = 1 + upg.nitro * 0.15;
+    const maxSpd = (this.tuneMode === 'TOP SPEED' ? 94 : (this.tuneMode === 'GRIP' ? 82 : 88)) * carSpec.topSpeed * engineBoost * dmgFactor;
+    const grip = (this.tuneMode === 'GRIP' ? 23 : 18.5) * carSpec.grip * aeroBoost * (this.biome.rain ? 0.82 : 1);
 
     const boosting = !inCountdown && boostingInput;
     let pitch = 0;
@@ -668,19 +774,19 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     if (inCountdown) {
       this.rpm = throttle ? 4600 + Math.sin(this.animTime * 28) * 600 : 1200;
     } else if (boosting) {
-      this.speed = Math.min(maxSpd * 1.24, this.speed + 56 * dt);
-      this.nitro = Math.max(0, this.nitro - 25 * dt);
+      this.speed = Math.min(maxSpd * (1.22 + upg.nitro * 0.03), this.speed + 56 * carSpec.accel * nitroPower * dt);
+      this.nitro = Math.max(0, this.nitro - (25 / nitroPower) * dt);
       pitch = -0.045;
     } else if (throttle) {
-      this.speed = Math.min(maxSpd, this.speed + 38 * dt);
-      this.nitro = Math.min(100, this.nitro + (this.drafting ? 12 : 4) * dt);
+      this.speed = Math.min(maxSpd, this.speed + 38 * carSpec.accel * accelBoost * dt);
+      this.nitro = Math.min(100, this.nitro + (this.drafting ? 12 : 4) * nitroPower * dt);
       pitch = -0.022;
     } else if (brake) {
       this.speed = Math.max(0, this.speed - 72 * dt);
       pitch = 0.055;
     } else {
       this.speed = Math.max(0, this.speed - 13 * dt);
-      this.nitro = Math.min(100, this.nitro + 5.5 * dt);
+      this.nitro = Math.min(100, this.nitro + 5.5 * nitroPower * dt);
     }
 
     // Slipstream Drafting bonus check behind nearest rival/traffic ahead
@@ -1134,6 +1240,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         const metBonus = (this.stageSpec?.mode === 'DRIFT' && this.totalDriftScore < (this.stageSpec.driftTarget || 0))
           || (this.stageSpec?.mode === 'NEARMISS' && this.nearMisses < (this.stageSpec.nearMissTarget || 0));
         const stars = position === 1 ? (metBonus ? 2 : 3) : (position <= 3 ? 2 : 1);
+        this._awardStageProgression(stars);
         this.finishStage(stars);
       }
     } else if (this.timeLeft <= 0) {
@@ -1141,7 +1248,213 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     }
   }
 
+  _awardStageProgression(stars = 3) {
+    if (!this.garage) this.garage = this._loadGarageState();
+    const reward = 250 + this.level * 25 + stars * 100 + (this.stageSpec?.isBoss ? 600 : 0);
+    this.garage.credits += reward;
+    this.garage.highestStage = Math.max(this.garage.highestStage || 1, Math.min(30, this.level + 1));
+    const prevStars = this.garage.stageStars[this.level] || 0;
+    this.garage.stageStars[this.level] = Math.max(prevStars, stars);
+    for (const c of GARAGE_CARS) {
+      if (this.level >= c.unlockStage && !this.garage.unlockedCars.includes(c.id)) {
+        this.garage.unlockedCars.push(c.id);
+      }
+    }
+    this._saveGarageState();
+  }
+
+  _toggleGarage() {
+    if (this.ended) return;
+    if (this.garageOpen) {
+      this._closeGarage();
+      return;
+    }
+    this.garageOpen = true;
+    this.paused = true;
+    this._silentPause = true;
+    this._renderGarageModal();
+  }
+
+  _closeGarage() {
+    this.garageOpen = false;
+    this._silentPause = false;
+    this.paused = false;
+    this.lastTs = performance.now();
+    if (this.garageEl) {
+      this.garageEl.remove();
+      this.garageEl = null;
+    }
+  }
+
+  _renderGarageModal() {
+    const parent = this.canvas?.parentElement || document.body;
+    if (this.garageEl) this.garageEl.remove();
+    const g = this.garage || this._loadGarageState();
+    this.garage = g;
+
+    const modal = document.createElement('div');
+    modal.className = 'va-rac001-garage';
+    modal.style.cssText = 'position:absolute;inset:0;z-index:40;background:rgba(7,10,18,0.92);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Inter",system-ui,sans-serif;color:#f8fafc;overflow-y:auto;';
+
+    const carCards = GARAGE_CARS.map((c) => {
+      const owned = g.unlockedCars.includes(c.id);
+      const eq = g.selectedCar === c.id;
+      const canBuy = !owned && g.credits >= c.cost;
+      const border = eq ? '#38bdf8' : (owned ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.1)');
+      const btnText = eq ? 'EQUIPPED' : (owned ? 'EQUIP' : `BUY ${c.cost} CR`);
+      return `<div style="background:rgba(15,23,42,0.9);border:1.5px solid ${border};border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:800;font-size:13px;color:${eq ? '#38bdf8' : '#f8fafc'};">${c.name}</span>
+          <span style="font-size:10px;color:#94a3b8;">${c.variant.toUpperCase()}</span>
+        </div>
+        <div style="font-size:10px;color:#cbd5e1;">${c.desc}</div>
+        <div style="font-size:10px;color:#fbbf24;margin-top:2px;">SPD ${Math.round(c.topSpeed * 100)} • ACC ${Math.round(c.accel * 100)} • GRP ${Math.round(c.grip * 100)}</div>
+        <button type="button" data-car="${c.id}" style="margin-top:4px;padding:5px 8px;border-radius:7px;border:none;font-size:11px;font-weight:800;cursor:${eq || (!owned && !canBuy) ? 'default' : 'pointer'};background:${eq ? '#0284c7' : (owned ? '#334155' : (canBuy ? '#f59e0b' : '#1e293b'))};color:${canBuy && !owned ? '#09090b' : '#f8fafc'};">${btnText}</button>
+      </div>`;
+    }).join('');
+
+    const liveryBtns = GARAGE_LIVERIES.map((l) => {
+      const owned = g.unlockedLiveries.includes(l.id);
+      const eq = g.selectedLivery === l.id;
+      return `<button type="button" data-livery="${l.id}" style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;border:1.5px solid ${eq ? '#38bdf8' : 'rgba(255,255,255,0.16)'};background:rgba(15,23,42,0.9);color:#f8fafc;font-size:11px;font-weight:700;cursor:pointer;">
+        <span style="width:12px;height:12px;border-radius:50%;background:${l.css};display:inline-block;"></span>
+        <span>${l.name}${owned ? '' : ` (${l.cost} CR)`}</span>
+      </button>`;
+    }).join('');
+
+    const upgRows = UPGRADE_SPECS.map((u) => {
+      const lv = g.upgrades[u.key] || 0;
+      const maxed = lv >= 3;
+      const cost = maxed ? 0 : u.costs[lv];
+      const canBuy = !maxed && g.credits >= cost;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.12);border-radius:9px;padding:8px 10px;">
+        <div>
+          <div style="font-size:12px;font-weight:800;">${u.label} <span style="color:#38bdf8;">LV ${lv}/3</span></div>
+          <div style="font-size:10px;color:#94a3b8;">${u.desc}</div>
+        </div>
+        <button type="button" data-upg="${u.key}" style="padding:5px 10px;border-radius:7px;border:none;font-size:11px;font-weight:800;cursor:${canBuy ? 'pointer' : 'default'};background:${maxed ? '#10b981' : (canBuy ? '#38bdf8' : '#1e293b')};color:${maxed || canBuy ? '#09090b' : '#64748b'};">${maxed ? 'MAX' : `${cost} CR`}</button>
+      </div>`;
+    }).join('');
+
+    const stageBtns = Array.from({ length: 30 }, (_, idx) => {
+      const st = idx + 1;
+      const isBoss = st % 5 === 0;
+      const active = st === this.level;
+      return `<button type="button" data-stage="${st}" style="padding:4px 6px;border-radius:6px;border:1px solid ${active ? '#38bdf8' : (isBoss ? 'rgba(250,204,21,0.5)' : 'rgba(255,255,255,0.14)')};background:${active ? '#0284c7' : (isBoss ? 'rgba(250,204,21,0.12)' : 'rgba(15,23,42,0.85)')};color:${isBoss ? '#facc15' : '#f8fafc'};font-size:10px;font-weight:800;cursor:pointer;">${isBoss ? `B${st}` : st}</button>`;
+    }).join('');
+
+    modal.innerHTML = `<div style="width:min(840px,100%);background:rgba(10,14,26,0.98);border:1.5px solid rgba(56,189,248,0.4);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-size:18px;font-weight:900;letter-spacing:0.04em;color:#38bdf8;">SYNDICATE GARAGE & STAGE SELECT</div>
+          <div style="font-size:11px;color:#94a3b8;">Local Progression Saved • Select Car, Livery, Upgrades or Jump to Any Stage (1–30)</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.45);color:#facc15;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:900;">${g.credits} CR</div>
+          <button type="button" class="rg-close" style="background:#38bdf8;color:#09090b;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:900;cursor:pointer;">RACE NOW [G]</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:800;color:#ffb36d;letter-spacing:0.06em;margin-bottom:6px;">VEHICLES</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;">${carCards}</div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:800;color:#ffb36d;letter-spacing:0.06em;margin-bottom:6px;">LIVERIES</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${liveryBtns}</div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:800;color:#ffb36d;letter-spacing:0.06em;margin-bottom:6px;">PERFORMANCE UPGRADES</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;">${upgRows}</div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:800;color:#ffb36d;letter-spacing:0.06em;margin-bottom:6px;">STAGE SELECT (ACTS I–VI • B = BOSS DUEL)</div>
+        <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;">${stageBtns}</div>
+      </div>
+    </div>`;
+
+    modal.querySelector('.rg-close')?.addEventListener('click', () => this._closeGarage());
+
+    modal.querySelectorAll('[data-car]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-car');
+        const spec = GARAGE_CARS.find((c) => c.id === id);
+        if (!spec) return;
+        if (g.unlockedCars.includes(id)) {
+          g.selectedCar = id;
+          this._saveGarageState();
+          this._spawnPlayerCarMesh();
+          this._renderGarageModal();
+        } else if (g.credits >= spec.cost) {
+          g.credits -= spec.cost;
+          g.unlockedCars.push(id);
+          g.selectedCar = id;
+          this._saveGarageState();
+          this._spawnPlayerCarMesh();
+          this._renderGarageModal();
+        }
+      });
+    });
+
+    modal.querySelectorAll('[data-livery]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-livery');
+        const liv = GARAGE_LIVERIES.find((l) => l.id === id);
+        if (!liv) return;
+        if (g.unlockedLiveries.includes(id)) {
+          g.selectedLivery = id;
+          this._saveGarageState();
+          this._spawnPlayerCarMesh();
+          this._renderGarageModal();
+        } else if (g.credits >= liv.cost) {
+          g.credits -= liv.cost;
+          g.unlockedLiveries.push(id);
+          g.selectedLivery = id;
+          this._saveGarageState();
+          this._spawnPlayerCarMesh();
+          this._renderGarageModal();
+        }
+      });
+    });
+
+    modal.querySelectorAll('[data-upg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-upg');
+        const spec = UPGRADE_SPECS.find((u) => u.key === key);
+        if (!spec) return;
+        const lv = g.upgrades[key] || 0;
+        if (lv >= 3) return;
+        const cost = spec.costs[lv];
+        if (g.credits >= cost) {
+          g.credits -= cost;
+          g.upgrades[key] = lv + 1;
+          this._saveGarageState();
+          this._renderGarageModal();
+        }
+      });
+    });
+
+    modal.querySelectorAll('[data-stage]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = Number(btn.getAttribute('data-stage'));
+        if (!Number.isFinite(st) || st < 1 || st > 30) return;
+        this._closeGarage();
+        this.setLevel(st, this.profile);
+        this.restart();
+      });
+    });
+
+    parent.appendChild(modal);
+    this.garageEl = modal;
+  }
+
   renderHud() {
+    if (this.garageOpen && this.input?.consumePress('KeyG')) {
+      this._closeGarage();
+    }
     if (!this.racingHud) return;
     if (this.paused) this.racingAudio?.update({ speedRatio: 0, rpmRatio: 0.15 });
     this.racingHud.update({
@@ -1151,6 +1464,11 @@ export class VelocityCityOfDreams extends BaseThreeGame {
   }
 
   teardownScene() {
+    if (this.garageEl) {
+      this.garageEl.remove();
+      this.garageEl = null;
+    }
+    this.garageOpen = false;
     this.racingAudio?.stop();
     this.racingAudio = null;
     this.racingHud?.destroy();
