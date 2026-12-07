@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+﻿import * as THREE from 'three';
 import { BaseThreeGame } from '../shared/v2/racing-base.js';
 import { createWeatherSystem } from '../shared/v2/three-kit.js';
 import { createGltfVehicle, createSculptedRacingCar, animateVehicleRig, preloadGlbBatch } from '../shared/v2/racing-assets.js';
@@ -141,7 +141,12 @@ const STAGE_SPECS = {
   17: { mode: 'DRIFT',     title: 'UNDERGROUND TUNNEL DRIFT', rivals: 5, traffic: 14, driftTarget: 1800 },
   18: { mode: 'NEARMISS',  title: 'URBAN NEAR-MISS COMBO',   rivals: 5, traffic: 22, nearMissTarget: 8 },
   19: { mode: 'TIME',      title: 'FINANCIAL GAUNTLET',      rivals: 4, traffic: 20, timeLimit: 80 },
-  20: { mode: 'BOSS',      title: 'BOSS: ZARA "NEON"',       rivals: 1, traffic: 14, isBoss: true, bossName: 'Zara "Neon"', bossDef: { variant: 'coupe', tint: 0xdb2777, accent: 0x38bdf8, rim: 0xf0abfc } }
+  20: { mode: 'BOSS',      title: 'BOSS: ZARA "NEON"',       rivals: 1, traffic: 14, isBoss: true, bossName: 'Zara "Neon"', bossDef: { variant: 'coupe', tint: 0xdb2777, accent: 0x38bdf8, rim: 0xf0abfc } },
+  21: { mode: 'SPRINT',    title: 'STORM HARBOR SPRINT',     rivals: 5, traffic: 16, puddles: true, crosswind: true },
+  22: { mode: 'DRIFT',     title: 'WET DRIFT TRIAL',         rivals: 5, traffic: 14, driftTarget: 1900, puddles: true, crosswind: true },
+  23: { mode: 'SURVIVAL',  title: 'ZERO-CRASH SURVIVAL',     rivals: 4, traffic: 18, minHull: 65, puddles: true, crosswind: true },
+  24: { mode: 'NEARMISS',  title: 'MONSOON GAUNTLET',        rivals: 5, traffic: 22, nearMissTarget: 9, puddles: true, crosswind: true },
+  25: { mode: 'BOSS',      title: 'BOSS: KABIR "STORM"',     rivals: 1, traffic: 12, isBoss: true, puddles: true, crosswind: true, bossName: 'Kabir "Storm"', bossDef: { variant: 'prototype', tint: 0x0f766e, accent: 0x38bdf8, rim: 0xe0f2fe } }
 };
 
 const TRAFFIC_MODELS = ['cars/taxi.glb', 'cars/suv-luxury.glb', 'cars/truck.glb', 'cars/sedan-sports.glb'];
@@ -467,6 +472,23 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       }
     }
 
+    // Monsoon Harbor Aquaplaning Puddles (Act V)
+    if (stageSpec.puddles) {
+      const pudGeo = new THREE.CircleGeometry(2.6, 14);
+      pudGeo.rotateX(-Math.PI / 2);
+      const pudMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.05, metalness: 0.85, transparent: true, opacity: 0.42 });
+      for (let p = 0; p < 6; p++) {
+        const sPos = this.trackLength * (0.14 + p * 0.13);
+        const pSample = this.spline.sampleAt(sPos);
+        const lane = [-3.6, 1.8, -1.8, 3.6][p % 4];
+        const pud = new THREE.Mesh(pudGeo, pudMat);
+        pud.position.copy(pSample.pos).addScaledVector(pSample.right, lane);
+        pud.position.y += 0.04;
+        scene.add(pud);
+        this.hazards.push({ type: 'puddle', s: sPos, lat: lane, mesh: pud, triggered: false });
+      }
+    }
+
     // Nitro & Repair Checkpoints along the curved spline
     this.tokens = [];
     const tokGeo = new THREE.OctahedronGeometry(0.85, 0);
@@ -489,7 +511,9 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       this.tokens.push({ s: sDist, lat, mesh, active: true });
     }
 
-    this.weather = biome.rain ? createWeatherSystem(scene, { type: 'rain', count: 380, area: 48 }) : null;
+    this.weather = biome.rain ? createWeatherSystem(scene, { type: 'rain', count: 300, area: 44 }) : null;
+    this.lightningTimer = 4.5;
+    this.lightningFlash = 0;
 
     this.racingAudio = new RacingAudioEngine(this.sound, { vehicleClass: 'hypercar' });
     this.racingHud = new RacingHud(this.canvas, {
@@ -583,6 +607,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       }
     }
 
+
     if (this.input.consumePress('KeyT')) this._cycleTune();
     if (this.input.consumePress('KeyC')) this._cycleCamera();
 
@@ -632,6 +657,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       }
     }
 
+
     const dmgFactor = 0.74 + 0.26 * (this.integrity / 100);
     const maxSpd = (this.tuneMode === 'TOP SPEED' ? 94 : (this.tuneMode === 'GRIP' ? 82 : 88)) * dmgFactor;
     const grip = (this.tuneMode === 'GRIP' ? 23 : 18.5) * (this.biome.rain ? 0.82 : 1);
@@ -669,6 +695,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         }
       }
     }
+
 
     const curSample = this.spline.sampleAt(this.s);
     const halfTrackLimit = this.spline.roadWidth * 0.5 - 1.15; // Tight 6.1m lateral half-width inside 14.5m road
@@ -739,6 +766,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         this.racingAudio?.playShift();
       }
     }
+
     const bandLo = typeof this.gear === 'number' ? (this.gear - 1) * 44 : 0;
     const rpmNorm = inCountdown
       ? (this.rpm - 1200) / 6800
@@ -781,6 +809,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         sn.obj.visible = sn.d > this.s - 25 && sn.d < this.s + 175;
       }
     }
+
 
     if (this.ctx3d?.sun) {
       this.ctx3d.sun.position.set(pWorld.x - 32, pWorld.y + 24, pWorld.z + 20);
@@ -905,6 +934,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       }
     }
 
+
     // Functional Track Hazards & Railway Crossings (Act III)
     if (this.actIdx === 2) {
       const uProg = this.s / this.trackLength;
@@ -934,6 +964,15 @@ export class VelocityCityOfDreams extends BaseThreeGame {
           this._showBanner('BARRIER HIT! -4% HULL', 0.9);
           this.fx3d?.spawn(pWorld.x, pWorld.y + 0.6, pWorld.z, { count: 10, color: '#f97316', speed: 9 });
         }
+      } else if (hz.type === 'puddle') {
+        if (hz.triggered) continue;
+        if (this.speed > 36) {
+          hz.triggered = true;
+          this.vLat += (this.lat >= 0 ? -5.2 : 5.2);
+          this.driftAngle += 0.24;
+          this._showBanner('AQUAPLANE! COUNTER-STEER!', 1.0);
+          this.fx3d?.spawn(pWorld.x, pWorld.y + 0.25, pWorld.z, { count: 12, color: '#bae6fd', speed: 7 });
+        }
       } else if (hz.triggered && hz.type === 'cones' && hz.mesh.visible) {
         hz.vy -= 22 * dt;
         hz.mesh.position.x += hz.vx * dt;
@@ -943,6 +982,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         if (hz.mesh.position.y < -3) hz.mesh.visible = false;
       }
     }
+
 
     // Nitro / Integrity Pickup Tokens
     for (const tok of this.tokens) {
@@ -959,9 +999,30 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       }
     }
 
+
     if (this.weather) {
       if (this.weather.points) this.weather.points.position.set(pWorld.x, pWorld.y, pWorld.z - 12);
       this.weather.update(dt, this.animTime);
+
+      // Rear-tyre water spray wakes & dynamic storm lightning flashes (zero allocations)
+      if (!inCountdown && this.speed > 34 && Math.random() < 0.45) {
+        this.fx3d?.spawn(pWorld.x, pWorld.y + 0.15, pWorld.z, { count: 1, color: '#bae6fd', speed: 4, gravity: 4 });
+      }
+      this.lightningTimer -= dt;
+      if (this.lightningTimer <= 0) {
+        this.lightningTimer = 5.2 + Math.random() * 4.5;
+        this.lightningFlash = 0.22;
+      }
+      if (this.ctx3d?.sun) {
+        if (this.lightningFlash > 0) {
+          this.lightningFlash = Math.max(0, this.lightningFlash - dt);
+          this.ctx3d.sun.intensity = this.biome.sunIntensity + (this.lightningFlash > 0.1 ? 3.2 : 1.1);
+          if (this.ctx3d.scene?.fog) this.ctx3d.scene.fog.color.setHex(0x93c5fd);
+        } else {
+          this.ctx3d.sun.intensity = this.biome.sunIntensity;
+          if (this.ctx3d.scene?.fog) this.ctx3d.scene.fog.color.setHex(this.biome.fogColor);
+        }
+      }
     }
 
     // 6-Mode Tuned Hero Camera System (CHASE 6.2m/2.3m, SWIVEL, FAR, HOOD, BUMPER, COCKPIT)
@@ -1034,6 +1095,8 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       objText = `DRIFT: ${Math.round(this.totalDriftScore)} / ${this.stageSpec.driftTarget} • ${Math.round(progress * 100)}%`;
     } else if (this.stageSpec?.mode === 'NEARMISS') {
       objText = `NEAR MISSES: ${this.nearMisses} / ${this.stageSpec.nearMissTarget} • ${Math.round(progress * 100)}%`;
+    } else if (this.stageSpec?.mode === 'SURVIVAL') {
+      objText = `HULL: ${Math.round(this.integrity)}% (MIN ${this.stageSpec.minHull}%) • ${Math.round(progress * 100)}%`;
     } else if (this.stageSpec?.isBoss) {
       objText = `1V1 DUEL • ${(this.stageSpec.bossName || 'BOSS').toUpperCase()} • ${Math.round(progress * 100)}%`;
     }
@@ -1064,7 +1127,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     };
 
     if (this.s >= this.trackLength) {
-      if (this.stageSpec?.isBoss && position !== 1) {
+      if ((this.stageSpec?.isBoss && position !== 1) || (this.stageSpec?.mode === 'SURVIVAL' && this.integrity < (this.stageSpec.minHull || 65))) {
         this.failGame();
       } else {
         this.racingAudio?.playVictory();

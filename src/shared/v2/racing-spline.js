@@ -12,7 +12,7 @@ let _sunGlowTex = null;
 
 /**
  * Generates crisp dark slate-charcoal motorsport tarmac (albedo, subtle micro-normal & lane tyre-wear roughness)
- * with anisotropic filtering â€” eliminating stretched brown gravel noise on low bumper & chase cameras.
+ * with anisotropic filtering — eliminating stretched brown gravel noise on low bumper & chase cameras.
  */
 function getMotorsportAsphaltMaps() {
   if (_asphaltMaps) return _asphaltMaps;
@@ -299,7 +299,7 @@ function getSkyscraperWindowTextures(style = 0) {
   return pair;
 }
 
-function getBillboardTexture(label = 'MARINE PROMENADE GP', sub = 'QUEEN\'S NECKLACE â€¢ MUMBAI BAY', accent = '#ff795c') {
+function getBillboardTexture(label = 'MARINE PROMENADE GP', sub = 'QUEEN\'S NECKLACE • MUMBAI BAY', accent = '#ff795c') {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 256;
   const ctx = c.getContext('2d');
@@ -1302,14 +1302,109 @@ function createBkcMonorailCrossing(spline, uPos, hw) {
   return g;
 }
 
+let _monsoonAsphaltMaps = null;
+function getWetMonsoonAsphaltMaps() {
+  if (_monsoonAsphaltMaps) return _monsoonAsphaltMaps;
+  const size = 512;
+  const diffCv = document.createElement('canvas');
+  diffCv.width = size; diffCv.height = size;
+  const dCtx = diffCv.getContext('2d');
+  const roughCv = document.createElement('canvas');
+  roughCv.width = size; roughCv.height = size;
+  const rCtx = roughCv.getContext('2d');
+
+  if (dCtx && rCtx) {
+    dCtx.fillStyle = '#0e131d';
+    dCtx.fillRect(0, 0, size, size);
+    rCtx.fillStyle = 'rgb(75,75,75)';
+    rCtx.fillRect(0, 0, size, size);
+
+    let seed = 8821;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let p = 0; p < 18; p++) {
+      const px = rnd() * size;
+      const py = rnd() * size;
+      const rad = 22 + rnd() * 44;
+      const dGrd = dCtx.createRadialGradient(px, py, 2, px, py, rad);
+      dGrd.addColorStop(0, 'rgba(6,10,18,0.82)');
+      dGrd.addColorStop(1, 'rgba(6,10,18,0)');
+      dCtx.fillStyle = dGrd;
+      dCtx.beginPath(); dCtx.arc(px, py, rad, 0, Math.PI * 2); dCtx.fill();
+
+      const rGrd = rCtx.createRadialGradient(px, py, 2, px, py, rad);
+      rGrd.addColorStop(0, 'rgb(14,14,14)');
+      rGrd.addColorStop(1, 'rgb(75,75,75)');
+      rCtx.fillStyle = rGrd;
+      rCtx.beginPath(); rCtx.arc(px, py, rad, 0, Math.PI * 2); rCtx.fill();
+    }
+  }
+  const mk = (cv, isColor) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+    t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    return t;
+  };
+  _monsoonAsphaltMaps = {
+    map: mk(diffCv, true),
+    roughnessMap: mk(roughCv, false),
+    normalMap: getMotorsportAsphaltMaps().normalMap
+  };
+  return _monsoonAsphaltMaps;
+}
+
+/**
+ * Moored Storm Harbor Cargo Freighter with Hull, Bridge Tower & Deck Containers (castShadow=false).
+ */
+function createMonsoonCargoShip(seed = 0) {
+  const g = new THREE.Group();
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72, metalness: 0.35 });
+  const redHullMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.75, metalness: 0.25 });
+  const bridgeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, metalness: 0.2 });
+  const cabinLitMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(62, 7.5, 14), hullMat);
+  hull.position.y = 2.8;
+  const keel = new THREE.Mesh(new THREE.BoxGeometry(58, 2.2, 13.4), redHullMat);
+  keel.position.y = -1.0;
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(10, 11, 11), bridgeMat);
+  bridge.position.set(20, 11.5, 0);
+  const win = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.4, 8.5), cabinLitMat);
+  win.position.set(14.9, 14.2, 0);
+  g.add(hull, keel, bridge, win);
+
+  const deckCargo = createShippingContainerStack(seed + 3);
+  deckCargo.scale.set(1.1, 0.9, 1.0);
+  deckCargo.position.set(-8, 6.5, 0);
+  g.add(deckCargo);
+  g.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+  return g;
+}
+
 export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
   const numPts = 32;
   const pts = [];
   const seed = stageIndex * 1.37;
   const actIdx = Math.floor((Math.max(1, stageIndex) - 1) / 5);
 
+  if (actIdx === 4) {
+    // Act V: Monsoon Harbor Tempest - slick breakwater causeway, sweeping harbor curves & +14m canal bridge
+    let z = 0;
+    const stepZ = totalLength / (numPts - 1);
+    for (let i = 0; i < numPts; i++) {
+      const t = i / (numPts - 1);
+      const env = Math.sin(t * Math.PI);
+      const x = env * (Math.sin(t * Math.PI * 3.2 + seed * 0.55) * 60 + Math.cos(t * Math.PI * 5.6) * 14);
+      const canalBridge = Math.exp(-Math.pow((t - 0.43) / 0.12, 2)) * 14;
+      pts.push(new THREE.Vector3(x, Math.max(0, canalBridge), z));
+      z -= stepZ;
+    }
+    return pts;
+  }
+
   if (actIdx === 3) {
-    // Act IV: BKC Neon Loop â€” Fast swept financial canyon + +16m elevated corporate flyover + tunnel descent
+    // Act IV: BKC Neon Loop — Fast swept financial canyon + +16m elevated corporate flyover + tunnel descent
     let z = 0;
     const stepZ = totalLength / (numPts - 1);
     for (let i = 0; i < numPts; i++) {
@@ -1324,7 +1419,7 @@ export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
   }
 
   if (actIdx === 2) {
-    // Act III: Dharavi Industrial Docks â€” tight container chicanes, sharp bends, +12m overpass & dock underpass
+    // Act III: Dharavi Industrial Docks — tight container chicanes, sharp bends, +12m overpass & dock underpass
     let z = 0;
     const stepZ = totalLength / (numPts - 1);
     for (let i = 0; i < numPts; i++) {
@@ -1339,8 +1434,68 @@ export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
     return pts;
   }
 
+  if (actIdx === 4) {
+    // Act V: Monsoon Harbor Tempest - Wet Breakwater Quay, Stormy Harbor Ocean, Dark Cloud Bank & Cargo Ships
+    group.add(makeSideRibbon(-hw - 0.6, -hw - 6.5, -0.02, -0.04, 0x262e3d, 0.35));
+    group.add(makeSideRibbon(-hw - 6.5, -hw - 7.5, 0.78, 0.78, 0x334155, 0.42));
+    group.add(makeSideRibbon(hw + 0.6, hw + 10.5, -0.02, -0.04, 0x1e2532, 0.38));
+    group.add(makeSideRibbon(hw + 10.5, hw + 180, -0.05, -0.9, 0x0b111c, 0.90));
+
+    const oceanGeo = new THREE.PlaneGeometry(1600, 1200, 16, 20);
+    const oceanPosAttr = oceanGeo.getAttribute('position');
+    const oceanBaseZ = new Float32Array(oceanPosAttr.count);
+    for (let i = 0; i < oceanPosAttr.count; i++) oceanBaseZ[i] = oceanPosAttr.getZ(i);
+    const stormSeaMat = new THREE.MeshStandardMaterial({
+      color: 0x0b293b,
+      emissive: 0x05131f,
+      emissiveIntensity: 0.4,
+      roughness: 0.16,
+      metalness: 0.55,
+      envMapIntensity: 1.05
+    });
+    const ocean = new THREE.Mesh(oceanGeo, stormSeaMat);
+    ocean.rotation.x = -Math.PI / 2;
+    ocean.position.set(-460, -2.2, -350);
+    ocean.userData = { oceanBaseZ, isStorm: true };
+    group.add(ocean);
+
+    const horizonGroup = new THREE.Group();
+    const cloudMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.85 });
+    for (let c = 0; c < 12; c++) {
+      const cl = new THREE.Mesh(new THREE.SphereGeometry(28 + (c % 3) * 10, 8, 6), cloudMat);
+      cl.scale.set(2.2, 0.55, 1.0);
+      cl.position.set(-240 + c * 44, 34 + (c % 2) * 8, -210 - (c % 3) * 18);
+      horizonGroup.add(cl);
+    }
+    group.add(horizonGroup);
+
+    const ship1 = createMonsoonCargoShip(1);
+    const s1 = spline.sampleAt(spline.totalLength * 0.22);
+    ship1.position.copy(s1.pos).addScaledVector(s1.right, -(hw + 42));
+    ship1.position.y = -2.2;
+    ship1.lookAt(s1.pos.x - s1.tangent.x * 30, -2.2, s1.pos.z - s1.tangent.z * 30);
+    group.add(ship1);
+
+    const ship2 = createMonsoonCargoShip(4);
+    const s2 = spline.sampleAt(spline.totalLength * 0.62);
+    ship2.position.copy(s2.pos).addScaledVector(s2.right, -(hw + 46));
+    ship2.position.y = -2.2;
+    ship2.lookAt(s2.pos.x - s2.tangent.x * 30, -2.2, s2.pos.z - s2.tangent.z * 30);
+    group.add(ship2);
+
+    scene.add(group);
+    const sceneryNodes = [
+      { d: spline.totalLength * 0.22, obj: ship1 },
+      { d: spline.totalLength * 0.62, obj: ship2 }
+    ];
+    const animCranes = [];
+    const stormBeacons = [];
+    const readyPromise = populateMonsoonHarborEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes, animCranes, stormBeacons });
+    return { group, roadMat, ocean, barrierMat, horizonGroup, ferris: null, animCranes, stormBeacons, sceneryNodes, readyPromise };
+  }
+
   if (actIdx === 3) {
-    // Act IV: BKC Neon Loop â€” Urban Financial District Canyon, Flyover & Midnight Skyline
+    // Act IV: BKC Neon Loop — Urban Financial District Canyon, Flyover & Midnight Skyline
     group.add(makeSideRibbon(-hw - 0.6, -hw - 12, -0.02, -0.04, 0x1e293b, 0.72));
     group.add(makeSideRibbon(hw + 0.6, hw + 12, -0.02, -0.04, 0x1e293b, 0.72));
     group.add(makeSideRibbon(-hw - 12, -hw - 180, -0.05, -0.8, 0x090d16, 0.92));
@@ -1370,7 +1525,7 @@ export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
   }
 
   if (actIdx === 2) {
-    // Act III: Dharavi Industrial Docks â€” Drainage Channels, Concrete Aprons, Railway Crossings & Industrial Horizon
+    // Act III: Dharavi Industrial Docks — Drainage Channels, Concrete Aprons, Railway Crossings & Industrial Horizon
     group.add(makeSideRibbon(-hw - 0.6, -hw - 2.6, -0.22, -0.22, 0x1e293b, 0.92)); // Left drainage channel
     group.add(makeSideRibbon(hw + 0.6, hw + 2.6, -0.22, -0.22, 0x1e293b, 0.92));   // Right drainage channel
     group.add(makeSideRibbon(-hw - 2.6, -hw - 160, -0.04, -0.8, 0x262422, 0.94));  // West container yard apron
@@ -1404,7 +1559,7 @@ export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
   }
 
   if (actIdx === 1) {
-    // Act II: Bandra-Worli Cable Bridge â€” sustained +26m elevated over-water skyway + sweeping curves + toll chicane
+    // Act II: Bandra-Worli Cable Bridge — sustained +26m elevated over-water skyway + sweeping curves + toll chicane
     let z = 0;
     const stepZ = totalLength / (numPts - 1);
     for (let i = 0; i < numPts; i++) {
@@ -1535,15 +1690,15 @@ export function buildSplineRoadMeshes(scene, spline, {
   roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   roadGeo.setIndex(indices);
 
-  const asphalt = actIdx === 3 ? getNeonAsphaltMaps() : (actIdx === 2 ? getIndustrialAsphaltMaps() : getMotorsportAsphaltMaps());
+  const asphalt = actIdx === 4 ? getWetMonsoonAsphaltMaps() : (actIdx === 3 ? getNeonAsphaltMaps() : (actIdx === 2 ? getIndustrialAsphaltMaps() : getMotorsportAsphaltMaps()));
   const roadMat = new THREE.MeshStandardMaterial({
     map: asphalt.map,
     normalMap: asphalt.normalMap,
     normalScale: new THREE.Vector2(0.35, 0.35),
     roughnessMap: asphalt.roughnessMap,
-    roughness: isRain ? 0.18 : 0.72,
-    metalness: isRain ? 0.38 : 0.14,
-    envMapIntensity: isRain ? 0.95 : 0.42
+    roughness: isRain ? 0.14 : 0.72,
+    metalness: isRain ? 0.48 : 0.14,
+    envMapIntensity: isRain ? 1.15 : 0.42
   });
 
   const roadMesh = new THREE.Mesh(roadGeo, roadMat);
@@ -1718,8 +1873,68 @@ export function buildSplineRoadMeshes(scene, spline, {
     return m;
   };
 
+  if (actIdx === 4) {
+    // Act V: Monsoon Harbor Tempest - Wet Breakwater Quay, Stormy Harbor Ocean, Dark Cloud Bank & Cargo Ships
+    group.add(makeSideRibbon(-hw - 0.6, -hw - 6.5, -0.02, -0.04, 0x262e3d, 0.35));
+    group.add(makeSideRibbon(-hw - 6.5, -hw - 7.5, 0.78, 0.78, 0x334155, 0.42));
+    group.add(makeSideRibbon(hw + 0.6, hw + 10.5, -0.02, -0.04, 0x1e2532, 0.38));
+    group.add(makeSideRibbon(hw + 10.5, hw + 180, -0.05, -0.9, 0x0b111c, 0.90));
+
+    const oceanGeo = new THREE.PlaneGeometry(1600, 1200, 16, 20);
+    const oceanPosAttr = oceanGeo.getAttribute('position');
+    const oceanBaseZ = new Float32Array(oceanPosAttr.count);
+    for (let i = 0; i < oceanPosAttr.count; i++) oceanBaseZ[i] = oceanPosAttr.getZ(i);
+    const stormSeaMat = new THREE.MeshStandardMaterial({
+      color: 0x0b293b,
+      emissive: 0x05131f,
+      emissiveIntensity: 0.4,
+      roughness: 0.16,
+      metalness: 0.55,
+      envMapIntensity: 1.05
+    });
+    const ocean = new THREE.Mesh(oceanGeo, stormSeaMat);
+    ocean.rotation.x = -Math.PI / 2;
+    ocean.position.set(-460, -2.2, -350);
+    ocean.userData = { oceanBaseZ, isStorm: true };
+    group.add(ocean);
+
+    const horizonGroup = new THREE.Group();
+    const cloudMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.85 });
+    for (let c = 0; c < 12; c++) {
+      const cl = new THREE.Mesh(new THREE.SphereGeometry(28 + (c % 3) * 10, 8, 6), cloudMat);
+      cl.scale.set(2.2, 0.55, 1.0);
+      cl.position.set(-240 + c * 44, 34 + (c % 2) * 8, -210 - (c % 3) * 18);
+      horizonGroup.add(cl);
+    }
+    group.add(horizonGroup);
+
+    const ship1 = createMonsoonCargoShip(1);
+    const s1 = spline.sampleAt(spline.totalLength * 0.22);
+    ship1.position.copy(s1.pos).addScaledVector(s1.right, -(hw + 42));
+    ship1.position.y = -2.2;
+    ship1.lookAt(s1.pos.x - s1.tangent.x * 30, -2.2, s1.pos.z - s1.tangent.z * 30);
+    group.add(ship1);
+
+    const ship2 = createMonsoonCargoShip(4);
+    const s2 = spline.sampleAt(spline.totalLength * 0.62);
+    ship2.position.copy(s2.pos).addScaledVector(s2.right, -(hw + 46));
+    ship2.position.y = -2.2;
+    ship2.lookAt(s2.pos.x - s2.tangent.x * 30, -2.2, s2.pos.z - s2.tangent.z * 30);
+    group.add(ship2);
+
+    scene.add(group);
+    const sceneryNodes = [
+      { d: spline.totalLength * 0.22, obj: ship1 },
+      { d: spline.totalLength * 0.62, obj: ship2 }
+    ];
+    const animCranes = [];
+    const stormBeacons = [];
+    const readyPromise = populateMonsoonHarborEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes, animCranes, stormBeacons });
+    return { group, roadMat, ocean, barrierMat, horizonGroup, ferris: null, animCranes, stormBeacons, sceneryNodes, readyPromise };
+  }
+
   if (actIdx === 3) {
-    // Act IV: BKC Neon Loop â€” Urban Financial District Canyon, Flyover & Midnight Skyline
+    // Act IV: BKC Neon Loop — Urban Financial District Canyon, Flyover & Midnight Skyline
     group.add(makeSideRibbon(-hw - 0.6, -hw - 12, -0.02, -0.04, 0x1e293b, 0.72));
     group.add(makeSideRibbon(hw + 0.6, hw + 12, -0.02, -0.04, 0x1e293b, 0.72));
     group.add(makeSideRibbon(-hw - 12, -hw - 180, -0.05, -0.8, 0x090d16, 0.92));
@@ -1749,7 +1964,7 @@ export function buildSplineRoadMeshes(scene, spline, {
   }
 
   if (actIdx === 2) {
-    // Act III: Dharavi Industrial Docks â€” Drainage Channels, Concrete Aprons, Railway Crossings & Industrial Horizon
+    // Act III: Dharavi Industrial Docks — Drainage Channels, Concrete Aprons, Railway Crossings & Industrial Horizon
     group.add(makeSideRibbon(-hw - 0.6, -hw - 2.6, -0.22, -0.22, 0x1e293b, 0.92)); // Left drainage channel
     group.add(makeSideRibbon(hw + 0.6, hw + 2.6, -0.22, -0.22, 0x1e293b, 0.92));   // Right drainage channel
     group.add(makeSideRibbon(-hw - 2.6, -hw - 160, -0.04, -0.8, 0x262422, 0.94));  // West container yard apron
@@ -1783,7 +1998,7 @@ export function buildSplineRoadMeshes(scene, spline, {
   }
 
   if (actIdx === 1) {
-    // Act II: Bandra-Worli Cable Bridge â€” Elevated Box-Girder Deck + Full-Width Open Arabian Sea
+    // Act II: Bandra-Worli Cable Bridge — Elevated Box-Girder Deck + Full-Width Open Arabian Sea
     group.add(makeSideRibbon(-hw - 0.8, hw + 0.8, -1.8, -1.8, 0x334155, 0.82));
 
     const oceanGeo = new THREE.PlaneGeometry(2400, 1200, 16, 20);
@@ -1981,15 +2196,21 @@ export function updateSplineOcean(roadEnv, animTime, playerWorldPos = null) {
   if (roadEnv?.ocean?.geometry && roadEnv.ocean.userData?.oceanBaseZ) {
     const pos = roadEnv.ocean.geometry.getAttribute('position');
     const baseZ = roadEnv.ocean.userData.oceanBaseZ;
+    const amp = roadEnv.ocean.userData.isStorm ? 0.52 : 0.28;
+    const spd = roadEnv.ocean.userData.isStorm ? 2.8 : 1.9;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const y = pos.getY(i);
-      pos.setZ(i, baseZ[i] + Math.sin(x * 0.03 + animTime * 1.9) * 0.28 + Math.cos(y * 0.025 + animTime * 1.4) * 0.22);
+      pos.setZ(i, baseZ[i] + Math.sin(x * 0.03 + animTime * spd) * amp + Math.cos(y * 0.025 + animTime * 1.4) * (amp * 0.78));
     }
     pos.needsUpdate = true;
     if (playerWorldPos) {
       roadEnv.ocean.position.z = playerWorldPos.z - 160;
     }
+  }
+  if (roadEnv?.stormBeacons) {
+    const pulse = (Math.sin(animTime * 6.5) > 0) ? 1.0 : 0.15;
+    for (const b of roadEnv.stormBeacons) b.scale.setScalar(0.75 + pulse * 0.45);
   }
   if (roadEnv?.horizonGroup && playerWorldPos) {
     roadEnv.horizonGroup.position.set(playerWorldPos.x, 0, playerWorldPos.z);
@@ -2035,9 +2256,9 @@ async function populateMarinePromenadeEnvironment(group, spline, { bridgeStart, 
   const heritageBuilding = bldgA ? upgradeCityBuildingPrototype(bldgA, 3) : null;
 
   const hw = spline.roadWidth * 0.5;
-  const gBannerTex = getBillboardTexture(districtLabel, 'QUEEN\'S NECKLACE â€¢ GOLDEN HOUR', '#ffb36d');
-  const billTex1 = getBillboardTexture('MARINE PROMENADE', 'APEX RACING LEAGUE â€¢ STAGE 1', '#38bdf8');
-  const billTex2 = getBillboardTexture('VORTEX NITRO GP', 'DRAFT â€¢ DRIFT â€¢ DOMINATE', '#f97316');
+  const gBannerTex = getBillboardTexture(districtLabel, 'QUEEN\'S NECKLACE • GOLDEN HOUR', '#ffb36d');
+  const billTex1 = getBillboardTexture('MARINE PROMENADE', 'APEX RACING LEAGUE • STAGE 1', '#38bdf8');
+  const billTex2 = getBillboardTexture('VORTEX NITRO GP', 'DRAFT • DRIFT • DOMINATE', '#f97316');
 
   // 1. Start & Finish Overhead Gantries with Illuminated Digital LED Screen + Checkered Flags + Banner Towers
   for (const distPos of [44, spline.totalLength - 18]) {
@@ -2237,8 +2458,8 @@ async function populateCableBridgeEnvironment(group, spline, { districtLabel, sc
   ]);
 
   const hw = spline.roadWidth * 0.5;
-  const gBannerTex = getBillboardTexture(districtLabel, 'BANDRA-WORLI SEA LINK â€¢ ELEVATED SKYWAY', '#fb923c');
-  const billTex = getBillboardTexture('SEA LINK TOLL', 'CROSSWIND ADVISORY â€¢ WATCH APEX', '#facc15');
+  const gBannerTex = getBillboardTexture(districtLabel, 'BANDRA-WORLI SEA LINK • ELEVATED SKYWAY', '#fb923c');
+  const billTex = getBillboardTexture('SEA LINK TOLL', 'CROSSWIND ADVISORY • WATCH APEX', '#facc15');
 
   // 1. Start & Finish Gantries
   for (const distPos of [44, spline.totalLength - 18]) {
@@ -2355,7 +2576,7 @@ async function populateIndustrialDocksEnvironment(group, spline, { bridgeStart, 
   ]);
 
   const hw = spline.roadWidth * 0.5;
-  const gBannerTex = getBillboardTexture(districtLabel, 'DHARAVI CONTAINER PORT â€¢ HEAVY FREIGHT ZONE', '#f97316');
+  const gBannerTex = getBillboardTexture(districtLabel, 'DHARAVI CONTAINER PORT • HEAVY FREIGHT ZONE', '#f97316');
   const billTex = getBillboardTexture('PORT AUTHORITY', 'CAUTION: OIL SLICKS & RAIL CROSSINGS', '#facc15');
 
   // 1. Start & Finish Gantries
@@ -2514,8 +2735,8 @@ async function populateBkcNeonEnvironment(group, spline, { bridgeStart, bridgeEn
   ]);
 
   const hw = spline.roadWidth * 0.5;
-  const gBannerTex = getBillboardTexture(districtLabel, 'BKC CYBER CIRCUIT â€¢ MIDNIGHT FINTECH GP', '#38bdf8');
-  const billTex1 = getBillboardTexture('BKC FINANCIAL CORE', 'NEON SECTOR â€¢ HIGH-SPEED FLYOVER', '#e879f9');
+  const gBannerTex = getBillboardTexture(districtLabel, 'BKC CYBER CIRCUIT • MIDNIGHT FINTECH GP', '#38bdf8');
+  const billTex1 = getBillboardTexture('BKC FINANCIAL CORE', 'NEON SECTOR • HIGH-SPEED FLYOVER', '#e879f9');
   const billTex2 = getBillboardTexture('ZARA NEON GP', 'UNDERGROUND TUNNEL AHEAD', '#38bdf8');
 
   // 1. Start & Finish Gantries
@@ -2632,6 +2853,144 @@ async function populateBkcNeonEnvironment(group, spline, { bridgeStart, bridgeEn
         bb.add(signFace);
         bb.scale.setScalar(6.6);
         bb.position.copy(s.pos).addScaledVector(s.right, hw + 5.2);
+        bb.lookAt(s.pos.x - s.tangent.x * 26, bb.position.y, s.pos.z - s.tangent.z * 26);
+        stopGroup.add(bb);
+      }
+    }
+
+    stopGroup.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+    group.add(stopGroup);
+    sceneryNodes.push({ d, obj: stopGroup });
+  }
+}
+
+async function populateMonsoonHarborEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes = [], animCranes = [], stormBeacons = [] }) {
+  const [bridgePier, lightPost, stormTree, billboard, overhead, flagCheck] = await Promise.all([
+    loadCachedGLTF('city/bridge-pillar-wide.glb'),
+    loadCachedGLTF('racing/lightPostModern.glb'),
+    loadCachedGLTF('nature/tree_detailed_dark.glb'),
+    loadCachedGLTF('racing/billboard.glb'),
+    loadCachedGLTF('racing/overhead.glb'),
+    loadCachedGLTF('racing/flagCheckers.glb')
+  ]);
+
+  const hw = spline.roadWidth * 0.5;
+  const gBannerTex = getBillboardTexture(districtLabel, 'MONSOON HARBOR TEMPEST - AQUAPLANA WARNING', '#60a5fa');
+  const billTex = getBillboardTexture('STORM ALERT', 'REDUCED WET GRIP - WATCH PUDDLES', '#facc15');
+  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+  const beaconGeo = new THREE.SphereGeometry(0.45, 6, 6);
+
+  for (const distPos of [44, spline.totalLength - 18]) {
+    const s = spline.sampleAt(distPos);
+    if (overhead) {
+      const g = overhead.clone(true);
+      const box = new THREE.Box3().setFromObject(g);
+      const ctr = new THREE.Vector3();
+      box.getCenter(ctr);
+      g.position.set(-ctr.x, -box.min.y, -ctr.z);
+      const pivot = new THREE.Group();
+      pivot.add(g);
+      const span = Math.max(0.5, box.max.x - box.min.x);
+      pivot.scale.set((hw * 2 + 3.6) / span, 10.5, 8);
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(span * 0.82, 0.24), new THREE.MeshBasicMaterial({ map: gBannerTex }));
+      screen.position.set(0, 0.52, 0.14);
+      pivot.add(screen);
+      const screenBack = screen.clone();
+      screenBack.rotation.y = Math.PI;
+      screenBack.position.z = -0.14;
+      pivot.add(screenBack);
+      pivot.position.copy(s.pos);
+      pivot.lookAt(s.pos.clone().add(s.tangent));
+      pivot.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+      group.add(pivot);
+      sceneryNodes.push({ d: distPos, obj: pivot });
+    }
+    if (flagCheck) {
+      for (const side of [-1, 1]) {
+        const f = flagCheck.clone(true);
+        f.scale.setScalar(5.5);
+        f.position.copy(s.pos).addScaledVector(s.right, side * (hw + 2.1));
+        f.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+        group.add(f);
+        sceneryNodes.push({ d: distPos, obj: f });
+      }
+    }
+  }
+
+  if (bridgePier) {
+    for (let u = bridgeStart; u <= bridgeEnd; u += 0.04) {
+      const dist = u * spline.totalLength;
+      const s = spline.sampleAt(dist);
+      const pier = bridgePier.clone(true);
+      pier.scale.set(22, 32, 22);
+      pier.position.set(s.pos.x, s.pos.y - 16, s.pos.z);
+      pier.lookAt(pier.position.clone().add(s.tangent));
+      pier.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+      group.add(pier);
+      sceneryNodes.push({ d: dist, obj: pier });
+    }
+  }
+
+  for (let d = 56; d < spline.totalLength - 40; d += 56) {
+    const u = d / spline.totalLength;
+    if (u >= tunnelStart && u <= tunnelEnd) continue;
+    const s = spline.sampleAt(d);
+    const inBridge = u >= bridgeStart && u <= bridgeEnd;
+    const stepIdx = Math.floor(d / 56);
+    const stopGroup = new THREE.Group();
+
+    if (lightPost) {
+      for (const side of [-1, 1]) {
+        const lp = lightPost.clone(true);
+        lp.scale.setScalar(5.6);
+        lp.position.copy(s.pos).addScaledVector(s.right, side * (hw + 1.5));
+        lp.lookAt(lp.position.clone().add(s.tangent));
+        stopGroup.add(lp);
+      }
+    }
+
+    if (!inBridge) {
+      if (stepIdx % 2 === 0) {
+        const b = new THREE.Mesh(beaconGeo, beaconMat);
+        b.position.copy(s.pos).addScaledVector(s.right, -(hw + 6.9));
+        b.position.y += 1.6;
+        stopGroup.add(b);
+        stormBeacons.push(b);
+      }
+
+      if (stepIdx % 3 === 1) {
+        const crane = createHarborCargoCrane(true);
+        crane.position.copy(s.pos).addScaledVector(s.right, hw + 22);
+        crane.lookAt(s.pos.x, crane.position.y, s.pos.z);
+        stopGroup.add(crane);
+        animCranes.push(crane);
+      } else {
+        const stack = createShippingContainerStack(stepIdx + 2);
+        stack.position.copy(s.pos).addScaledVector(s.right, hw + 13.5);
+        stack.lookAt(s.pos.x, stack.position.y, s.pos.z);
+        stopGroup.add(stack);
+      }
+
+      if (stormTree && stepIdx % 2 === 1) {
+        const tr = stormTree.clone(true);
+        tr.scale.setScalar(5.4);
+        tr.position.copy(s.pos).addScaledVector(s.right, hw + 6.2);
+        stopGroup.add(tr);
+      }
+
+      if (billboard && stepIdx % 4 === 2) {
+        const bb = billboard.clone(true);
+        const bbBox = new THREE.Box3().setFromObject(bb);
+        const bbCtr = new THREE.Vector3();
+        bbBox.getCenter(bbCtr);
+        const signFace = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.04, 0.52),
+          new THREE.MeshBasicMaterial({ map: billTex, side: THREE.DoubleSide })
+        );
+        signFace.position.set(bbCtr.x, bbBox.max.y - 0.27, bbBox.max.z + 0.02);
+        bb.add(signFace);
+        bb.scale.setScalar(6.4);
+        bb.position.copy(s.pos).addScaledVector(s.right, -(hw + 4.4));
         bb.lookAt(s.pos.x - s.tangent.x * 26, bb.position.y, s.pos.z - s.tangent.z * 26);
         stopGroup.add(bb);
       }
