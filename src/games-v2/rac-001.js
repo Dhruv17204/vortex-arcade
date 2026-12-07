@@ -136,7 +136,12 @@ const STAGE_SPECS = {
   12: { mode: 'DRIFT',     title: 'CONTAINER YARD DRIFT',    rivals: 4, traffic: 12, driftTarget: 1600, hazards: true },
   13: { mode: 'NEARMISS',  title: 'FREIGHT NEAR-MISS RUSH',  rivals: 4, traffic: 20, nearMissTarget: 7, hazards: true },
   14: { mode: 'TIME',      title: 'INDUSTRIAL TIME ATTACK',  rivals: 3, traffic: 16, timeLimit: 78, hazards: true },
-  15: { mode: 'BOSS',      title: 'BOSS: VIKRAM "TORQUE"',   rivals: 1, traffic: 12, isBoss: true, hazards: true, bossName: 'Vikram "Torque"', bossDef: { variant: 'muscle', tint: 0x18181b, accent: 0xf97316, rim: 0xfacc15 } }
+  15: { mode: 'BOSS',      title: 'BOSS: VIKRAM "TORQUE"',   rivals: 1, traffic: 12, isBoss: true, hazards: true, bossName: 'Vikram "Torque"', bossDef: { variant: 'muscle', tint: 0x18181b, accent: 0xf97316, rim: 0xfacc15 } },
+  16: { mode: 'SPRINT',    title: 'MIDNIGHT NEON SPRINT',    rivals: 5, traffic: 18 },
+  17: { mode: 'DRIFT',     title: 'UNDERGROUND TUNNEL DRIFT', rivals: 5, traffic: 14, driftTarget: 1800 },
+  18: { mode: 'NEARMISS',  title: 'URBAN NEAR-MISS COMBO',   rivals: 5, traffic: 22, nearMissTarget: 8 },
+  19: { mode: 'TIME',      title: 'FINANCIAL GAUNTLET',      rivals: 4, traffic: 20, timeLimit: 80 },
+  20: { mode: 'BOSS',      title: 'BOSS: ZARA "NEON"',       rivals: 1, traffic: 14, isBoss: true, bossName: 'Zara "Neon"', bossDef: { variant: 'coupe', tint: 0xdb2777, accent: 0x38bdf8, rim: 0xf0abfc } }
 };
 
 const TRAFFIC_MODELS = ['cars/taxi.glb', 'cars/suv-luxury.glb', 'cars/truck.glb', 'cars/sedan-sports.glb'];
@@ -304,11 +309,17 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     this._desLook = new THREE.Vector3();
     this.shake = 0;
 
-    // Pre-compile WebGL shaders once roadside scenery finishes async GLB attachment to prevent 1% low spikes
+    // Pre-compile WebGL shaders across ALL sceneryNodes once async GLB attachment finishes
     if (this.roadEnv?.readyPromise) {
       this.roadEnv.readyPromise.then(() => {
         if (!this.ctx3d || this.ended) return;
-        try { this.ctx3d.renderer.compile(scene, camera); } catch (_) {}
+        try {
+          const nodes = this.roadEnv?.sceneryNodes || [];
+          const prevVis = nodes.map((sn) => sn.obj.visible);
+          nodes.forEach((sn) => { sn.obj.visible = true; });
+          this.ctx3d.renderer.compile(scene, camera);
+          nodes.forEach((sn, idx) => { sn.obj.visible = prevVis[idx]; });
+        } catch (_) {}
       });
     }
     this.wheelSpin = 0;
@@ -767,7 +778,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       const nodes = this.roadEnv.sceneryNodes;
       for (let i = 0; i < nodes.length; i++) {
         const sn = nodes[i];
-        sn.obj.visible = sn.d > this.s - 25 && sn.d < this.s + 210;
+        sn.obj.visible = sn.d > this.s - 25 && sn.d < this.s + 175;
       }
     }
 

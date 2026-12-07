@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+﻿import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadCachedGLTF, splitGeometryByBuckets } from './racing-assets.js';
 
@@ -12,7 +12,7 @@ let _sunGlowTex = null;
 
 /**
  * Generates crisp dark slate-charcoal motorsport tarmac (albedo, subtle micro-normal & lane tyre-wear roughness)
- * with anisotropic filtering — eliminating stretched brown gravel noise on low bumper & chase cameras.
+ * with anisotropic filtering â€” eliminating stretched brown gravel noise on low bumper & chase cameras.
  */
 function getMotorsportAsphaltMaps() {
   if (_asphaltMaps) return _asphaltMaps;
@@ -299,7 +299,7 @@ function getSkyscraperWindowTextures(style = 0) {
   return pair;
 }
 
-function getBillboardTexture(label = 'MARINE PROMENADE GP', sub = 'QUEEN\'S NECKLACE • MUMBAI BAY', accent = '#ff795c') {
+function getBillboardTexture(label = 'MARINE PROMENADE GP', sub = 'QUEEN\'S NECKLACE â€¢ MUMBAI BAY', accent = '#ff795c') {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 256;
   const ctx = c.getContext('2d');
@@ -948,13 +948,38 @@ function createTollPlazaCanopy(spline, uPos, hw) {
   return g;
 }
 
+let _indSharedMats = null;
+function getIndustrialSharedMaterials() {
+  if (_indSharedMats) return _indSharedMats;
+  const tex = getCorrugatedContainerTexture();
+  const containers = new Map();
+  for (const hex of [0xb91c1c, 0x1d4ed8, 0xc2410c, 0x15803d, 0xa16207, 0x334155]) {
+    containers.set(hex, new THREE.MeshStandardMaterial({ color: hex, map: tex, roughness: 0.72, metalness: 0.28 }));
+  }
+  _indSharedMats = {
+    containers,
+    craneRed: new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.52, metalness: 0.45 }),
+    craneYellow: new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.52, metalness: 0.45 }),
+    craneDark: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.5 }),
+    beaconOrange: new THREE.MeshBasicMaterial({ color: 0xf97316 }),
+    wallA: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78, metalness: 0.3 }),
+    wallB: new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.78, metalness: 0.3 }),
+    roof: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.4 }),
+    bay: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.2 }),
+    lampAmber: new THREE.MeshBasicMaterial({ color: 0xfdba74 }),
+    forkYellow: new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45, metalness: 0.3 }),
+    forkBlack: new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.8 })
+  };
+  return _indSharedMats;
+}
+
 /**
- * Stacked Corrugated Shipping Container Yard (merged geometry per color, castShadow=false).
+ * Stacked Corrugated Shipping Container Yard (merged geometry per color + shared materials, castShadow=false).
  */
 function createShippingContainerStack(seed = 0) {
   const g = new THREE.Group();
   const palette = [0xb91c1c, 0x1d4ed8, 0xc2410c, 0x15803d, 0xa16207, 0x334155];
-  const tex = getCorrugatedContainerTexture();
+  const { containers } = getIndustrialSharedMaterials();
   const rows = 1 + (seed % 2);
   const cols = 2 + (seed % 2);
   const partsByColor = new Map();
@@ -963,9 +988,8 @@ function createShippingContainerStack(seed = 0) {
     const stackH = 1 + ((seed + c) % 3);
     for (let h = 0; h < stackH; h++) {
       for (let r = 0; r < rows; r++) {
-        const colHex = palette[(seed + c * 3 + h * 2 + r) % palette.length];
+        const colHex = palette[(seed + ((c + h) % 2) * 2) % palette.length];
         if (!partsByColor.has(colHex)) partsByColor.set(colHex, []);
-        // Length 12.2m along X (parallel to road when facing road), depth 2.8m along Z
         const box = new THREE.BoxGeometry(12.2, 2.9, 2.8);
         box.translate(c * 13.0 - (cols - 1) * 6.5, 1.45 + h * 2.95, -r * 3.4);
         partsByColor.get(colHex).push(box);
@@ -974,8 +998,7 @@ function createShippingContainerStack(seed = 0) {
   }
 
   for (const [hex, parts] of partsByColor.entries()) {
-    const mat = new THREE.MeshStandardMaterial({ color: hex, map: tex, roughness: 0.72, metalness: 0.28 });
-    const mesh = new THREE.Mesh(mergeParts(parts), mat);
+    const mesh = new THREE.Mesh(mergeParts(parts), containers.get(hex));
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     g.add(mesh);
@@ -988,9 +1011,10 @@ function createShippingContainerStack(seed = 0) {
  */
 function createHarborCargoCrane(isGantry = true) {
   const g = new THREE.Group();
-  const steelMat = new THREE.MeshStandardMaterial({ color: isGantry ? 0xdc2626 : 0xeab308, roughness: 0.52, metalness: 0.45 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.5 });
-  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+  const mats = getIndustrialSharedMaterials();
+  const steelMat = isGantry ? mats.craneRed : mats.craneYellow;
+  const darkMat = mats.craneDark;
+  const beaconMat = mats.beaconOrange;
 
   const frameParts = [];
   if (isGantry) {
@@ -1045,22 +1069,18 @@ function createHarborCargoCrane(isGantry = true) {
  */
 function createIndustrialWarehouse(seed = 0) {
   const g = new THREE.Group();
-  const wallMat = new THREE.MeshStandardMaterial({ color: seed % 2 === 0 ? 0x475569 : 0x57534e, roughness: 0.78, metalness: 0.3 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.4 });
-  const bayMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.2 });
-  const lightMat = new THREE.MeshBasicMaterial({ color: 0xfdba74 });
+  const mats = getIndustrialSharedMaterials();
+  const wallMat = seed % 2 === 0 ? mats.wallA : mats.wallB;
 
   const hall = new THREE.Mesh(new THREE.BoxGeometry(18, 12, 32), wallMat);
   hall.position.set(0, 6.5, 0);
   g.add(hall);
 
-  const dock = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.4, 32), roofMat);
-  dock.position.set(-10.5, 0.7, 0);
-  g.add(dock);
-
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(20, 1.8, 33), roofMat);
-  roof.position.set(0, 13.2, 0);
-  g.add(roof);
+  const dock = new THREE.BoxGeometry(4.5, 1.4, 32);
+  dock.translate(-10.5, 0.7, 0);
+  const roof = new THREE.BoxGeometry(20, 1.8, 33);
+  roof.translate(0, 13.2, 0);
+  g.add(new THREE.Mesh(mergeParts([dock, roof]), mats.roof));
 
   const bayParts = [];
   const lightParts = [];
@@ -1072,8 +1092,8 @@ function createIndustrialWarehouse(seed = 0) {
     lamp.translate(-9.2, 6.4, z);
     lightParts.push(lamp);
   }
-  g.add(new THREE.Mesh(mergeParts(bayParts), bayMat));
-  g.add(new THREE.Mesh(mergeParts(lightParts), lightMat));
+  g.add(new THREE.Mesh(mergeParts(bayParts), mats.bay));
+  g.add(new THREE.Mesh(mergeParts(lightParts), mats.lampAmber));
   g.traverse((m) => { if (m.isMesh) m.castShadow = false; });
   return g;
 }
@@ -1083,15 +1103,14 @@ function createIndustrialWarehouse(seed = 0) {
  */
 function createForkliftProp() {
   const g = new THREE.Group();
-  const yel = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45, metalness: 0.3 });
-  const blk = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.8 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 1.4), yel);
+  const mats = getIndustrialSharedMaterials();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 1.4), mats.forkYellow);
   body.position.y = 0.9;
-  const mast = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.8, 1.1), blk);
-  mast.position.set(-1.1, 1.6, 0);
-  const forks = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.9), blk);
-  forks.position.set(-1.8, 0.35, 0);
-  g.add(body, mast, forks);
+  const mast = new THREE.BoxGeometry(0.25, 2.8, 1.1);
+  mast.translate(-1.1, 1.6, 0);
+  const forks = new THREE.BoxGeometry(1.4, 0.12, 0.9);
+  forks.translate(-1.8, 0.35, 0);
+  g.add(body, new THREE.Mesh(mergeParts([mast, forks]), mats.forkBlack));
   return g;
 }
 
@@ -1134,14 +1153,178 @@ function createRailwayCrossing(spline, uPos, hw) {
   return g;
 }
 
+let _neonAsphaltMaps = null;
+function getNeonAsphaltMaps() {
+  if (_neonAsphaltMaps) return _neonAsphaltMaps;
+  const size = 512;
+  const diffCv = document.createElement('canvas');
+  diffCv.width = size; diffCv.height = size;
+  const dCtx = diffCv.getContext('2d');
+  const roughCv = document.createElement('canvas');
+  roughCv.width = size; roughCv.height = size;
+  const rCtx = roughCv.getContext('2d');
+
+  if (dCtx && rCtx) {
+    dCtx.fillStyle = '#121622';
+    dCtx.fillRect(0, 0, size, size);
+    rCtx.fillStyle = 'rgb(88,88,88)';
+    rCtx.fillRect(0, 0, size, size);
+
+    for (const lx of [100, 165, 224, 288, 348, 412]) {
+      const grd = dCtx.createLinearGradient(lx - 18, 0, lx + 18, 0);
+      grd.addColorStop(0, 'rgba(6,8,14,0)');
+      grd.addColorStop(0.5, 'rgba(6,8,14,0.45)');
+      grd.addColorStop(1, 'rgba(6,8,14,0)');
+      dCtx.fillStyle = grd;
+      dCtx.fillRect(lx - 18, 0, 36, size);
+    }
+
+    dCtx.fillStyle = '#38bdf8';
+    dCtx.fillRect(0, 0, 10, size);
+    dCtx.fillStyle = '#e879f9';
+    dCtx.fillRect(size - 10, 0, 10, size);
+  }
+  const mk = (cv, isColor) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+    t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    return t;
+  };
+  _neonAsphaltMaps = {
+    map: mk(diffCv, true),
+    roughnessMap: mk(roughCv, false),
+    normalMap: getMotorsportAsphaltMaps().normalMap
+  };
+  return _neonAsphaltMaps;
+}
+
+let _bkcSharedMats = null;
+function getBkcSharedMaterials() {
+  if (_bkcSharedMats) return _bkcSharedMats;
+  const w0 = getSkyscraperWindowTextures(0);
+  const w1 = getSkyscraperWindowTextures(1);
+  _bkcSharedMats = {
+    frame: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.85 }),
+    glassA: new THREE.MeshStandardMaterial({ map: w0.map, emissiveMap: w0.emissiveMap, emissive: new THREE.Color(0x7dd3fc), emissiveIntensity: 1.25, roughness: 0.12, metalness: 0.82 }),
+    glassB: new THREE.MeshStandardMaterial({ map: w1.map, emissiveMap: w1.emissiveMap, emissive: new THREE.Color(0xfbbf24), emissiveIntensity: 1.15, roughness: 0.14, metalness: 0.80 }),
+    neonCyan: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
+    neonPink: new THREE.MeshBasicMaterial({ color: 0xe879f9 }),
+    neonGold: new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+  };
+  return _bkcSharedMats;
+}
+
+/**
+ * BKC Corporate Glass Curtain-Wall Skyscraper with Neon Light Fins & Helipad Crown (shared materials, castShadow=false).
+ */
+function createBkcCorporateTower(style = 0, seed = 0) {
+  const g = new THREE.Group();
+  const mats = getBkcSharedMaterials();
+  const bodyParts = [];
+  const winParts = [];
+  const neonParts = [];
+
+  const w = 18 + (seed % 3) * 3;
+  const h = 44 + (seed % 5) * 11;
+  const main = new THREE.BoxGeometry(w, h, w);
+  main.translate(0, h * 0.5, 0);
+  winParts.push(main);
+
+  if (style === 0) {
+    for (const sx of [-w * 0.48, w * 0.48]) {
+      const fin = new THREE.BoxGeometry(0.8, h + 4, 1.2);
+      fin.translate(sx, (h + 4) * 0.5, w * 0.48);
+      neonParts.push(fin);
+    }
+    const crown = new THREE.BoxGeometry(w * 0.72, 5, w * 0.72);
+    crown.translate(0, h + 2.5, 0);
+    bodyParts.push(crown);
+    const spire = new THREE.CylinderGeometry(0.2, 0.5, 14, 6);
+    spire.translate(0, h + 11, 0);
+    bodyParts.push(spire);
+  } else if (style === 1) {
+    const upper = new THREE.BoxGeometry(w * 0.72, h * 0.45, w * 0.72);
+    upper.translate(0, h + h * 0.225, 0);
+    winParts.push(upper);
+    const ring = new THREE.BoxGeometry(w * 0.78, 1.4, w * 0.78);
+    ring.translate(0, h + h * 0.44, 0);
+    neonParts.push(ring);
+  } else {
+    const spine = new THREE.BoxGeometry(1.4, h + 2, w + 0.8);
+    spine.translate(0, (h + 2) * 0.5, 0);
+    bodyParts.push(spine);
+    const strip = new THREE.BoxGeometry(0.7, h, 0.7);
+    strip.translate(0, h * 0.5, w * 0.52);
+    neonParts.push(strip);
+  }
+
+  const mBody = mergeParts(bodyParts);
+  const mWin = mergeParts(winParts);
+  const mNeon = mergeParts(neonParts);
+  if (mBody) {
+    const mesh = new THREE.Mesh(mBody, mats.frame);
+    mesh.castShadow = false;
+    g.add(mesh);
+  }
+  if (mWin) {
+    const mesh = new THREE.Mesh(mWin, style % 2 === 0 ? mats.glassA : mats.glassB);
+    mesh.castShadow = false;
+    g.add(mesh);
+  }
+  if (mNeon) {
+    const nMat = style === 0 ? mats.neonCyan : (style === 1 ? mats.neonPink : mats.neonGold);
+    g.add(new THREE.Mesh(mNeon, nMat));
+  }
+  return g;
+}
+
+/**
+ * Overhead Illuminated BKC Monorail / Skybridge Crossing.
+ */
+function createBkcMonorailCrossing(spline, uPos, hw) {
+  const g = new THREE.Group();
+  const s = spline.sampleAt(uPos * spline.totalLength);
+  const mats = getBkcSharedMaterials();
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 44, 2.2, 4.2), mats.frame);
+  beam.position.y = 10.5;
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 44, 0.35, 4.4), mats.neonCyan);
+  strip.position.y = 9.5;
+  g.add(beam, strip);
+  for (const px of [-hw - 4, hw + 4]) {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(1.8, 11, 2.4), mats.frame);
+    col.position.set(px, 5.5, 0);
+    g.add(col);
+  }
+  g.position.copy(s.pos);
+  g.lookAt(s.pos.clone().add(s.tangent));
+  return g;
+}
+
 export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
   const numPts = 32;
   const pts = [];
   const seed = stageIndex * 1.37;
   const actIdx = Math.floor((Math.max(1, stageIndex) - 1) / 5);
 
+  if (actIdx === 3) {
+    // Act IV: BKC Neon Loop â€” Fast swept financial canyon + +16m elevated corporate flyover + tunnel descent
+    let z = 0;
+    const stepZ = totalLength / (numPts - 1);
+    for (let i = 0; i < numPts; i++) {
+      const t = i / (numPts - 1);
+      const env = Math.sin(t * Math.PI);
+      const x = env * (Math.sin(t * Math.PI * 2.8 + seed * 0.5) * 66 + Math.cos(t * Math.PI * 5.0) * 16);
+      const flyover = Math.exp(-Math.pow((t - 0.33) / 0.12, 2)) * 16;
+      pts.push(new THREE.Vector3(x, Math.max(0, flyover), z));
+      z -= stepZ;
+    }
+    return pts;
+  }
+
   if (actIdx === 2) {
-    // Act III: Dharavi Industrial Docks — tight container chicanes, sharp bends, +12m overpass & dock underpass
+    // Act III: Dharavi Industrial Docks â€” tight container chicanes, sharp bends, +12m overpass & dock underpass
     let z = 0;
     const stepZ = totalLength / (numPts - 1);
     for (let i = 0; i < numPts; i++) {
@@ -1156,8 +1339,38 @@ export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
     return pts;
   }
 
+  if (actIdx === 3) {
+    // Act IV: BKC Neon Loop â€” Urban Financial District Canyon, Flyover & Midnight Skyline
+    group.add(makeSideRibbon(-hw - 0.6, -hw - 12, -0.02, -0.04, 0x1e293b, 0.72));
+    group.add(makeSideRibbon(hw + 0.6, hw + 12, -0.02, -0.04, 0x1e293b, 0.72));
+    group.add(makeSideRibbon(-hw - 12, -hw - 180, -0.05, -0.8, 0x090d16, 0.92));
+    group.add(makeSideRibbon(hw + 12, hw + 180, -0.05, -0.8, 0x090d16, 0.92));
+
+    const horizonGroup = new THREE.Group();
+    const skyGlowMat = new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.9 });
+    for (let h = 0; h < 14; h++) {
+      const ht = 28 + ((h * 13) % 46);
+      const tw = new THREE.Mesh(new THREE.BoxGeometry(14, ht, 14), skyGlowMat);
+      tw.position.set(-220 + h * 34, ht * 0.5 - 2, -230 - (h % 3) * 18);
+      horizonGroup.add(tw);
+    }
+    group.add(horizonGroup);
+
+    const mono1 = createBkcMonorailCrossing(spline, 0.24, hw);
+    const mono2 = createBkcMonorailCrossing(spline, 0.50, hw);
+    group.add(mono1, mono2);
+    scene.add(group);
+
+    const sceneryNodes = [
+      { d: spline.totalLength * 0.24, obj: mono1 },
+      { d: spline.totalLength * 0.50, obj: mono2 }
+    ];
+    const readyPromise = populateBkcNeonEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes });
+    return { group, roadMat, ocean: null, barrierMat, horizonGroup, ferris: null, sceneryNodes, readyPromise };
+  }
+
   if (actIdx === 2) {
-    // Act III: Dharavi Industrial Docks — Drainage Channels, Concrete Aprons, Railway Crossings & Industrial Horizon
+    // Act III: Dharavi Industrial Docks â€” Drainage Channels, Concrete Aprons, Railway Crossings & Industrial Horizon
     group.add(makeSideRibbon(-hw - 0.6, -hw - 2.6, -0.22, -0.22, 0x1e293b, 0.92)); // Left drainage channel
     group.add(makeSideRibbon(hw + 0.6, hw + 2.6, -0.22, -0.22, 0x1e293b, 0.92));   // Right drainage channel
     group.add(makeSideRibbon(-hw - 2.6, -hw - 160, -0.04, -0.8, 0x262422, 0.94));  // West container yard apron
@@ -1191,7 +1404,7 @@ export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
   }
 
   if (actIdx === 1) {
-    // Act II: Bandra-Worli Cable Bridge — sustained +26m elevated over-water skyway + sweeping curves + toll chicane
+    // Act II: Bandra-Worli Cable Bridge â€” sustained +26m elevated over-water skyway + sweeping curves + toll chicane
     let z = 0;
     const stepZ = totalLength / (numPts - 1);
     for (let i = 0; i < numPts; i++) {
@@ -1322,7 +1535,7 @@ export function buildSplineRoadMeshes(scene, spline, {
   roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   roadGeo.setIndex(indices);
 
-  const asphalt = actIdx === 2 ? getIndustrialAsphaltMaps() : getMotorsportAsphaltMaps();
+  const asphalt = actIdx === 3 ? getNeonAsphaltMaps() : (actIdx === 2 ? getIndustrialAsphaltMaps() : getMotorsportAsphaltMaps());
   const roadMat = new THREE.MeshStandardMaterial({
     map: asphalt.map,
     normalMap: asphalt.normalMap,
@@ -1461,10 +1674,10 @@ export function buildSplineRoadMeshes(scene, spline, {
     }
   }
 
-  // 6. Illuminated Coastal Tunnel Ribs & Shared Light Bars
+  // 6. Illuminated Tunnel Ribs & Shared Light Bars (cyan/magenta neon arches in Act IV)
   const tunnelArchGeo = new THREE.TorusGeometry(hw + 1.4, 0.62, 8, 20, Math.PI);
   const tunnelArchMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.45 });
-  const lightStripMat = new THREE.MeshBasicMaterial({ color: 0xffb36d });
+  const lightStripMat = new THREE.MeshBasicMaterial({ color: actIdx === 3 ? 0x38bdf8 : 0xffb36d });
   const lampGeo = new THREE.BoxGeometry(2.8, 0.2, 1.1);
   const startIdx = Math.floor(tunnelStart * N);
   const endIdx = Math.floor(tunnelEnd * N);
@@ -1505,8 +1718,38 @@ export function buildSplineRoadMeshes(scene, spline, {
     return m;
   };
 
+  if (actIdx === 3) {
+    // Act IV: BKC Neon Loop â€” Urban Financial District Canyon, Flyover & Midnight Skyline
+    group.add(makeSideRibbon(-hw - 0.6, -hw - 12, -0.02, -0.04, 0x1e293b, 0.72));
+    group.add(makeSideRibbon(hw + 0.6, hw + 12, -0.02, -0.04, 0x1e293b, 0.72));
+    group.add(makeSideRibbon(-hw - 12, -hw - 180, -0.05, -0.8, 0x090d16, 0.92));
+    group.add(makeSideRibbon(hw + 12, hw + 180, -0.05, -0.8, 0x090d16, 0.92));
+
+    const horizonGroup = new THREE.Group();
+    const skyGlowMat = new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.9 });
+    for (let h = 0; h < 14; h++) {
+      const ht = 28 + ((h * 13) % 46);
+      const tw = new THREE.Mesh(new THREE.BoxGeometry(14, ht, 14), skyGlowMat);
+      tw.position.set(-220 + h * 34, ht * 0.5 - 2, -230 - (h % 3) * 18);
+      horizonGroup.add(tw);
+    }
+    group.add(horizonGroup);
+
+    const mono1 = createBkcMonorailCrossing(spline, 0.24, hw);
+    const mono2 = createBkcMonorailCrossing(spline, 0.50, hw);
+    group.add(mono1, mono2);
+    scene.add(group);
+
+    const sceneryNodes = [
+      { d: spline.totalLength * 0.24, obj: mono1 },
+      { d: spline.totalLength * 0.50, obj: mono2 }
+    ];
+    const readyPromise = populateBkcNeonEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes });
+    return { group, roadMat, ocean: null, barrierMat, horizonGroup, ferris: null, sceneryNodes, readyPromise };
+  }
+
   if (actIdx === 2) {
-    // Act III: Dharavi Industrial Docks — Drainage Channels, Concrete Aprons, Railway Crossings & Industrial Horizon
+    // Act III: Dharavi Industrial Docks â€” Drainage Channels, Concrete Aprons, Railway Crossings & Industrial Horizon
     group.add(makeSideRibbon(-hw - 0.6, -hw - 2.6, -0.22, -0.22, 0x1e293b, 0.92)); // Left drainage channel
     group.add(makeSideRibbon(hw + 0.6, hw + 2.6, -0.22, -0.22, 0x1e293b, 0.92));   // Right drainage channel
     group.add(makeSideRibbon(-hw - 2.6, -hw - 160, -0.04, -0.8, 0x262422, 0.94));  // West container yard apron
@@ -1540,7 +1783,7 @@ export function buildSplineRoadMeshes(scene, spline, {
   }
 
   if (actIdx === 1) {
-    // Act II: Bandra-Worli Cable Bridge — Elevated Box-Girder Deck + Full-Width Open Arabian Sea
+    // Act II: Bandra-Worli Cable Bridge â€” Elevated Box-Girder Deck + Full-Width Open Arabian Sea
     group.add(makeSideRibbon(-hw - 0.8, hw + 0.8, -1.8, -1.8, 0x334155, 0.82));
 
     const oceanGeo = new THREE.PlaneGeometry(2400, 1200, 16, 20);
@@ -1792,9 +2035,9 @@ async function populateMarinePromenadeEnvironment(group, spline, { bridgeStart, 
   const heritageBuilding = bldgA ? upgradeCityBuildingPrototype(bldgA, 3) : null;
 
   const hw = spline.roadWidth * 0.5;
-  const gBannerTex = getBillboardTexture(districtLabel, 'QUEEN\'S NECKLACE • GOLDEN HOUR', '#ffb36d');
-  const billTex1 = getBillboardTexture('MARINE PROMENADE', 'APEX RACING LEAGUE • STAGE 1', '#38bdf8');
-  const billTex2 = getBillboardTexture('VORTEX NITRO GP', 'DRAFT • DRIFT • DOMINATE', '#f97316');
+  const gBannerTex = getBillboardTexture(districtLabel, 'QUEEN\'S NECKLACE â€¢ GOLDEN HOUR', '#ffb36d');
+  const billTex1 = getBillboardTexture('MARINE PROMENADE', 'APEX RACING LEAGUE â€¢ STAGE 1', '#38bdf8');
+  const billTex2 = getBillboardTexture('VORTEX NITRO GP', 'DRAFT â€¢ DRIFT â€¢ DOMINATE', '#f97316');
 
   // 1. Start & Finish Overhead Gantries with Illuminated Digital LED Screen + Checkered Flags + Banner Towers
   for (const distPos of [44, spline.totalLength - 18]) {
@@ -1994,8 +2237,8 @@ async function populateCableBridgeEnvironment(group, spline, { districtLabel, sc
   ]);
 
   const hw = spline.roadWidth * 0.5;
-  const gBannerTex = getBillboardTexture(districtLabel, 'BANDRA-WORLI SEA LINK • ELEVATED SKYWAY', '#fb923c');
-  const billTex = getBillboardTexture('SEA LINK TOLL', 'CROSSWIND ADVISORY • WATCH APEX', '#facc15');
+  const gBannerTex = getBillboardTexture(districtLabel, 'BANDRA-WORLI SEA LINK â€¢ ELEVATED SKYWAY', '#fb923c');
+  const billTex = getBillboardTexture('SEA LINK TOLL', 'CROSSWIND ADVISORY â€¢ WATCH APEX', '#facc15');
 
   // 1. Start & Finish Gantries
   for (const distPos of [44, spline.totalLength - 18]) {
@@ -2112,7 +2355,7 @@ async function populateIndustrialDocksEnvironment(group, spline, { bridgeStart, 
   ]);
 
   const hw = spline.roadWidth * 0.5;
-  const gBannerTex = getBillboardTexture(districtLabel, 'DHARAVI CONTAINER PORT • HEAVY FREIGHT ZONE', '#f97316');
+  const gBannerTex = getBillboardTexture(districtLabel, 'DHARAVI CONTAINER PORT â€¢ HEAVY FREIGHT ZONE', '#f97316');
   const billTex = getBillboardTexture('PORT AUTHORITY', 'CAUTION: OIL SLICKS & RAIL CROSSINGS', '#facc15');
 
   // 1. Start & Finish Gantries
@@ -2251,6 +2494,146 @@ async function populateIndustrialDocksEnvironment(group, spline, { bridgeStart, 
         bt.position.copy(s.pos).addScaledVector(s.right, hw + 4.2);
         bt.lookAt(s.pos.x, bt.position.y, s.pos.z);
         stopGroup.add(bt);
+      }
+    }
+
+    stopGroup.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+    group.add(stopGroup);
+    sceneryNodes.push({ d, obj: stopGroup });
+  }
+}
+
+async function populateBkcNeonEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes = [] }) {
+  const [bridgePier, lightCurved, bannerTower, billboard, overhead, flagCheck] = await Promise.all([
+    loadCachedGLTF('city/bridge-pillar-wide.glb'),
+    loadCachedGLTF('city/light-curved.glb'),
+    loadCachedGLTF('racing/bannerTowerGreen.glb'),
+    loadCachedGLTF('racing/billboard.glb'),
+    loadCachedGLTF('racing/overhead.glb'),
+    loadCachedGLTF('racing/flagCheckers.glb')
+  ]);
+
+  const hw = spline.roadWidth * 0.5;
+  const gBannerTex = getBillboardTexture(districtLabel, 'BKC CYBER CIRCUIT â€¢ MIDNIGHT FINTECH GP', '#38bdf8');
+  const billTex1 = getBillboardTexture('BKC FINANCIAL CORE', 'NEON SECTOR â€¢ HIGH-SPEED FLYOVER', '#e879f9');
+  const billTex2 = getBillboardTexture('ZARA NEON GP', 'UNDERGROUND TUNNEL AHEAD', '#38bdf8');
+
+  // 1. Start & Finish Gantries
+  for (const distPos of [44, spline.totalLength - 18]) {
+    const s = spline.sampleAt(distPos);
+    if (overhead) {
+      const g = overhead.clone(true);
+      const box = new THREE.Box3().setFromObject(g);
+      const ctr = new THREE.Vector3();
+      box.getCenter(ctr);
+      g.position.set(-ctr.x, -box.min.y, -ctr.z);
+      const pivot = new THREE.Group();
+      pivot.add(g);
+      const span = Math.max(0.5, box.max.x - box.min.x);
+      pivot.scale.set((hw * 2 + 3.6) / span, 10.5, 8);
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(span * 0.82, 0.24), new THREE.MeshBasicMaterial({ map: gBannerTex }));
+      screen.position.set(0, 0.52, 0.14);
+      pivot.add(screen);
+      const screenBack = screen.clone();
+      screenBack.rotation.y = Math.PI;
+      screenBack.position.z = -0.14;
+      pivot.add(screenBack);
+      pivot.position.copy(s.pos);
+      pivot.lookAt(s.pos.clone().add(s.tangent));
+      pivot.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+      group.add(pivot);
+      sceneryNodes.push({ d: distPos, obj: pivot });
+    }
+    if (flagCheck) {
+      for (const side of [-1, 1]) {
+        const f = flagCheck.clone(true);
+        f.scale.setScalar(5.5);
+        f.position.copy(s.pos).addScaledVector(s.right, side * (hw + 2.1));
+        f.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+        group.add(f);
+        sceneryNodes.push({ d: distPos, obj: f });
+      }
+    }
+  }
+
+  // 2. Elevated Flyover Piers
+  if (bridgePier) {
+    for (let u = bridgeStart; u <= bridgeEnd; u += 0.04) {
+      const dist = u * spline.totalLength;
+      const s = spline.sampleAt(dist);
+      const pier = bridgePier.clone(true);
+      pier.scale.set(22, 34, 22);
+      pier.position.set(s.pos.x, s.pos.y - 17, s.pos.z);
+      pier.lookAt(pier.position.clone().add(s.tangent));
+      pier.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+      group.add(pier);
+      sceneryNodes.push({ d: dist, obj: pier });
+    }
+  }
+
+  // 3. Glass Corporate Skyscrapers on Both Sides + Neon Sector Timing Towers + Billboards
+  for (let d = 56; d < spline.totalLength - 40; d += 56) {
+    const u = d / spline.totalLength;
+    if (u >= tunnelStart && u <= tunnelEnd) continue;
+    const s = spline.sampleAt(d);
+    const inBridge = u >= bridgeStart && u <= bridgeEnd;
+    const stepIdx = Math.floor(d / 56);
+    const stopGroup = new THREE.Group();
+
+    if (lightCurved) {
+      for (const side of [-1, 1]) {
+        const lc = lightCurved.clone(true);
+        lc.scale.setScalar(11.5);
+        lc.position.copy(s.pos).addScaledVector(s.right, side * (hw + 1.15));
+        lc.lookAt(s.pos.x, lc.position.y, s.pos.z);
+        lc.rotateY(Math.PI);
+        stopGroup.add(lc);
+      }
+    }
+
+    if (!inBridge) {
+      // Left & Right Corporate Glass Curtain-Wall Skyscrapers forming a glowing midnight canyon
+      const leftTower = createBkcCorporateTower(stepIdx % 3, stepIdx);
+      leftTower.position.copy(s.pos).addScaledVector(s.right, -(hw + 24 + (stepIdx % 2) * 8));
+      leftTower.lookAt(s.pos.x, leftTower.position.y, s.pos.z);
+      stopGroup.add(leftTower);
+
+      const rightTower = createBkcCorporateTower((stepIdx + 1) % 3, stepIdx + 5);
+      rightTower.position.copy(s.pos).addScaledVector(s.right, hw + 24 + ((stepIdx + 1) % 2) * 8);
+      rightTower.lookAt(s.pos.x, rightTower.position.y, s.pos.z);
+      stopGroup.add(rightTower);
+
+      if (stepIdx % 3 === 1) {
+        const bgTower = createBkcCorporateTower((stepIdx + 2) % 3, stepIdx + 11);
+        bgTower.scale.multiplyScalar(1.3);
+        bgTower.position.copy(s.pos).addScaledVector(s.right, (stepIdx % 2 === 0 ? 1 : -1) * (hw + 58));
+        bgTower.lookAt(s.pos.x, bgTower.position.y, s.pos.z);
+        stopGroup.add(bgTower);
+      }
+
+      if (bannerTower && stepIdx % 4 === 2) {
+        const bt = bannerTower.clone(true);
+        bt.scale.setScalar(7.5);
+        bt.position.copy(s.pos).addScaledVector(s.right, -(hw + 3.8));
+        bt.lookAt(s.pos.x, bt.position.y, s.pos.z);
+        stopGroup.add(bt);
+      }
+
+      if (billboard && stepIdx % 4 === 1) {
+        const bb = billboard.clone(true);
+        const bbBox = new THREE.Box3().setFromObject(bb);
+        const bbCtr = new THREE.Vector3();
+        bbBox.getCenter(bbCtr);
+        const signFace = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.04, 0.52),
+          new THREE.MeshBasicMaterial({ map: stepIdx % 8 === 1 ? billTex1 : billTex2, side: THREE.DoubleSide })
+        );
+        signFace.position.set(bbCtr.x, bbBox.max.y - 0.27, bbBox.max.z + 0.02);
+        bb.add(signFace);
+        bb.scale.setScalar(6.6);
+        bb.position.copy(s.pos).addScaledVector(s.right, hw + 5.2);
+        bb.lookAt(s.pos.x - s.tangent.x * 26, bb.position.y, s.pos.z - s.tangent.z * 26);
+        stopGroup.add(bb);
       }
     }
 
