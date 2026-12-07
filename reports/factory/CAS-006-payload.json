@@ -1,0 +1,38 @@
+{
+  "id": "CAS-006",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-arcade)",
+  "timeTakenSec": 751.5,
+  "changesSummary": [
+    "Balanced Stage 15-30 ceiling/tide/drop progression in src/games-v2/cas-006.js so Stage 30 starts with 7 rows (maxBottomY = 321.84, 106.16 px above DANGER_Y = 428), gentler tideSpeed (2.24 px/s on Stage 30), dropEvery = 4, and tide descent gated until shotsFired > 0, preventing premature <10s failGame() termination.",
+    "Added offscreen canvas sprite caching (bubbleSpriteCache via getBubbleSprite/drawBubbleSprite) in src/games-v2/cas-006.js for normal, clam (hp 1 & 2), stone, bomb, 24-bin rainbow bubbles, and the cannon turret base, eliminating per-frame drawOrb RadialGradient + shadowBlur calls for 100+ bubbles.",
+    "Optimized computeAimRay() and grid rendering in src/games-v2/cas-006.js using row-band bounds and squared-distance checks to eliminate per-frame object allocations and Math.hypot loops."
+  ],
+  "knownLimitations": [
+    "The portal shell (`src/main.js`) renders a legacy mobile button bar (`DRIFT` / `GAS`) beneath the canvas on mobile viewports, which is outside `src/games-v2/cas-006.js` and does not interfere with direct canvas touch aim/fire/swap.",
+    "`Tab` is bound to swap in `cas-006.js` while `src/shared/v2/canvas-kit.js` does not call `preventDefault()` on `Tab`, so `E`, `Shift`, or tapping the swap pod is preferable when keyboard focus is active."
+  ],
+  "perfMetrics": {
+    "desktopAvgFps": 59.9,
+    "desktop1PctLow": 57.8,
+    "desktopP95Ms": 16.8,
+    "desktopHeapDeltaMB": -3.16,
+    "mobileAvgFps": 60,
+    "mobile1PctLow": 58.1,
+    "mobileP95Ms": 16.8
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}

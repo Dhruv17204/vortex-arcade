@@ -1,19 +1,19 @@
 # Vortex Arcade 2.0 — Automated Game Development Factory Dashboard
 
-Updated: 2026-12-07T17:32:15.824Z
+Updated: 2026-12-07T17:45:43.453Z
 
 ## Pipeline Status Summary (200 Games)
 
 | Status | Count |
 | :--- | :---: |
-| Not started | 199 |
+| Not started | 198 |
 | In progress | 0 |
 | Implemented | 0 |
 | Build verified | 0 |
 | Gameplay verified | 0 |
 | Mobile verified | 0 |
 | Performance verified | 0 |
-| Independently approved | 1 |
+| Independently approved | 2 |
 
 ## All 200 Games
 
@@ -204,7 +204,7 @@ Updated: 2026-12-07T17:32:15.824Z
 | CAS-003 | Skyward Brick Breaker | Casual & Arcade | Not started | — | — | — / — | — | Not started |
 | CAS-004 | Sushi Slice Dojo | Casual & Arcade | Not started | — | — | — / — | — | Not started |
 | CAS-005 | Spiral Tower Plunge | Casual & Arcade | Not started | — | — | — / — | — | Not started |
-| CAS-006 | Bubble Reef Shooter | Casual & Arcade | Not started | — | — | — / — | — | Not started |
+| CAS-006 | Bubble Reef Shooter | Casual & Arcade | Independently approved | upgrade_game_workflow (genre-arcade) | 751.5 | 59.9 / 60 | — | Approved |
 | CAS-007 | Stacker Skyscraper | Casual & Arcade | Not started | — | — | — / — | — | Not started |
 | CAS-008 | Color Ring Orbit | Casual & Arcade | Not started | — | — | — / — | — | Not started |
 | CAS-009 | Pinata Smash | Casual & Arcade | Not started | — | — | — / — | — | Not started |

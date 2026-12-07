@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import time
 
 GENRE_SKILL_MAP = {
@@ -255,11 +256,9 @@ Return approved true/false via finish.""",
     with open(payload_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
 
-    await call_tool(
-        "run_command",
-        CommandLine=f'cd "C:\\Users\\dhruv\\.gemini\\antigravity\\scratch\\vortex-arcade"; node scripts/factory/update_tracker.mjs --apply {payload_path}',
-        WaitMsBeforeAsync=5000,
-        toolSummary=f"Update tracker for {game_id}",
+    subprocess.run(
+        ["node", "scripts/factory/update_tracker.mjs", "--apply", payload_path],
+        check=True,
     )
     log(f"{game_id} finished in {elapsed}s -> {status}")
     return payload
