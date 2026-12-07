@@ -43,6 +43,23 @@ const STAGE_BIOMES = [
     traffic: 16
   },
   {
+    name: 'Dharavi Industrial Docks',
+    weather: 'INDUSTRIAL DUSK',
+    bg: 0x1c1917,
+    skyColor: 0x9a6b4c,
+    fogColor: 0x57483d,
+    groundColor: 0x181412,
+    sunColor: 0xffb36d,
+    sunIntensity: 1.95,
+    rimColor: 0xf97316,
+    fogDensity: 0.0025,
+    rain: false,
+    bridge: [0.34, 0.48],
+    tunnel: [0.68, 0.78],
+    rivals: 4,
+    traffic: 16
+  },
+  {
     name: 'BKC Neon Loop',
     weather: 'MIDNIGHT NEON',
     bg: 0x050816,
@@ -75,23 +92,6 @@ const STAGE_BIOMES = [
     tunnel: [0.68, 0.80],
     rivals: 5,
     traffic: 20
-  },
-  {
-    name: 'Expressway Outrun',
-    weather: 'DAWN RUSH',
-    bg: 0x2e084d,
-    skyColor: 0xf472b6,
-    fogColor: 0x7e22ce,
-    groundColor: 0x1e1b4b,
-    sunColor: 0xfef08a,
-    sunIntensity: 2.0,
-    rimColor: 0xf472b6,
-    fogDensity: 0.0024,
-    rain: false,
-    bridge: [0.30, 0.46],
-    tunnel: [0.62, 0.74],
-    rivals: 5,
-    traffic: 22
   },
   {
     name: 'Grand Syndicate Finale',
@@ -131,7 +131,12 @@ const STAGE_SPECS = {
   7:  { mode: 'DRIFT',     title: 'CROSSWIND DRIFT',      rivals: 4, traffic: 12, driftTarget: 1500, crosswind: true },
   8:  { mode: 'NEARMISS',  title: 'SLIPSTREAM PASSING',   rivals: 4, traffic: 18, nearMissTarget: 6, crosswind: true },
   9:  { mode: 'TIME',      title: 'TOLL GAUNTLET',        rivals: 4, traffic: 20, timeLimit: 76, crosswind: true },
-  10: { mode: 'BOSS',      title: 'BOSS: MAYA "WINDRUNNER"', rivals: 1, traffic: 12, isBoss: true, crosswind: true, bossName: 'Maya "Windrunner"', bossDef: { variant: 'prototype', tint: 0x7c3aed, accent: 0x38bdf8, rim: 0xfde047 } }
+  10: { mode: 'BOSS',      title: 'BOSS: MAYA "WINDRUNNER"', rivals: 1, traffic: 12, isBoss: true, crosswind: true, bossName: 'Maya "Windrunner"', bossDef: { variant: 'prototype', tint: 0x7c3aed, accent: 0x38bdf8, rim: 0xfde047 } },
+  11: { mode: 'SPRINT',    title: 'INDUSTRIAL DOCK SPRINT',  rivals: 4, traffic: 14, hazards: true },
+  12: { mode: 'DRIFT',     title: 'CONTAINER YARD DRIFT',    rivals: 4, traffic: 12, driftTarget: 1600, hazards: true },
+  13: { mode: 'NEARMISS',  title: 'FREIGHT NEAR-MISS RUSH',  rivals: 4, traffic: 20, nearMissTarget: 7, hazards: true },
+  14: { mode: 'TIME',      title: 'INDUSTRIAL TIME ATTACK',  rivals: 3, traffic: 16, timeLimit: 78, hazards: true },
+  15: { mode: 'BOSS',      title: 'BOSS: VIKRAM "TORQUE"',   rivals: 1, traffic: 12, isBoss: true, hazards: true, bossName: 'Vikram "Torque"', bossDef: { variant: 'muscle', tint: 0x18181b, accent: 0xf97316, rim: 0xfacc15 } }
 };
 
 const TRAFFIC_MODELS = ['cars/taxi.glb', 'cars/suv-luxury.glb', 'cars/truck.glb', 'cars/sedan-sports.glb'];
@@ -390,7 +395,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       scene.add(container);
       const laneX = [-5.1, -1.7, 1.7, 5.1][i % 4];
       const ts = 115 + i * ((this.trackLength - 180) / Math.max(1, trafficCount));
-      const mPath = TRAFFIC_MODELS[i % TRAFFIC_MODELS.length];
+      const mPath = (actIdx === 2 && i % 2 === 0) ? 'cars/truck.glb' : TRAFFIC_MODELS[i % TRAFFIC_MODELS.length];
       const isTaxi = mPath.includes('taxi');
       const tr = {
         container,
@@ -414,6 +419,41 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         container.add(mesh);
         tr.rig = mesh;
       });
+    }
+
+    // Functional Track Hazards (Act III: Destructible Construction Cones & Glossy Oil Slicks)
+    this.hazards = [];
+    this._railWarned = [false, false];
+    if (stageSpec.hazards) {
+      const coneGeo = new THREE.ConeGeometry(0.42, 0.95, 8);
+      const coneMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x7c2d12, emissiveIntensity: 0.35, roughness: 0.45 });
+      const oilGeo = new THREE.CircleGeometry(2.3, 14);
+      oilGeo.rotateX(-Math.PI / 2);
+      const oilMat = new THREE.MeshStandardMaterial({ color: 0x05070b, roughness: 0.08, metalness: 0.72, transparent: true, opacity: 0.86 });
+
+      for (let h = 0; h < 6; h++) {
+        const sPos = this.trackLength * (0.16 + h * 0.125);
+        const hSample = this.spline.sampleAt(sPos);
+        const lane = [-3.4, 3.4, -1.7, 1.7][h % 4];
+        const isOil = h % 2 === 1;
+        if (isOil) {
+          const oil = new THREE.Mesh(oilGeo, oilMat);
+          oil.position.copy(hSample.pos).addScaledVector(hSample.right, lane);
+          oil.position.y += 0.04;
+          scene.add(oil);
+          this.hazards.push({ type: 'oil', s: sPos, lat: lane, mesh: oil, triggered: false });
+        } else {
+          const cluster = new THREE.Group();
+          for (const ox of [-0.65, 0, 0.65]) {
+            const c = new THREE.Mesh(coneGeo, coneMat);
+            c.position.set(ox, 0.48, 0);
+            cluster.add(c);
+          }
+          cluster.position.copy(hSample.pos).addScaledVector(hSample.right, lane);
+          scene.add(cluster);
+          this.hazards.push({ type: 'cones', s: sPos, lat: lane, mesh: cluster, triggered: false, vx: 0, vy: 0, vz: 0 });
+        }
+      }
     }
 
     // Nitro & Repair Checkpoints along the curved spline
@@ -773,7 +813,10 @@ export class VelocityCityOfDreams extends BaseThreeGame {
             targetSpd *= 0.9;
           }
         }
-        if (Math.abs(this.s - r.s) < 16 && Math.abs(this.lat - r.lat) < 2.3) {
+        if (r.isBoss && this.actIdx === 2 && r.s > this.s && r.s - this.s < 22) {
+          // Vikram "Torque" aggressively blocks the player's racing line
+          r.targetLat = THREE.MathUtils.clamp(this.lat, -halfTrackLimit + 0.9, halfTrackLimit - 0.9);
+        } else if (Math.abs(this.s - r.s) < 16 && Math.abs(this.lat - r.lat) < 2.3) {
           r.targetLat = this.lat > 0 ? -3.8 : 3.8;
         }
 
@@ -848,6 +891,45 @@ export class VelocityCityOfDreams extends BaseThreeGame {
           this.nearMisses++;
           this.nitro = Math.min(100, this.nitro + 14);
         }
+      }
+    }
+
+    // Functional Track Hazards & Railway Crossings (Act III)
+    if (this.actIdx === 2) {
+      const uProg = this.s / this.trackLength;
+      [0.24, 0.60].forEach((ru, idx) => {
+        if (!this._railWarned[idx] && Math.abs(uProg - ru) < 0.006) {
+          this._railWarned[idx] = true;
+          this.shake = Math.max(this.shake, 0.22);
+          this.fx3d?.spawn(pWorld.x, pWorld.y + 0.25, pWorld.z, { count: 6, color: '#facc15', speed: 7 });
+        }
+      });
+    }
+    for (const hz of this.hazards) {
+      if (!hz.triggered && !inCountdown && Math.abs(hz.s - this.s) < 3.4 && Math.abs(hz.lat - this.lat) < 2.1) {
+        hz.triggered = true;
+        if (hz.type === 'oil') {
+          this.vLat += (this.lat >= 0 ? -4.8 : 4.8);
+          this.driftAngle += 0.22;
+          this._showBanner('OIL SLICK! COUNTER-STEER!', 1.0);
+          this.fx3d?.spawn(pWorld.x, pWorld.y + 0.2, pWorld.z, { count: 8, color: '#64748b', speed: 4 });
+        } else {
+          this.speed *= 0.86;
+          this.integrity = Math.max(15, this.integrity - 4);
+          this.shake = Math.max(this.shake, 0.35);
+          hz.vx = (Math.random() - 0.5) * 8;
+          hz.vy = 9;
+          hz.vz = -10;
+          this._showBanner('BARRIER HIT! -4% HULL', 0.9);
+          this.fx3d?.spawn(pWorld.x, pWorld.y + 0.6, pWorld.z, { count: 10, color: '#f97316', speed: 9 });
+        }
+      } else if (hz.triggered && hz.type === 'cones' && hz.mesh.visible) {
+        hz.vy -= 22 * dt;
+        hz.mesh.position.x += hz.vx * dt;
+        hz.mesh.position.y += hz.vy * dt;
+        hz.mesh.position.z += hz.vz * dt;
+        hz.mesh.rotation.x += 6 * dt;
+        if (hz.mesh.position.y < -3) hz.mesh.visible = false;
       }
     }
 

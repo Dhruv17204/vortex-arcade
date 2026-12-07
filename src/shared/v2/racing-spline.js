@@ -4,6 +4,8 @@ import { loadCachedGLTF, splitGeometryByBuckets } from './racing-assets.js';
 
 const _skyTexCache = new Map();
 let _asphaltMaps = null;
+let _indAsphaltMaps = null;
+let _containerTex = null;
 let _barrierTex = null;
 let _kerbTex = null;
 let _sunGlowTex = null;
@@ -117,6 +119,113 @@ function getMotorsportAsphaltMaps() {
     normalMap: mkTex(normCv, false)
   };
   return _asphaltMaps;
+}
+
+/**
+ * Weathered oil-stained concrete & dockyard tarmac for Act III (Dharavi Industrial Docks).
+ */
+function getIndustrialAsphaltMaps() {
+  if (_indAsphaltMaps) return _indAsphaltMaps;
+  const size = 512;
+  const diffCv = document.createElement('canvas');
+  diffCv.width = size; diffCv.height = size;
+  const dCtx = diffCv.getContext('2d');
+  const roughCv = document.createElement('canvas');
+  roughCv.width = size; roughCv.height = size;
+  const rCtx = roughCv.getContext('2d');
+
+  if (dCtx && rCtx) {
+    dCtx.fillStyle = '#2d2b28';
+    dCtx.fillRect(0, 0, size, size);
+    rCtx.fillStyle = 'rgb(205,205,205)';
+    rCtx.fillRect(0, 0, size, size);
+
+    // Subtle concrete expansion seams
+    dCtx.strokeStyle = 'rgba(12,12,14,0.45)';
+    dCtx.lineWidth = 3;
+    for (let y = 0; y < size; y += 128) {
+      dCtx.beginPath(); dCtx.moveTo(0, y); dCtx.lineTo(size, y); dCtx.stroke();
+    }
+
+    // Aggregate grit
+    let seed = 4219;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let i = 0; i < 6500; i++) {
+      const x = rnd() * size;
+      const y = rnd() * size;
+      const g = Math.floor(32 + rnd() * 26);
+      dCtx.fillStyle = `rgb(${g + 2},${g},${g - 2})`;
+      dCtx.fillRect(x, y, 2, 2);
+    }
+
+    // Dark oil-stain puddles (lower roughness = glossy oil patch)
+    for (let p = 0; p < 14; p++) {
+      const ox = rnd() * size;
+      const oy = rnd() * size;
+      const rad = 18 + rnd() * 34;
+      const grd = dCtx.createRadialGradient(ox, oy, 2, ox, oy, rad);
+      grd.addColorStop(0, 'rgba(10,12,16,0.72)');
+      grd.addColorStop(1, 'rgba(10,12,16,0)');
+      dCtx.fillStyle = grd;
+      dCtx.beginPath(); dCtx.arc(ox, oy, rad, 0, Math.PI * 2); dCtx.fill();
+
+      const rGrd = rCtx.createRadialGradient(ox, oy, 2, ox, oy, rad);
+      rGrd.addColorStop(0, 'rgb(45,45,45)');
+      rGrd.addColorStop(1, 'rgb(205,205,205)');
+      rCtx.fillStyle = rGrd;
+      rCtx.beginPath(); rCtx.arc(ox, oy, rad, 0, Math.PI * 2); rCtx.fill();
+    }
+
+    // Industrial yellow/black dock edge hazard stripe
+    dCtx.fillStyle = '#ca8a04';
+    dCtx.fillRect(0, 0, 14, size);
+    dCtx.fillRect(size - 14, 0, 14, size);
+    dCtx.fillStyle = '#18181b';
+    for (let y = 0; y < size; y += 32) {
+      dCtx.fillRect(0, y, 14, 16);
+      dCtx.fillRect(size - 14, y, 14, 16);
+    }
+  }
+
+  const mk = (cv, isColor) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+    t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    return t;
+  };
+  _indAsphaltMaps = {
+    map: mk(diffCv, true),
+    roughnessMap: mk(roughCv, false),
+    normalMap: getMotorsportAsphaltMaps().normalMap
+  };
+  return _indAsphaltMaps;
+}
+
+function getCorrugatedContainerTexture() {
+  if (_containerTex) return _containerTex;
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 128;
+  const ctx = cv.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#d4d4d8';
+    ctx.fillRect(0, 0, 256, 128);
+    for (let x = 0; x < 256; x += 8) {
+      ctx.fillStyle = x % 16 === 0 ? '#a1a1aa' : '#e4e4e7';
+      ctx.fillRect(x, 6, 4, 116);
+    }
+    ctx.strokeStyle = '#52525b';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, 250, 122);
+    // White stencil markings
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillRect(18, 22, 48, 10);
+    ctx.fillRect(18, 38, 32, 6);
+  }
+  _containerTex = new THREE.CanvasTexture(cv);
+  _containerTex.colorSpace = THREE.SRGBColorSpace;
+  return _containerTex;
 }
 
 /**
@@ -839,11 +948,247 @@ function createTollPlazaCanopy(spline, uPos, hw) {
   return g;
 }
 
+/**
+ * Stacked Corrugated Shipping Container Yard (merged geometry per color, castShadow=false).
+ */
+function createShippingContainerStack(seed = 0) {
+  const g = new THREE.Group();
+  const palette = [0xb91c1c, 0x1d4ed8, 0xc2410c, 0x15803d, 0xa16207, 0x334155];
+  const tex = getCorrugatedContainerTexture();
+  const rows = 1 + (seed % 2);
+  const cols = 2 + (seed % 2);
+  const partsByColor = new Map();
+
+  for (let c = 0; c < cols; c++) {
+    const stackH = 1 + ((seed + c) % 3);
+    for (let h = 0; h < stackH; h++) {
+      for (let r = 0; r < rows; r++) {
+        const colHex = palette[(seed + c * 3 + h * 2 + r) % palette.length];
+        if (!partsByColor.has(colHex)) partsByColor.set(colHex, []);
+        // Length 12.2m along X (parallel to road when facing road), depth 2.8m along Z
+        const box = new THREE.BoxGeometry(12.2, 2.9, 2.8);
+        box.translate(c * 13.0 - (cols - 1) * 6.5, 1.45 + h * 2.95, -r * 3.4);
+        partsByColor.get(colHex).push(box);
+      }
+    }
+  }
+
+  for (const [hex, parts] of partsByColor.entries()) {
+    const mat = new THREE.MeshStandardMaterial({ color: hex, map: tex, roughness: 0.72, metalness: 0.28 });
+    const mesh = new THREE.Mesh(mergeParts(parts), mat);
+    mesh.castShadow = false;
+    mesh.receiveShadow = true;
+    g.add(mesh);
+  }
+  return g;
+}
+
+/**
+ * Harbor Cargo Gantry Crane / Tower Crane with Operator Cab & Moving Trolley.
+ */
+function createHarborCargoCrane(isGantry = true) {
+  const g = new THREE.Group();
+  const steelMat = new THREE.MeshStandardMaterial({ color: isGantry ? 0xdc2626 : 0xeab308, roughness: 0.52, metalness: 0.45 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.5 });
+  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+
+  const frameParts = [];
+  if (isGantry) {
+    for (const lx of [-10, 10]) {
+      for (const lz of [-8, 8]) {
+        const leg = new THREE.BoxGeometry(1.4, 34, 1.4);
+        leg.translate(lx, 17, lz);
+        frameParts.push(leg);
+      }
+    }
+    const beam = new THREE.BoxGeometry(24, 2.2, 18);
+    beam.translate(0, 34, 0);
+    frameParts.push(beam);
+    const boom = new THREE.BoxGeometry(46, 1.8, 3.6);
+    boom.translate(-8, 36, 0);
+    frameParts.push(boom);
+  } else {
+    const mast = new THREE.BoxGeometry(2.6, 44, 2.6);
+    mast.translate(0, 22, 0);
+    frameParts.push(mast);
+    const jib = new THREE.BoxGeometry(36, 1.6, 2.0);
+    jib.translate(-6, 44, 0);
+    frameParts.push(jib);
+    const counter = new THREE.BoxGeometry(6, 3.2, 3.2);
+    counter.translate(10, 43, 0);
+    frameParts.push(counter);
+  }
+  const fMesh = new THREE.Mesh(mergeParts(frameParts), steelMat);
+  fMesh.castShadow = false;
+  g.add(fMesh);
+
+  // Moving trolley + suspended spreader
+  const trolley = new THREE.Group();
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, 2.8), darkMat);
+  const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 12, 5), darkMat);
+  wire.position.y = -6;
+  const spreader = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.0, 2.6), beaconMat);
+  spreader.position.y = -12;
+  trolley.add(cab, wire, spreader);
+  trolley.position.set(-10, isGantry ? 34 : 42, 0);
+  g.add(trolley);
+  g.userData.trolley = trolley;
+
+  const warn = new THREE.Mesh(new THREE.SphereGeometry(0.7, 6, 6), beaconMat);
+  warn.position.set(isGantry ? -30 : -23, isGantry ? 37 : 45, 0);
+  g.add(warn);
+  return g;
+}
+
+/**
+ * Corrugated Steel Industrial Warehouse + Raised Loading Platform + Roll-Up Bays.
+ */
+function createIndustrialWarehouse(seed = 0) {
+  const g = new THREE.Group();
+  const wallMat = new THREE.MeshStandardMaterial({ color: seed % 2 === 0 ? 0x475569 : 0x57534e, roughness: 0.78, metalness: 0.3 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.4 });
+  const bayMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.2 });
+  const lightMat = new THREE.MeshBasicMaterial({ color: 0xfdba74 });
+
+  const hall = new THREE.Mesh(new THREE.BoxGeometry(18, 12, 32), wallMat);
+  hall.position.set(0, 6.5, 0);
+  g.add(hall);
+
+  const dock = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.4, 32), roofMat);
+  dock.position.set(-10.5, 0.7, 0);
+  g.add(dock);
+
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(20, 1.8, 33), roofMat);
+  roof.position.set(0, 13.2, 0);
+  g.add(roof);
+
+  const bayParts = [];
+  const lightParts = [];
+  for (let z = -10; z <= 10; z += 10) {
+    const door = new THREE.BoxGeometry(0.4, 4.4, 5.2);
+    door.translate(-9.1, 3.6, z);
+    bayParts.push(door);
+    const lamp = new THREE.BoxGeometry(0.5, 0.35, 2.4);
+    lamp.translate(-9.2, 6.4, z);
+    lightParts.push(lamp);
+  }
+  g.add(new THREE.Mesh(mergeParts(bayParts), bayMat));
+  g.add(new THREE.Mesh(mergeParts(lightParts), lightMat));
+  g.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+  return g;
+}
+
+/**
+ * Yellow Industrial Forklift Prop beside loading bays.
+ */
+function createForkliftProp() {
+  const g = new THREE.Group();
+  const yel = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45, metalness: 0.3 });
+  const blk = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.8 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 1.4), yel);
+  body.position.y = 0.9;
+  const mast = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.8, 1.1), blk);
+  mast.position.set(-1.1, 1.6, 0);
+  const forks = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.9), blk);
+  forks.position.set(-1.8, 0.35, 0);
+  g.add(body, mast, forks);
+  return g;
+}
+
+/**
+ * Diagonal Freight Railway Track & Warning Crossing Gate across the Dockyard Road.
+ */
+function createRailwayCrossing(spline, uPos, hw) {
+  const g = new THREE.Group();
+  const s = spline.sampleAt(uPos * spline.totalLength);
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.3 });
+  const tieMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+  const postMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
+  const redMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+
+  const trackGroup = new THREE.Group();
+  for (const rz of [-0.72, 0.72]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 24, 0.14, 0.18), railMat);
+    rail.position.set(0, 0.08, rz);
+    trackGroup.add(rail);
+  }
+  const tieParts = [];
+  for (let x = -hw - 10; x <= hw + 10; x += 1.4) {
+    const tie = new THREE.BoxGeometry(0.35, 0.08, 2.2);
+    tie.translate(x, 0.04, 0);
+    tieParts.push(tie);
+  }
+  trackGroup.add(new THREE.Mesh(mergeParts(tieParts), tieMat));
+  trackGroup.rotation.y = 0.22;
+  g.add(trackGroup);
+
+  for (const side of [-1, 1]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 4.2, 8), postMat);
+    pole.position.set(side * (hw + 1.4), 2.1, -1.6);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), redMat);
+    lamp.position.set(side * (hw + 1.4), 4.0, -1.6);
+    g.add(pole, lamp);
+  }
+  g.position.copy(s.pos);
+  g.lookAt(s.pos.clone().add(s.tangent));
+  return g;
+}
+
 export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
   const numPts = 32;
   const pts = [];
   const seed = stageIndex * 1.37;
   const actIdx = Math.floor((Math.max(1, stageIndex) - 1) / 5);
+
+  if (actIdx === 2) {
+    // Act III: Dharavi Industrial Docks — tight container chicanes, sharp bends, +12m overpass & dock underpass
+    let z = 0;
+    const stepZ = totalLength / (numPts - 1);
+    for (let i = 0; i < numPts; i++) {
+      const t = i / (numPts - 1);
+      const env = Math.sin(t * Math.PI);
+      const chicane = Math.sin(t * Math.PI * 5.2 + seed * 0.6) * 58 + Math.cos(t * Math.PI * 9.0) * 18;
+      const overpass = Math.exp(-Math.pow((t - 0.41) / 0.11, 2)) * 12;
+      const underpassDip = -Math.exp(-Math.pow((t - 0.73) / 0.08, 2)) * 3.5;
+      pts.push(new THREE.Vector3(env * chicane, Math.max(-2.5, overpass + underpassDip), z));
+      z -= stepZ;
+    }
+    return pts;
+  }
+
+  if (actIdx === 2) {
+    // Act III: Dharavi Industrial Docks — Drainage Channels, Concrete Aprons, Railway Crossings & Industrial Horizon
+    group.add(makeSideRibbon(-hw - 0.6, -hw - 2.6, -0.22, -0.22, 0x1e293b, 0.92)); // Left drainage channel
+    group.add(makeSideRibbon(hw + 0.6, hw + 2.6, -0.22, -0.22, 0x1e293b, 0.92));   // Right drainage channel
+    group.add(makeSideRibbon(-hw - 2.6, -hw - 160, -0.04, -0.8, 0x262422, 0.94));  // West container yard apron
+    group.add(makeSideRibbon(hw + 2.6, hw + 160, -0.04, -0.8, 0x262422, 0.94));    // East warehouse apron
+
+    const horizonGroup = new THREE.Group();
+    const smokeMat = new THREE.MeshBasicMaterial({ color: 0x272422, transparent: true, opacity: 0.88 });
+    for (let i = 0; i < 10; i++) {
+      const h = 24 + ((i * 13) % 32);
+      const stack = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.6, h, 8), smokeMat);
+      stack.position.set(-220 + i * 48, h * 0.5 - 2, -230 - (i % 3) * 20);
+      horizonGroup.add(stack);
+      const plume = new THREE.Mesh(new THREE.SphereGeometry(8 + (i % 3) * 4, 8, 8), new THREE.MeshBasicMaterial({ color: 0x78716c, transparent: true, opacity: 0.25 }));
+      plume.position.set(-220 + i * 48, h + 6, -230 - (i % 3) * 20);
+      horizonGroup.add(plume);
+    }
+    group.add(horizonGroup);
+
+    const rail1 = createRailwayCrossing(spline, 0.24, hw);
+    const rail2 = createRailwayCrossing(spline, 0.60, hw);
+    group.add(rail1, rail2);
+    scene.add(group);
+
+    const sceneryNodes = [
+      { d: spline.totalLength * 0.24, obj: rail1 },
+      { d: spline.totalLength * 0.60, obj: rail2 }
+    ];
+    const animCranes = [];
+    const readyPromise = populateIndustrialDocksEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes, animCranes });
+    return { group, roadMat, ocean: null, barrierMat, horizonGroup, ferris: null, animCranes, sceneryNodes, readyPromise };
+  }
 
   if (actIdx === 1) {
     // Act II: Bandra-Worli Cable Bridge — sustained +26m elevated over-water skyway + sweeping curves + toll chicane
@@ -977,7 +1322,7 @@ export function buildSplineRoadMeshes(scene, spline, {
   roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   roadGeo.setIndex(indices);
 
-  const asphalt = getMotorsportAsphaltMaps();
+  const asphalt = actIdx === 2 ? getIndustrialAsphaltMaps() : getMotorsportAsphaltMaps();
   const roadMat = new THREE.MeshStandardMaterial({
     map: asphalt.map,
     normalMap: asphalt.normalMap,
@@ -1159,6 +1504,40 @@ export function buildSplineRoadMeshes(scene, spline, {
     m.receiveShadow = true;
     return m;
   };
+
+  if (actIdx === 2) {
+    // Act III: Dharavi Industrial Docks — Drainage Channels, Concrete Aprons, Railway Crossings & Industrial Horizon
+    group.add(makeSideRibbon(-hw - 0.6, -hw - 2.6, -0.22, -0.22, 0x1e293b, 0.92)); // Left drainage channel
+    group.add(makeSideRibbon(hw + 0.6, hw + 2.6, -0.22, -0.22, 0x1e293b, 0.92));   // Right drainage channel
+    group.add(makeSideRibbon(-hw - 2.6, -hw - 160, -0.04, -0.8, 0x262422, 0.94));  // West container yard apron
+    group.add(makeSideRibbon(hw + 2.6, hw + 160, -0.04, -0.8, 0x262422, 0.94));    // East warehouse apron
+
+    const horizonGroup = new THREE.Group();
+    const smokeMat = new THREE.MeshBasicMaterial({ color: 0x272422, transparent: true, opacity: 0.88 });
+    for (let i = 0; i < 10; i++) {
+      const h = 24 + ((i * 13) % 32);
+      const stack = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.6, h, 8), smokeMat);
+      stack.position.set(-220 + i * 48, h * 0.5 - 2, -230 - (i % 3) * 20);
+      horizonGroup.add(stack);
+      const plume = new THREE.Mesh(new THREE.SphereGeometry(8 + (i % 3) * 4, 8, 8), new THREE.MeshBasicMaterial({ color: 0x78716c, transparent: true, opacity: 0.25 }));
+      plume.position.set(-220 + i * 48, h + 6, -230 - (i % 3) * 20);
+      horizonGroup.add(plume);
+    }
+    group.add(horizonGroup);
+
+    const rail1 = createRailwayCrossing(spline, 0.24, hw);
+    const rail2 = createRailwayCrossing(spline, 0.60, hw);
+    group.add(rail1, rail2);
+    scene.add(group);
+
+    const sceneryNodes = [
+      { d: spline.totalLength * 0.24, obj: rail1 },
+      { d: spline.totalLength * 0.60, obj: rail2 }
+    ];
+    const animCranes = [];
+    const readyPromise = populateIndustrialDocksEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes, animCranes });
+    return { group, roadMat, ocean: null, barrierMat, horizonGroup, ferris: null, animCranes, sceneryNodes, readyPromise };
+  }
 
   if (actIdx === 1) {
     // Act II: Bandra-Worli Cable Bridge — Elevated Box-Girder Deck + Full-Width Open Arabian Sea
@@ -1374,6 +1753,12 @@ export function updateSplineOcean(roadEnv, animTime, playerWorldPos = null) {
   }
   if (roadEnv?.ferris?.userData?.wheel) {
     roadEnv.ferris.userData.wheel.rotation.z = animTime * 0.18;
+  }
+  if (roadEnv?.animCranes) {
+    for (let i = 0; i < roadEnv.animCranes.length; i++) {
+      const tr = roadEnv.animCranes[i].userData?.trolley;
+      if (tr) tr.position.x = -10 + Math.sin(animTime * 0.55 + i) * 9;
+    }
   }
 }
 
@@ -1707,6 +2092,166 @@ async function populateCableBridgeEnvironment(group, spline, { districtLabel, sc
       tr.position.copy(s.pos).addScaledVector(s.right, -(hw + 3.8));
       tr.position.y -= 0.1;
       stopGroup.add(tr);
+    }
+
+    stopGroup.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+    group.add(stopGroup);
+    sceneryNodes.push({ d, obj: stopGroup });
+  }
+}
+
+async function populateIndustrialDocksEnvironment(group, spline, { bridgeStart, bridgeEnd, tunnelStart, tunnelEnd, districtLabel, sceneryNodes = [], animCranes = [] }) {
+  const [bridgePier, lightPost, bannerTower, billboard, overhead, flagCheck, freightTruck] = await Promise.all([
+    loadCachedGLTF('city/bridge-pillar-wide.glb'),
+    loadCachedGLTF('racing/lightPostModern.glb'),
+    loadCachedGLTF('racing/bannerTowerGreen.glb'),
+    loadCachedGLTF('racing/billboard.glb'),
+    loadCachedGLTF('racing/overhead.glb'),
+    loadCachedGLTF('racing/flagCheckers.glb'),
+    loadCachedGLTF('cars/truck.glb')
+  ]);
+
+  const hw = spline.roadWidth * 0.5;
+  const gBannerTex = getBillboardTexture(districtLabel, 'DHARAVI CONTAINER PORT • HEAVY FREIGHT ZONE', '#f97316');
+  const billTex = getBillboardTexture('PORT AUTHORITY', 'CAUTION: OIL SLICKS & RAIL CROSSINGS', '#facc15');
+
+  // 1. Start & Finish Gantries
+  for (const distPos of [44, spline.totalLength - 18]) {
+    const s = spline.sampleAt(distPos);
+    if (overhead) {
+      const g = overhead.clone(true);
+      const box = new THREE.Box3().setFromObject(g);
+      const ctr = new THREE.Vector3();
+      box.getCenter(ctr);
+      g.position.set(-ctr.x, -box.min.y, -ctr.z);
+      const pivot = new THREE.Group();
+      pivot.add(g);
+      const span = Math.max(0.5, box.max.x - box.min.x);
+      pivot.scale.set((hw * 2 + 3.6) / span, 10.5, 8);
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(span * 0.82, 0.24), new THREE.MeshBasicMaterial({ map: gBannerTex }));
+      screen.position.set(0, 0.52, 0.14);
+      pivot.add(screen);
+      const screenBack = screen.clone();
+      screenBack.rotation.y = Math.PI;
+      screenBack.position.z = -0.14;
+      pivot.add(screenBack);
+      pivot.position.copy(s.pos);
+      pivot.lookAt(s.pos.clone().add(s.tangent));
+      pivot.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+      group.add(pivot);
+      sceneryNodes.push({ d: distPos, obj: pivot });
+    }
+    if (flagCheck) {
+      for (const side of [-1, 1]) {
+        const f = flagCheck.clone(true);
+        f.scale.setScalar(5.5);
+        f.position.copy(s.pos).addScaledVector(s.right, side * (hw + 2.1));
+        f.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+        group.add(f);
+        sceneryNodes.push({ d: distPos, obj: f });
+      }
+    }
+  }
+
+  // 2. Overpass Concrete Piers
+  if (bridgePier) {
+    for (let u = bridgeStart; u <= bridgeEnd; u += 0.04) {
+      const dist = u * spline.totalLength;
+      const s = spline.sampleAt(dist);
+      const pier = bridgePier.clone(true);
+      pier.scale.set(22, 30, 22);
+      pier.position.set(s.pos.x, s.pos.y - 15, s.pos.z);
+      pier.lookAt(pier.position.clone().add(s.tangent));
+      pier.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+      group.add(pier);
+      sceneryNodes.push({ d: dist, obj: pier });
+    }
+  }
+
+  // 3. Shipping Container Yards, Cranes, Industrial Warehouses, Parked Freight & Forklifts
+  for (let d = 56; d < spline.totalLength - 40; d += 56) {
+    const u = d / spline.totalLength;
+    if (u >= tunnelStart && u <= tunnelEnd) continue;
+    const s = spline.sampleAt(d);
+    const inBridge = u >= bridgeStart && u <= bridgeEnd;
+    const stepIdx = Math.floor(d / 56);
+    const stopGroup = new THREE.Group();
+
+    if (lightPost) {
+      for (const side of [-1, 1]) {
+        const lp = lightPost.clone(true);
+        lp.scale.setScalar(5.6);
+        lp.position.copy(s.pos).addScaledVector(s.right, side * (hw + 1.5));
+        lp.lookAt(lp.position.clone().add(s.tangent));
+        stopGroup.add(lp);
+      }
+    }
+
+    if (!inBridge) {
+      // Left Side: Stacked Shipping Container Yards + Harbor Gantry / Tower Cranes (cleanly outside drainage)
+      const stack = createShippingContainerStack(stepIdx);
+      stack.position.copy(s.pos).addScaledVector(s.right, -(hw + 8.5));
+      stack.lookAt(s.pos.x, stack.position.y, s.pos.z);
+      stopGroup.add(stack);
+
+      if (stepIdx % 3 === 1) {
+        const crane = createHarborCargoCrane(stepIdx % 2 === 1);
+        crane.position.copy(s.pos).addScaledVector(s.right, -(hw + 22));
+        crane.lookAt(s.pos.x, crane.position.y, s.pos.z);
+        stopGroup.add(crane);
+        animCranes.push(crane);
+      }
+
+      // Right Side: Industrial Warehouses + Loading Platforms + Forklifts + Parked Freight Trucks
+      if (stepIdx % 2 === 0) {
+        const wh = createIndustrialWarehouse(stepIdx);
+        wh.position.copy(s.pos).addScaledVector(s.right, hw + 22);
+        wh.lookAt(s.pos.x, wh.position.y, s.pos.z);
+        stopGroup.add(wh);
+
+        const fork = createForkliftProp();
+        fork.position.copy(s.pos).addScaledVector(s.right, hw + 9.2);
+        fork.rotation.y = stepIdx * 0.7;
+        stopGroup.add(fork);
+      } else {
+        const stackR = createShippingContainerStack(stepIdx + 7);
+        stackR.position.copy(s.pos).addScaledVector(s.right, hw + 10.5);
+        stackR.lookAt(s.pos.x, stackR.position.y, s.pos.z);
+        stopGroup.add(stackR);
+      }
+
+      if (freightTruck && stepIdx % 3 === 2) {
+        const trk = freightTruck.clone(true);
+        trk.scale.setScalar(1.9);
+        trk.position.copy(s.pos).addScaledVector(s.right, hw + 7.5);
+        trk.lookAt(trk.position.clone().add(s.tangent));
+        stopGroup.add(trk);
+      }
+
+      if (billboard && stepIdx % 4 === 1) {
+        const bb = billboard.clone(true);
+        const bbBox = new THREE.Box3().setFromObject(bb);
+        const bbCtr = new THREE.Vector3();
+        bbBox.getCenter(bbCtr);
+        const signFace = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.04, 0.52),
+          new THREE.MeshBasicMaterial({ map: billTex, side: THREE.DoubleSide })
+        );
+        signFace.position.set(bbCtr.x, bbBox.max.y - 0.27, bbBox.max.z + 0.02);
+        bb.add(signFace);
+        bb.scale.setScalar(6.5);
+        bb.position.copy(s.pos).addScaledVector(s.right, -(hw + 4.8));
+        bb.lookAt(s.pos.x - s.tangent.x * 26, bb.position.y, s.pos.z - s.tangent.z * 26);
+        stopGroup.add(bb);
+      }
+
+      if (bannerTower && stepIdx % 5 === 2) {
+        const bt = bannerTower.clone(true);
+        bt.scale.setScalar(7.2);
+        bt.position.copy(s.pos).addScaledVector(s.right, hw + 4.2);
+        bt.lookAt(s.pos.x, bt.position.y, s.pos.z);
+        stopGroup.add(bt);
+      }
     }
 
     stopGroup.traverse((m) => { if (m.isMesh) m.castShadow = false; });
