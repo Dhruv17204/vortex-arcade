@@ -121,6 +121,19 @@ const RIVAL_MODELS = [
   { variant: 'muscle', tint: 0xef4444, accent: 0xfacc15, rim: 0xfde047, name: 'Syndicate King' }
 ];
 
+const STAGE_SPECS = {
+  1:  { mode: 'SPRINT',    title: 'COASTAL SPRINT',       rivals: 4, traffic: 12 },
+  2:  { mode: 'DRIFT',     title: 'DRIFT TRIAL',          rivals: 4, traffic: 10, driftTarget: 1200 },
+  3:  { mode: 'NEARMISS',  title: 'NEAR-MISS RUSH',       rivals: 4, traffic: 16, nearMissTarget: 5 },
+  4:  { mode: 'TIME',      title: 'COASTAL TIME ATTACK',  rivals: 3, traffic: 14, timeLimit: 72 },
+  5:  { mode: 'BOSS',      title: 'BOSS: ROHAN "APEX"',   rivals: 1, traffic: 10, isBoss: true, bossName: 'Rohan "Apex"', bossDef: { variant: 'coupe', tint: 0xdc2626, accent: 0xfacc15, rim: 0xfef3c7 } },
+  6:  { mode: 'SPRINT',    title: 'SKYWAY SPRINT',        rivals: 4, traffic: 14, crosswind: true },
+  7:  { mode: 'DRIFT',     title: 'CROSSWIND DRIFT',      rivals: 4, traffic: 12, driftTarget: 1500, crosswind: true },
+  8:  { mode: 'NEARMISS',  title: 'SLIPSTREAM PASSING',   rivals: 4, traffic: 18, nearMissTarget: 6, crosswind: true },
+  9:  { mode: 'TIME',      title: 'TOLL GAUNTLET',        rivals: 4, traffic: 20, timeLimit: 76, crosswind: true },
+  10: { mode: 'BOSS',      title: 'BOSS: MAYA "WINDRUNNER"', rivals: 1, traffic: 12, isBoss: true, crosswind: true, bossName: 'Maya "Windrunner"', bossDef: { variant: 'prototype', tint: 0x7c3aed, accent: 0x38bdf8, rim: 0xfde047 } }
+};
+
 const TRAFFIC_MODELS = ['cars/taxi.glb', 'cars/suv-luxury.glb', 'cars/truck.glb', 'cars/sedan-sports.glb'];
 const CAM_MODES = ['CHASE', 'SWIVEL', 'FAR', 'HOOD', 'BUMPER', 'COCKPIT'];
 
@@ -186,9 +199,23 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     return 'W/S: Gas/Brake • A/D: Steer • Space: Drift • Shift: Nitro • T: Tune Spec • C: 6 Cameras • P: Pause';
   }
 
+  _getActIndex() {
+    return Math.min(STAGE_BIOMES.length - 1, Math.floor((Math.max(1, this.level) - 1) / 5));
+  }
+
   _getBiome() {
-    const idx = Math.min(STAGE_BIOMES.length - 1, Math.floor((Math.max(1, this.level) - 1) / 5));
-    return STAGE_BIOMES[idx];
+    return STAGE_BIOMES[this._getActIndex()];
+  }
+
+  _getStageSpec() {
+    const biome = this._getBiome();
+    return STAGE_SPECS[this.level] || {
+      mode: this.level % 5 === 0 ? 'BOSS' : 'SPRINT',
+      title: this.level % 5 === 0 ? 'SYNDICATE BOSS DUEL' : biome.name.toUpperCase(),
+      rivals: this.level % 5 === 0 ? 1 : biome.rivals,
+      traffic: biome.traffic,
+      isBoss: this.level % 5 === 0
+    };
   }
 
   getSceneOptions() {
@@ -214,8 +241,12 @@ export class VelocityCityOfDreams extends BaseThreeGame {
 
   setupWorld() {
     const { scene, camera } = this.ctx3d;
+    const actIdx = this._getActIndex();
     const biome = this._getBiome();
+    const stageSpec = this._getStageSpec();
+    this.actIdx = actIdx;
     this.biome = biome;
+    this.stageSpec = stageSpec;
 
     if (this.hud) {
       this.hud.destroy();
@@ -233,7 +264,8 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       bridgeEnd: biome.bridge[1],
       tunnelStart: biome.tunnel[0],
       tunnelEnd: biome.tunnel[1],
-      districtLabel: biome.name.toUpperCase()
+      districtLabel: biome.name.toUpperCase(),
+      actIdx
     });
 
     // Pooled spline tyre skidmarks
@@ -248,6 +280,8 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     this.driftAngle = 0;
     this.driftTime = 0;
     this.driftScore = 0;
+    this.totalDriftScore = 0;
+    this.crosswindForce = 0;
     this.driftMult = 1;
     this.gear = 'N';
     this.rpm = 1200;
@@ -275,7 +309,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     this.wheelSpin = 0;
     this.tokensCollected = 0;
     this.nearMisses = 0;
-    this.timeLeft = 92 + Math.min(24, this.level * 1.2);
+    this.timeLeft = stageSpec.timeLimit || (92 + Math.min(24, this.level * 1.2));
     this.animTime = 0;
 
     // 3-2-1-GO Race Launch State (2.1s total countdown, zero delay for automated starts after green)
@@ -310,15 +344,15 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       this.playerRig = mesh;
     });
 
-    // Syndicate Competitive AI Pack (starts cleanly alongside grid at s=14..26)
+    // Syndicate Competitive AI Pack / 1v1 Boss Rival
     this.rivals = [];
-    const rivalCount = biome.rivals;
+    const rivalCount = stageSpec.rivals ?? biome.rivals;
     for (let i = 0; i < rivalCount; i++) {
-      const def = RIVAL_MODELS[i % RIVAL_MODELS.length];
+      const def = (stageSpec.isBoss && stageSpec.bossDef) ? stageSpec.bossDef : RIVAL_MODELS[i % RIVAL_MODELS.length];
       const container = new THREE.Group();
       scene.add(container);
-      const laneTarget = [-4.2, 1.8, -1.6, 4.4, -4.6, 2.2][i % 6];
-      const startS = 14 + i * 7;
+      const laneTarget = stageSpec.isBoss ? 2.2 : [-4.2, 1.8, -1.6, 4.4, -4.6, 2.2][i % 6];
+      const startS = stageSpec.isBoss ? 22 : (14 + i * 7);
       const entry = {
         container,
         rig: null,
@@ -326,12 +360,13 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         lat: laneTarget,
         targetLat: laneTarget,
         speed: 0,
-        baseMax: 60 + this.level * 1.15 + i * 1.8,
+        baseMax: (stageSpec.isBoss ? 68 : 60) + this.level * 1.15 + i * 1.8,
         braking: false,
         boosting: false,
         boostTimer: 0,
         spin: 0,
-        name: def.name
+        isBoss: Boolean(stageSpec.isBoss),
+        name: stageSpec.isBoss ? (stageSpec.bossName || 'Boss') : def.name
       };
       this.rivals.push(entry);
       createSculptedRacingCar({
@@ -349,11 +384,12 @@ export class VelocityCityOfDreams extends BaseThreeGame {
 
     // Dynamic Multi-Class City Traffic (Mumbai Kaali-Peeli Taxis, Luxury SUVs, Box Trucks & Coupes)
     this.traffic = [];
-    for (let i = 0; i < biome.traffic; i++) {
+    const trafficCount = stageSpec.traffic ?? biome.traffic;
+    for (let i = 0; i < trafficCount; i++) {
       const container = new THREE.Group();
       scene.add(container);
       const laneX = [-5.1, -1.7, 1.7, 5.1][i % 4];
-      const ts = 115 + i * ((this.trackLength - 180) / Math.max(1, biome.traffic));
+      const ts = 115 + i * ((this.trackLength - 180) / Math.max(1, trafficCount));
       const mPath = TRAFFIC_MODELS[i % TRAFFIC_MODELS.length];
       const isTaxi = mPath.includes('taxi');
       const tr = {
@@ -587,8 +623,11 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     const halfTrackLimit = this.spline.roadWidth * 0.5 - 1.15; // Tight 6.1m lateral half-width inside 14.5m road
 
     if (!inCountdown) {
+      const uProg = this.s / this.trackLength;
+      const crosswindActive = this.stageSpec?.crosswind && uProg >= 0.22 && uProg <= 0.76;
+      this.crosswindForce = crosswindActive ? Math.sin(this.animTime * 0.65) * 2.2 : 0;
       const steerFactor = 0.25 + 0.75 * Math.min(1, this.speed / maxSpd);
-      const latAccel = steer * (drifting ? 1.22 : 1.0) * grip * steerFactor - curSample.curvature * (this.speed / maxSpd) * 5.0;
+      const latAccel = steer * (drifting ? 1.22 : 1.0) * grip * steerFactor - curSample.curvature * (this.speed / maxSpd) * 5.0 + this.crosswindForce;
       this.vLat += (latAccel - this.vLat) * Math.min(1, dt * 8.0);
       this.lat += this.vLat * dt;
 
@@ -615,7 +654,9 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     if (isSliding) {
       this.driftTime += dt;
       this.driftMult = Math.min(3.0, 1 + Math.floor(this.driftTime / 0.8) * 0.5);
-      this.driftScore += Math.abs(this.driftAngle) * 195 * this.driftMult * dt;
+      const dPts = Math.abs(this.driftAngle) * 195 * this.driftMult * dt;
+      this.driftScore += dPts;
+      this.totalDriftScore += dPts;
       const wp = this.playerContainer.position;
       this.fx3d?.spawn(wp.x, wp.y + 0.2, wp.z, { count: 2, color: '#e2e8f0', speed: 3, gravity: 1 });
     } else {
@@ -891,17 +932,28 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     this.reportScore(totalScore);
 
     const gapMeters = Math.round(leaderS - this.s);
-    const gapText = position === 1 ? 'P1 LEAD' : `-${gapMeters}M`;
+    const gapText = this.stageSpec?.isBoss
+      ? (position === 1 ? 'BOSS LEAD' : `BOSS -${gapMeters}M`)
+      : (position === 1 ? 'P1 LEAD' : `-${gapMeters}M`);
+    const windTag = Math.abs(this.crosswindForce) > 0.4 ? ` • CROSSWIND ${this.crosswindForce > 0 ? '→' : '←'}` : '';
+    let objText = `NEAR MISSES: ${this.nearMisses} • ${Math.round(progress * 100)}%`;
+    if (this.stageSpec?.mode === 'DRIFT') {
+      objText = `DRIFT: ${Math.round(this.totalDriftScore)} / ${this.stageSpec.driftTarget} • ${Math.round(progress * 100)}%`;
+    } else if (this.stageSpec?.mode === 'NEARMISS') {
+      objText = `NEAR MISSES: ${this.nearMisses} / ${this.stageSpec.nearMissTarget} • ${Math.round(progress * 100)}%`;
+    } else if (this.stageSpec?.isBoss) {
+      objText = `1V1 DUEL • ${(this.stageSpec.bossName || 'BOSS').toUpperCase()} • ${Math.round(progress * 100)}%`;
+    }
 
     this._lastHudState = {
       zone: this.biome.name,
-      stageLabel: `STAGE ${this.level} / 30 • VELOCITY`,
+      stageLabel: `STAGE ${this.level} / 30 • ${this.stageSpec?.title || 'VELOCITY'}`,
       posText: `${position}${position === 1 ? 'st' : (position === 2 ? 'nd' : (position === 3 ? 'rd' : 'th'))} / ${totalRacers}`,
       gapText,
       timeLeft: this.timeLeft,
-      metaText: `${this.tuneMode} • ${this.biome.weather}${this.drafting ? ' • DRAFT' : ''}`,
+      metaText: `${this.tuneMode} • ${this.biome.weather}${this.drafting ? ' • DRAFT' : ''}${windTag}`,
       progress,
-      objectiveText: `NEAR MISSES: ${this.nearMisses} • ${Math.round(progress * 100)}%`,
+      objectiveText: objText,
       speedKmh: kmh,
       rpmRatio: rpmNorm,
       gear: String(this.gear),
@@ -919,9 +971,15 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     };
 
     if (this.s >= this.trackLength) {
-      this.racingAudio?.playVictory();
-      const stars = position === 1 ? 3 : (position <= 3 ? 2 : 1);
-      this.finishStage(stars);
+      if (this.stageSpec?.isBoss && position !== 1) {
+        this.failGame();
+      } else {
+        this.racingAudio?.playVictory();
+        const metBonus = (this.stageSpec?.mode === 'DRIFT' && this.totalDriftScore < (this.stageSpec.driftTarget || 0))
+          || (this.stageSpec?.mode === 'NEARMISS' && this.nearMisses < (this.stageSpec.nearMissTarget || 0));
+        const stars = position === 1 ? (metBonus ? 2 : 3) : (position <= 3 ? 2 : 1);
+        this.finishStage(stars);
+      }
     } else if (this.timeLeft <= 0) {
       this.failGame();
     }

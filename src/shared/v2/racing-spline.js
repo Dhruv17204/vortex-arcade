@@ -731,10 +731,137 @@ function createCoastalLighthousePier() {
   return g;
 }
 
+/**
+ * Monumental 64m Cable-Stayed Diamond A-Frame Pylon + 16 Diagonal Stay Cables for Bandra-Worli Sea Link.
+ */
+function createCableStayedBridgePylon(spline, uPylon, hw) {
+  const g = new THREE.Group();
+  const s = spline.sampleAt(uPylon * spline.totalLength);
+  const concreteMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.72, metalness: 0.18 });
+  const cableMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.75 });
+  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+  const concreteParts = [];
+  const cableParts = [];
+  const lightParts = [];
+
+  for (const side of [-1, 1]) {
+    const legLower = new THREE.BoxGeometry(2.4, 34, 3.2);
+    legLower.translate(side * (hw + 2.4), -14, 0);
+    concreteParts.push(legLower);
+
+    const legUpper = new THREE.BoxGeometry(2.0, 62, 2.6);
+    legUpper.rotateZ(side * 0.12);
+    legUpper.translate(side * (hw * 0.65 + 1.2), 30, 0);
+    concreteParts.push(legUpper);
+
+    const strip = new THREE.BoxGeometry(0.4, 48, 0.4);
+    strip.rotateZ(side * 0.12);
+    strip.translate(side * (hw * 0.65 + 0.1), 32, 1.4);
+    lightParts.push(strip);
+
+    for (let c = 1; c <= 4; c++) {
+      const span = c * 22;
+      const topPos = new THREE.Vector3(side * (hw * 0.35), 58 - c * 4.5, 0);
+      for (const dir of [-1, 1]) {
+        const anchorPos = new THREE.Vector3(side * (hw + 0.8), 0.6, dir * span);
+        const len = topPos.distanceTo(anchorPos);
+        const cyl = new THREE.CylinderGeometry(0.09, 0.09, len, 5);
+        const mid = topPos.clone().lerp(anchorPos, 0.5);
+        const q = new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          anchorPos.clone().sub(topPos).normalize()
+        );
+        const m4 = new THREE.Matrix4().compose(mid, q, new THREE.Vector3(1, 1, 1));
+        cyl.applyMatrix4(m4);
+        cableParts.push(cyl);
+      }
+    }
+  }
+
+  for (const cy of [18, 44]) {
+    const beam = new THREE.BoxGeometry(hw * 1.8, 2.4, 2.6);
+    beam.translate(0, cy, 0);
+    concreteParts.push(beam);
+  }
+  const topCrown = new THREE.BoxGeometry(3.8, 7.5, 3.0);
+  topCrown.translate(0, 61, 0);
+  concreteParts.push(topCrown);
+
+  const beacon = new THREE.SphereGeometry(0.85, 8, 8);
+  beacon.translate(0, 66, 0);
+  lightParts.push(beacon);
+
+  const mConc = mergeParts(concreteParts);
+  const mCab = mergeParts(cableParts);
+  const mLit = mergeParts(lightParts);
+  if (mConc) {
+    const mesh = new THREE.Mesh(mConc, concreteMat);
+    mesh.castShadow = false;
+    g.add(mesh);
+  }
+  if (mCab) {
+    const mesh = new THREE.Mesh(mCab, cableMat);
+    mesh.castShadow = false;
+    g.add(mesh);
+  }
+  if (mLit) g.add(new THREE.Mesh(mLit, beaconMat));
+
+  g.position.copy(s.pos);
+  g.lookAt(s.pos.clone().add(s.tangent));
+  return g;
+}
+
+/**
+ * Highway Toll Plaza Canopy spanning all 4 lanes at the Bandra-Worli Sea Link exit.
+ */
+function createTollPlazaCanopy(spline, uPos, hw) {
+  const g = new THREE.Group();
+  const s = spline.sampleAt(uPos * spline.totalLength);
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.4, roughness: 0.35 });
+  const glowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 6, 1.4, 8.5), roofMat);
+  roof.position.y = 6.8;
+  g.add(roof);
+
+  for (const px of [-hw - 1.5, -hw * 0.5, hw * 0.5, hw + 1.5]) {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.9, 6.8, 2.8), steelMat);
+    col.position.set(px, 3.4, 0);
+    g.add(col);
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.2), glowMat);
+    sign.position.set(px, 6.2, 4.3);
+    g.add(sign);
+  }
+  g.position.copy(s.pos);
+  g.lookAt(s.pos.clone().add(s.tangent));
+  return g;
+}
+
 export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
   const numPts = 32;
   const pts = [];
   const seed = stageIndex * 1.37;
+  const actIdx = Math.floor((Math.max(1, stageIndex) - 1) / 5);
+
+  if (actIdx === 1) {
+    // Act II: Bandra-Worli Cable Bridge — sustained +26m elevated over-water skyway + sweeping curves + toll chicane
+    let z = 0;
+    const stepZ = totalLength / (numPts - 1);
+    for (let i = 0; i < numPts; i++) {
+      const t = i / (numPts - 1);
+      const env = Math.sin(t * Math.PI);
+      const sweep = Math.sin(t * Math.PI * 1.5 + seed * 0.35) * 62 * env;
+      const tollChicane = t > 0.80 ? Math.sin((t - 0.80) * Math.PI * 8) * 14 * (1 - t) * 4 : 0;
+      const skywayRamp = THREE.MathUtils.smoothstep(t, 0.06, 0.22) * (1 - THREE.MathUtils.smoothstep(t, 0.78, 0.94));
+      const y = skywayRamp * 26 + Math.sin(t * Math.PI * 2) * 1.8 * env;
+      pts.push(new THREE.Vector3(sweep + tollChicane, Math.max(0, y), z));
+      z -= stepZ;
+    }
+    return pts;
+  }
+
   const ampX = 36 + (stageIndex % 5) * 16;
   const ampY = (stageIndex >= 6 && stageIndex <= 10) || stageIndex >= 26 ? 20 : 6 + (stageIndex % 4) * 2.5;
   const freq1 = 2.2 + (stageIndex % 3) * 0.55;
@@ -809,7 +936,8 @@ export function buildSplineRoadMeshes(scene, spline, {
   bridgeEnd = 0.56,
   tunnelStart = 0.76,
   tunnelEnd = 0.84,
-  districtLabel = 'MARINE PROMENADE GP'
+  districtLabel = 'MARINE PROMENADE GP',
+  actIdx = 0
 } = {}) {
   const group = new THREE.Group();
   const N = spline.segments;
@@ -953,34 +1081,36 @@ export function buildSplineRoadMeshes(scene, spline, {
     group.add(rMesh);
   }
 
-  // 5. Elevated Cable-Stayed Bridge Pylons & Harp Cables
-  const pylonMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.45, roughness: 0.35 });
-  const cableMat = new THREE.MeshBasicMaterial({ color: 0xffd29d });
-  for (const uPylon of [bridgeStart + 0.05, bridgeEnd - 0.05]) {
-    const s = spline.sampleAt(uPylon * spline.totalLength);
-    for (const side of [-1, 1]) {
-      const base = s.pos.clone().addScaledVector(s.right, side * (hw + 1.4));
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(1.5, 36, 1.8), pylonMat);
-      tower.position.set(base.x, base.y + 12, base.z);
-      tower.castShadow = true;
-      group.add(tower);
+  // 5. Elevated Cable-Stayed Bridge Pylons & Harp Cables (Act I short viaduct span; Act II uses monumental 64m twin towers)
+  if (actIdx !== 1) {
+    const pylonMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.45, roughness: 0.35 });
+    const cableMat = new THREE.MeshBasicMaterial({ color: 0xffd29d });
+    for (const uPylon of [bridgeStart + 0.05, bridgeEnd - 0.05]) {
+      const s = spline.sampleAt(uPylon * spline.totalLength);
+      for (const side of [-1, 1]) {
+        const base = s.pos.clone().addScaledVector(s.right, side * (hw + 1.4));
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(1.5, 36, 1.8), pylonMat);
+        tower.position.set(base.x, base.y + 12, base.z);
+        tower.castShadow = false;
+        group.add(tower);
 
-      const crossbar = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 3.2, 1.3, 1.3), pylonMat);
-      crossbar.position.set(s.pos.x, s.pos.y + 26, s.pos.z);
-      crossbar.lookAt(crossbar.position.clone().add(s.tangent));
-      group.add(crossbar);
+        const crossbar = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 3.2, 1.3, 1.3), pylonMat);
+        crossbar.position.set(s.pos.x, s.pos.y + 26, s.pos.z);
+        crossbar.lookAt(crossbar.position.clone().add(s.tangent));
+        group.add(crossbar);
 
-      for (let c = 1; c <= 5; c++) {
-        const span = c * 16;
-        for (const dir of [-1, 1]) {
-          const anchor = spline.sampleAt(uPylon * spline.totalLength + dir * span);
-          const aPos = anchor.pos.clone().addScaledVector(anchor.right, side * (hw + 0.65));
-          const topPos = new THREE.Vector3(base.x, base.y + 28 - c * 2.1, base.z);
-          const cableLen = topPos.distanceTo(aPos);
-          const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, cableLen, 5), cableMat);
-          cable.position.copy(topPos).lerp(aPos, 0.5);
-          cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), aPos.clone().sub(topPos).normalize());
-          group.add(cable);
+        for (let c = 1; c <= 5; c++) {
+          const span = c * 16;
+          for (const dir of [-1, 1]) {
+            const anchor = spline.sampleAt(uPylon * spline.totalLength + dir * span);
+            const aPos = anchor.pos.clone().addScaledVector(anchor.right, side * (hw + 0.65));
+            const topPos = new THREE.Vector3(base.x, base.y + 28 - c * 2.1, base.z);
+            const cableLen = topPos.distanceTo(aPos);
+            const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, cableLen, 5), cableMat);
+            cable.position.copy(topPos).lerp(aPos, 0.5);
+            cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), aPos.clone().sub(topPos).normalize());
+            group.add(cable);
+          }
         }
       }
     }
@@ -1029,6 +1159,82 @@ export function buildSplineRoadMeshes(scene, spline, {
     m.receiveShadow = true;
     return m;
   };
+
+  if (actIdx === 1) {
+    // Act II: Bandra-Worli Cable Bridge — Elevated Box-Girder Deck + Full-Width Open Arabian Sea
+    group.add(makeSideRibbon(-hw - 0.8, hw + 0.8, -1.8, -1.8, 0x334155, 0.82));
+
+    const oceanGeo = new THREE.PlaneGeometry(2400, 1200, 16, 20);
+    const oceanPosAttr = oceanGeo.getAttribute('position');
+    const oceanBaseZ = new Float32Array(oceanPosAttr.count);
+    for (let i = 0; i < oceanPosAttr.count; i++) oceanBaseZ[i] = oceanPosAttr.getZ(i);
+
+    const bayMat = new THREE.MeshStandardMaterial({
+      color: 0x0f3b5c,
+      emissive: 0x1e1b2e,
+      emissiveIntensity: 0.45,
+      roughness: 0.14,
+      metalness: 0.52,
+      envMapIntensity: 1.05
+    });
+    const ocean = new THREE.Mesh(oceanGeo, bayMat);
+    ocean.rotation.x = -Math.PI / 2;
+    ocean.position.set(0, -2.35, -350);
+    ocean.userData = { oceanBaseZ };
+    group.add(ocean);
+
+    const horizonGroup = new THREE.Group();
+    const sunSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: getSunGlowTexture(), color: 0xff9e5e, transparent: true, blending: THREE.AdditiveBlending, fog: false })
+    );
+    sunSprite.scale.set(130, 130, 1);
+    sunSprite.position.set(-220, 26, -210);
+    horizonGroup.add(sunSprite);
+
+    const sunStreak = new THREE.Mesh(
+      new THREE.PlaneGeometry(42, 240),
+      new THREE.MeshBasicMaterial({ map: getSunGlowTexture(), color: 0xfb923c, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+    );
+    sunStreak.rotation.x = -Math.PI / 2;
+    sunStreak.rotation.z = -0.78;
+    sunStreak.position.set(-115, -2.1, -110);
+    horizonGroup.add(sunStreak);
+
+    const headlandMat = new THREE.MeshBasicMaterial({ color: 0x1a1625, transparent: true, opacity: 0.86 });
+    for (const hx of [-235, 225]) {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(220, 14, 42), headlandMat);
+      hl.position.set(hx, 1.5, -220);
+      horizonGroup.add(hl);
+      for (let h = 0; h < 8; h++) {
+        const ht = 14 + ((h * 9) % 28);
+        const tw = new THREE.Mesh(new THREE.BoxGeometry(10, ht, 10), headlandMat);
+        tw.position.set(hx + (hx < 0 ? 55 - h * 16 : -55 + h * 16), ht * 0.5, -205 - (h % 2) * 18);
+        horizonGroup.add(tw);
+      }
+    }
+    const shipMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    for (const [sx, sz] of [[-95, -120], [110, -145], [-150, -180]]) {
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(22, 4.2, 6.5), shipMat);
+      hull.position.set(sx, -0.5, sz);
+      hull.rotation.y = 0.25;
+      horizonGroup.add(hull);
+    }
+    group.add(horizonGroup);
+
+    const pylon1 = createCableStayedBridgePylon(spline, 0.30, hw);
+    const pylon2 = createCableStayedBridgePylon(spline, 0.62, hw);
+    const toll = createTollPlazaCanopy(spline, 0.86, hw);
+    group.add(pylon1, pylon2, toll);
+    scene.add(group);
+
+    const sceneryNodes = [
+      { d: spline.totalLength * 0.30, obj: pylon1 },
+      { d: spline.totalLength * 0.62, obj: pylon2 },
+      { d: spline.totalLength * 0.86, obj: toll }
+    ];
+    const readyPromise = populateCableBridgeEnvironment(group, spline, { bridgeStart, bridgeEnd, districtLabel, sceneryNodes });
+    return { group, roadMat, ocean, barrierMat, horizonGroup, ferris: null, sceneryNodes, readyPromise };
+  }
 
   group.add(makeSideRibbon(-hw - 0.6, -hw - 7.8, -0.02, -0.04, 0x7c7166, 0.84));   // Marine Drive stone promenade
   group.add(makeSideRibbon(-hw - 7.8, -hw - 8.6, 0.82, 0.82, 0xb5a38d, 0.88));     // Art-Deco seawall parapet top
@@ -1383,6 +1589,124 @@ async function populateMarinePromenadeEnvironment(group, spline, { bridgeStart, 
         bgTower.lookAt(s.pos.x, bgTower.position.y, s.pos.z);
         stopGroup.add(bgTower);
       }
+    }
+
+    stopGroup.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+    group.add(stopGroup);
+    sceneryNodes.push({ d, obj: stopGroup });
+  }
+}
+
+async function populateCableBridgeEnvironment(group, spline, { districtLabel, sceneryNodes = [] }) {
+  const [bridgePier, lightCurved, bannerTower, billboard, overhead, flagCheck, palm] = await Promise.all([
+    loadCachedGLTF('city/bridge-pillar-wide.glb'),
+    loadCachedGLTF('city/light-curved.glb'),
+    loadCachedGLTF('racing/bannerTowerGreen.glb'),
+    loadCachedGLTF('racing/billboard.glb'),
+    loadCachedGLTF('racing/overhead.glb'),
+    loadCachedGLTF('racing/flagCheckers.glb'),
+    loadCachedGLTF('nature/tree_palm.glb')
+  ]);
+
+  const hw = spline.roadWidth * 0.5;
+  const gBannerTex = getBillboardTexture(districtLabel, 'BANDRA-WORLI SEA LINK • ELEVATED SKYWAY', '#fb923c');
+  const billTex = getBillboardTexture('SEA LINK TOLL', 'CROSSWIND ADVISORY • WATCH APEX', '#facc15');
+
+  // 1. Start & Finish Gantries
+  for (const distPos of [44, spline.totalLength - 18]) {
+    const s = spline.sampleAt(distPos);
+    if (overhead) {
+      const g = overhead.clone(true);
+      const box = new THREE.Box3().setFromObject(g);
+      const ctr = new THREE.Vector3();
+      box.getCenter(ctr);
+      g.position.set(-ctr.x, -box.min.y, -ctr.z);
+      const pivot = new THREE.Group();
+      pivot.add(g);
+      const span = Math.max(0.5, box.max.x - box.min.x);
+      pivot.scale.set((hw * 2 + 3.6) / span, 10.5, 8);
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(span * 0.82, 0.24), new THREE.MeshBasicMaterial({ map: gBannerTex }));
+      screen.position.set(0, 0.52, 0.14);
+      pivot.add(screen);
+      const screenBack = screen.clone();
+      screenBack.rotation.y = Math.PI;
+      screenBack.position.z = -0.14;
+      pivot.add(screenBack);
+      pivot.position.copy(s.pos);
+      pivot.lookAt(s.pos.clone().add(s.tangent));
+      pivot.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+      group.add(pivot);
+      sceneryNodes.push({ d: distPos, obj: pivot });
+    }
+    if (flagCheck) {
+      for (const side of [-1, 1]) {
+        const f = flagCheck.clone(true);
+        f.scale.setScalar(5.5);
+        f.position.copy(s.pos).addScaledVector(s.right, side * (hw + 2.1));
+        f.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+        group.add(f);
+        sceneryNodes.push({ d: distPos, obj: f });
+      }
+    }
+  }
+
+  // 2. Sea Piers + Arched Highway Lamps + Sector Towers along Elevated Skyway
+  for (let d = 56; d < spline.totalLength - 40; d += 56) {
+    const u = d / spline.totalLength;
+    const s = spline.sampleAt(d);
+    const stopGroup = new THREE.Group();
+
+    if (lightCurved) {
+      for (const side of [-1, 1]) {
+        const lc = lightCurved.clone(true);
+        lc.scale.setScalar(11.5);
+        lc.position.copy(s.pos).addScaledVector(s.right, side * (hw + 1.15));
+        lc.lookAt(s.pos.x, lc.position.y, s.pos.z);
+        lc.rotateY(Math.PI);
+        stopGroup.add(lc);
+      }
+    }
+
+    if (bridgePier && u >= 0.10 && u <= 0.88 && Math.floor(d / 56) % 2 === 0) {
+      const pier = bridgePier.clone(true);
+      pier.scale.set(24, 48, 24);
+      pier.position.set(s.pos.x, s.pos.y - 24, s.pos.z);
+      pier.lookAt(pier.position.clone().add(s.tangent));
+      stopGroup.add(pier);
+    }
+
+    if (bannerTower && Math.floor(d / 56) % 4 === 1) {
+      const bt = bannerTower.clone(true);
+      bt.scale.setScalar(7.0);
+      bt.position.copy(s.pos).addScaledVector(s.right, -(hw + 2.2));
+      bt.lookAt(s.pos.x, bt.position.y, s.pos.z);
+      stopGroup.add(bt);
+    }
+
+    if (billboard && (u < 0.14 || u > 0.84) && Math.floor(d / 56) % 2 === 0) {
+      const bb = billboard.clone(true);
+      const bbBox = new THREE.Box3().setFromObject(bb);
+      const bbCtr = new THREE.Vector3();
+      bbBox.getCenter(bbCtr);
+      const signFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.04, 0.52),
+        new THREE.MeshBasicMaterial({ map: billTex, side: THREE.DoubleSide })
+      );
+      signFace.position.set(bbCtr.x, bbBox.max.y - 0.27, bbBox.max.z + 0.02);
+      bb.add(signFace);
+      bb.scale.setScalar(6.2);
+      bb.position.copy(s.pos).addScaledVector(s.right, hw + 4.8);
+      bb.lookAt(s.pos.x - s.tangent.x * 26, bb.position.y, s.pos.z - s.tangent.z * 26);
+      stopGroup.add(bb);
+    }
+
+    // Coastal Approach Palms on landfall ends only
+    if (palm && (u < 0.12 || u > 0.86)) {
+      const tr = palm.clone(true);
+      tr.scale.setScalar(5.8);
+      tr.position.copy(s.pos).addScaledVector(s.right, -(hw + 3.8));
+      tr.position.y -= 0.1;
+      stopGroup.add(tr);
     }
 
     stopGroup.traverse((m) => { if (m.isMesh) m.castShadow = false; });
