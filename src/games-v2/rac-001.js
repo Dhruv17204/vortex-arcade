@@ -211,25 +211,32 @@ class SkidmarkPool {
     this.mesh = new THREE.Mesh(this.geo, this.mat);
     this.mesh.frustumCulled = false;
     scene.add(this.mesh);
+    this._wBase = new THREE.Vector3();
+    this._back = new THREE.Vector3();
+    this._fwd = new THREE.Vector3();
+    this._p0 = new THREE.Vector3();
+    this._p1 = new THREE.Vector3();
+    this._p2 = new THREE.Vector3();
+    this._p3 = new THREE.Vector3();
   }
 
   stampPair(pCenter, tangent, right, halfTrack = 0.85, len = 1.15, width = 0.24) {
     for (const side of [-1, 1]) {
       const q = this.cursor;
       const off = q * 12;
-      const wBase = pCenter.clone().addScaledVector(right, side * halfTrack);
-      const back = wBase.clone().addScaledVector(tangent, -len * 0.5);
-      const fwd = wBase.clone().addScaledVector(tangent, len * 0.5);
+      this._wBase.copy(pCenter).addScaledVector(right, side * halfTrack);
+      this._back.copy(this._wBase).addScaledVector(tangent, -len * 0.5);
+      this._fwd.copy(this._wBase).addScaledVector(tangent, len * 0.5);
 
-      const p0 = back.clone().addScaledVector(right, -width * 0.5);
-      const p1 = back.clone().addScaledVector(right, width * 0.5);
-      const p2 = fwd.clone().addScaledVector(right, -width * 0.5);
-      const p3 = fwd.clone().addScaledVector(right, width * 0.5);
+      this._p0.copy(this._back).addScaledVector(right, -width * 0.5);
+      this._p1.copy(this._back).addScaledVector(right, width * 0.5);
+      this._p2.copy(this._fwd).addScaledVector(right, -width * 0.5);
+      this._p3.copy(this._fwd).addScaledVector(right, width * 0.5);
 
-      this.positions[off + 0] = p0.x; this.positions[off + 1] = p0.y + 0.045; this.positions[off + 2] = p0.z;
-      this.positions[off + 3] = p1.x; this.positions[off + 4] = p1.y + 0.045; this.positions[off + 5] = p1.z;
-      this.positions[off + 6] = p2.x; this.positions[off + 7] = p2.y + 0.045; this.positions[off + 8] = p2.z;
-      this.positions[off + 9] = p3.x; this.positions[off + 10] = p3.y + 0.045; this.positions[off + 11] = p3.z;
+      this.positions[off + 0] = this._p0.x; this.positions[off + 1] = this._p0.y + 0.045; this.positions[off + 2] = this._p0.z;
+      this.positions[off + 3] = this._p1.x; this.positions[off + 4] = this._p1.y + 0.045; this.positions[off + 5] = this._p1.z;
+      this.positions[off + 6] = this._p2.x; this.positions[off + 7] = this._p2.y + 0.045; this.positions[off + 8] = this._p2.z;
+      this.positions[off + 9] = this._p3.x; this.positions[off + 10] = this._p3.y + 0.045; this.positions[off + 11] = this._p3.z;
 
       this.cursor = (this.cursor + 1) % this.maxQuads;
       this.count = Math.min(this.maxQuads, this.count + 1);
@@ -263,17 +270,57 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       const raw = window.localStorage.getItem(GARAGE_STORAGE_KEY);
       if (!raw) return def;
       const parsed = JSON.parse(raw);
-      return {
-        ...def,
-        ...parsed,
-        unlockedCars: Array.isArray(parsed.unlockedCars) && parsed.unlockedCars.length ? parsed.unlockedCars : def.unlockedCars,
-        unlockedLiveries: Array.isArray(parsed.unlockedLiveries) && parsed.unlockedLiveries.length ? parsed.unlockedLiveries : def.unlockedLiveries,
-        upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
-        stageStars: { ...(parsed.stageStars || {}) }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return def;
+
+      const validCarIds = new Set(GARAGE_CARS.map((c) => c.id));
+      const validLivIds = new Set(GARAGE_LIVERIES.map((l) => l.id));
+      const unlockedCars = Array.isArray(parsed.unlockedCars)
+        ? [...new Set(['gt3_apex', ...parsed.unlockedCars.filter((id) => validCarIds.has(id))])]
+        : def.unlockedCars;
+      const unlockedLiveries = Array.isArray(parsed.unlockedLiveries)
+        ? [...new Set(['skyline_blue', ...parsed.unlockedLiveries.filter((id) => validLivIds.has(id))])]
+        : def.unlockedLiveries;
+
+      const credits = (typeof parsed.credits === 'number' && Number.isFinite(parsed.credits) && parsed.credits >= 0)
+        ? Math.floor(parsed.credits)
+        : def.credits;
+      const selectedCar = unlockedCars.includes(parsed.selectedCar) ? parsed.selectedCar : 'gt3_apex';
+      const selectedLivery = unlockedLiveries.includes(parsed.selectedLivery) ? parsed.selectedLivery : 'skyline_blue';
+
+      const upgRaw = (parsed.upgrades && typeof parsed.upgrades === 'object') ? parsed.upgrades : {};
+      const clampLv = (v) => (typeof v === 'number' && Number.isFinite(v)) ? Math.max(0, Math.min(3, Math.floor(v))) : 0;
+      const upgrades = {
+        engine: clampLv(upgRaw.engine),
+        aero: clampLv(upgRaw.aero),
+        nitro: clampLv(upgRaw.nitro),
+        chassis: clampLv(upgRaw.chassis)
       };
+
+      const highestStage = (typeof parsed.highestStage === 'number' && Number.isFinite(parsed.highestStage))
+        ? Math.max(1, Math.min(30, Math.floor(parsed.highestStage)))
+        : 1;
+      const stageStars = (parsed.stageStars && typeof parsed.stageStars === 'object' && !Array.isArray(parsed.stageStars))
+        ? { ...parsed.stageStars }
+        : {};
+
+      return { credits, unlockedCars, unlockedLiveries, selectedCar, selectedLivery, upgrades, highestStage, stageStars };
     } catch (_) {
       return def;
     }
+  }
+
+  _getUnlockedStageCap() {
+    let portalCap = 1;
+    try {
+      const raw = window.localStorage.getItem('vortex_levels_RAC-001');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.highestUnlocked === 'number' && Number.isFinite(parsed.highestUnlocked)) {
+          portalCap = Math.max(1, Math.min(30, Math.floor(parsed.highestUnlocked)));
+        }
+      }
+    } catch (_) {}
+    return portalCap;
   }
 
   _saveGarageState() {
@@ -361,6 +408,10 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     this.stageSpec = stageSpec;
     this.garage = this._loadGarageState();
     this.garageOpen = false;
+    this._stageRewarded = false;
+    this._sTmp1 = { pos: new THREE.Vector3(), tangent: new THREE.Vector3(), right: new THREE.Vector3(), curvature: 0, progress: 0 };
+    this._sTmp2 = { pos: new THREE.Vector3(), tangent: new THREE.Vector3(), right: new THREE.Vector3(), curvature: 0, progress: 0 };
+    this._sTmp3 = { pos: new THREE.Vector3(), tangent: new THREE.Vector3(), right: new THREE.Vector3(), curvature: 0, progress: 0 };
     if (this.garageEl) {
       this.garageEl.remove();
       this.garageEl = null;
@@ -643,7 +694,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       r.container.lookAt(rw.clone().add(rs.tangent));
     }
     for (const tr of this.traffic) {
-      const ts = this.spline.sampleAt(tr.s);
+      const ts = this.spline.sampleAt(tr.s, this._sTmp3);
       const tw = this._v1.copy(ts.pos).addScaledVector(ts.right, tr.lat);
       tr.container.position.copy(tw);
       tr.container.lookAt(this._v2.copy(tw).add(ts.tangent));
@@ -803,7 +854,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     }
 
 
-    const curSample = this.spline.sampleAt(this.s);
+    const curSample = this.spline.sampleAt(this.s, this._sTmp1);
     const halfTrackLimit = this.spline.roadWidth * 0.5 - 1.15; // Tight 6.1m lateral half-width inside 14.5m road
 
     if (!inCountdown) {
@@ -855,7 +906,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     }
 
     // Paint Spline Tyre Skidmarks during drift or hard braking (zero per-frame Vector3 allocations)
-    const carSample = this.spline.sampleAt(this.s);
+    const carSample = this.spline.sampleAt(this.s, this._sTmp1);
     const pWorld = this._pWorld.copy(carSample.pos).addScaledVector(carSample.right, this.lat);
     if ((isSliding || (brake && this.speed > 28)) && this.s - this.lastSkidS > 0.85) {
       this.lastSkidS = this.s;
@@ -935,7 +986,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     for (let i = 0; i < this.rivals.length; i++) {
       const r = this.rivals[i];
       if (!inCountdown) {
-        const rs = this.spline.sampleAt(r.s);
+        const rs = this.spline.sampleAt(r.s, this._sTmp2);
         const sharpCorner = Math.abs(rs.curvature) > 0.38;
         r.braking = sharpCorner && r.speed > r.baseMax * 0.72;
 
@@ -981,7 +1032,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
         }
       }
 
-      const rsPos = this.spline.sampleAt(r.s);
+      const rsPos = this.spline.sampleAt(r.s, this._sTmp2);
       const rw = this._v1.copy(rsPos.pos).addScaledVector(rsPos.right, r.lat);
       r.container.position.copy(rw);
       r.container.lookAt(this._v2.copy(rw).add(rsPos.tangent));
@@ -1016,7 +1067,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       tr.container.visible = (tr.s > this.s - 20 && tr.s < this.s + 265);
       if (!tr.container.visible) continue;
 
-      const ts = this.spline.sampleAt(tr.s);
+      const ts = this.spline.sampleAt(tr.s, this._sTmp3);
       const tw = this._v1.copy(ts.pos).addScaledVector(ts.right, tr.lat);
       tr.container.position.copy(tw);
       tr.container.lookAt(this._v2.copy(tw).add(ts.tangent));
@@ -1249,6 +1300,8 @@ export class VelocityCityOfDreams extends BaseThreeGame {
   }
 
   _awardStageProgression(stars = 3) {
+    if (this._stageRewarded) return;
+    this._stageRewarded = true;
     if (!this.garage) this.garage = this._loadGarageState();
     const reward = 250 + this.level * 25 + stars * 100 + (this.stageSpec?.isBoss ? 600 : 0);
     this.garage.credits += reward;
@@ -1291,10 +1344,12 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     if (this.garageEl) this.garageEl.remove();
     const g = this.garage || this._loadGarageState();
     this.garage = g;
+    const unlockedCap = this._getUnlockedStageCap();
+    const compact = (parent.clientWidth || window.innerWidth) < 560;
 
     const modal = document.createElement('div');
     modal.className = 'va-rac001-garage';
-    modal.style.cssText = 'position:absolute;inset:0;z-index:40;background:rgba(7,10,18,0.92);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Inter",system-ui,sans-serif;color:#f8fafc;overflow-y:auto;';
+    modal.style.cssText = `position:absolute;inset:0;z-index:40;background:rgba(7,10,18,0.94);display:flex;align-items:flex-start;justify-content:center;padding:${compact ? '10px' : '16px'};font-family:"Inter",system-ui,sans-serif;color:#f8fafc;overflow-y:auto;-webkit-overflow-scrolling:touch;`;
 
     const carCards = GARAGE_CARS.map((c) => {
       const owned = g.unlockedCars.includes(c.id);
@@ -1340,24 +1395,26 @@ export class VelocityCityOfDreams extends BaseThreeGame {
       const st = idx + 1;
       const isBoss = st % 5 === 0;
       const active = st === this.level;
-      return `<button type="button" data-stage="${st}" style="padding:4px 6px;border-radius:6px;border:1px solid ${active ? '#38bdf8' : (isBoss ? 'rgba(250,204,21,0.5)' : 'rgba(255,255,255,0.14)')};background:${active ? '#0284c7' : (isBoss ? 'rgba(250,204,21,0.12)' : 'rgba(15,23,42,0.85)')};color:${isBoss ? '#facc15' : '#f8fafc'};font-size:10px;font-weight:800;cursor:pointer;">${isBoss ? `B${st}` : st}</button>`;
+      const locked = st > unlockedCap;
+      const label = isBoss ? `B${st}` : `${st}`;
+      return `<button type="button" data-stage="${st}" ${locked ? 'disabled' : ''} style="min-height:36px;padding:6px 4px;border-radius:7px;border:1px solid ${active ? '#38bdf8' : (locked ? 'rgba(255,255,255,0.06)' : (isBoss ? 'rgba(250,204,21,0.5)' : 'rgba(255,255,255,0.14)'))};background:${active ? '#0284c7' : (locked ? 'rgba(15,23,42,0.4)' : (isBoss ? 'rgba(250,204,21,0.12)' : 'rgba(15,23,42,0.85)'))};color:${locked ? '#475569' : (isBoss ? '#facc15' : '#f8fafc')};font-size:${compact ? '11px' : '10px'};font-weight:800;cursor:${locked ? 'not-allowed' : 'pointer'};touch-action:manipulation;">${locked ? `${label} 🔒` : label}</button>`;
     }).join('');
 
-    modal.innerHTML = `<div style="width:min(840px,100%);background:rgba(10,14,26,0.98);border:1.5px solid rgba(56,189,248,0.4);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;">
+    modal.innerHTML = `<div style="width:min(840px,100%);margin:auto;background:rgba(10,14,26,0.98);border:1.5px solid rgba(56,189,248,0.4);border-radius:16px;padding:${compact ? '14px' : '18px'};display:flex;flex-direction:column;gap:${compact ? '12px' : '14px'};">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <div>
-          <div style="font-size:18px;font-weight:900;letter-spacing:0.04em;color:#38bdf8;">SYNDICATE GARAGE & STAGE SELECT</div>
-          <div style="font-size:11px;color:#94a3b8;">Local Progression Saved • Select Car, Livery, Upgrades or Jump to Any Stage (1–30)</div>
+          <div style="font-size:${compact ? '15px' : '18px'};font-weight:900;letter-spacing:0.04em;color:#38bdf8;">SYNDICATE GARAGE & STAGE SELECT</div>
+          <div style="font-size:11px;color:#94a3b8;">Local Progression Saved • Unlocked Stages: 1–${unlockedCap}</div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
           <div style="background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.45);color:#facc15;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:900;">${g.credits} CR</div>
-          <button type="button" class="rg-close" style="background:#38bdf8;color:#09090b;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:900;cursor:pointer;">RACE NOW [G]</button>
+          <button type="button" class="rg-close" style="min-height:36px;background:#38bdf8;color:#09090b;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:900;cursor:pointer;touch-action:manipulation;">RACE NOW [G]</button>
         </div>
       </div>
 
       <div>
         <div style="font-size:11px;font-weight:800;color:#ffb36d;letter-spacing:0.06em;margin-bottom:6px;">VEHICLES</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;">${carCards}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(${compact ? '145px' : '175px'},1fr));gap:8px;">${carCards}</div>
       </div>
 
       <div>
@@ -1367,12 +1424,12 @@ export class VelocityCityOfDreams extends BaseThreeGame {
 
       <div>
         <div style="font-size:11px;font-weight:800;color:#ffb36d;letter-spacing:0.06em;margin-bottom:6px;">PERFORMANCE UPGRADES</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;">${upgRows}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(${compact ? '210px' : '240px'},1fr));gap:8px;">${upgRows}</div>
       </div>
 
       <div>
         <div style="font-size:11px;font-weight:800;color:#ffb36d;letter-spacing:0.06em;margin-bottom:6px;">STAGE SELECT (ACTS I–VI • B = BOSS DUEL)</div>
-        <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;">${stageBtns}</div>
+        <div style="display:grid;grid-template-columns:repeat(${compact ? 5 : 10},minmax(0,1fr));gap:5px;">${stageBtns}</div>
       </div>
     </div>`;
 
@@ -1440,7 +1497,7 @@ export class VelocityCityOfDreams extends BaseThreeGame {
     modal.querySelectorAll('[data-stage]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const st = Number(btn.getAttribute('data-stage'));
-        if (!Number.isFinite(st) || st < 1 || st > 30) return;
+        if (!Number.isFinite(st) || st < 1 || st > 30 || st > unlockedCap) return;
         this._closeGarage();
         this.setLevel(st, this.profile);
         this.restart();

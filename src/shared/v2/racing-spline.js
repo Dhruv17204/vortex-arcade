@@ -1527,29 +1527,43 @@ export function createStageSplinePoints(stageIndex = 1, totalLength = 2400) {
   }
 
   if (actIdx >= 5) {
-    // Act VI: Mumbai Expressway & Grand Syndicate Finale — Sahyadri Basalt Cliffs, Twin-Viaduct Skyway & Twilight Skyline
-    group.add(makeSideRibbon(-hw - 0.6, -hw - 7.5, -0.02, 0.06, 0x1e2433, 0.68));
-    group.add(makeSideRibbon(hw + 0.6, hw + 7.5, -0.02, 0.06, 0x1e2433, 0.68));
-    group.add(makeSideRibbon(-hw - 7.5, -hw - 190, 0.06, 26.0, 0x141724, 0.92));
-    group.add(makeSideRibbon(hw + 7.5, hw + 190, 0.06, -16.0, 0x0b1020, 0.90));
+    // Act VI: Mumbai Expressway & Grand Syndicate Finale — Sahyadri Basalt Terraces, Twin-Viaduct Skyway & Illuminated Skyline
+    group.add(makeSideRibbon(-hw - 0.6, -hw - 7.5, -0.02, 0.08, 0x242c3d, 0.68));
+    group.add(makeSideRibbon(hw + 0.6, hw + 7.5, -0.02, 0.08, 0x242c3d, 0.68));
+    group.add(makeSideRibbon(-hw - 7.5, -hw - 160, 0.08, 11.5, 0x1e2436, 0.90));
+    group.add(makeSideRibbon(hw + 7.5, hw + 180, 0.08, -14.0, 0x0d1324, 0.90));
+
+    const winCanvas = document.createElement('canvas');
+    winCanvas.width = 128;
+    winCanvas.height = 256;
+    const wc = winCanvas.getContext('2d');
+    if (wc) {
+      wc.fillStyle = '#0f172a';
+      wc.fillRect(0, 0, 128, 256);
+      for (let ry = 10; ry < 246; ry += 12) {
+        for (let cx = 8; cx < 120; cx += 14) {
+          const lit = ((ry * 7 + cx * 13) % 11) > 3;
+          if (!lit) continue;
+          wc.fillStyle = ((ry + cx) % 5 === 0) ? '#38bdf8' : '#fbbf24';
+          wc.fillRect(cx, ry, 8, 6);
+        }
+      }
+    }
+    const winTex = new THREE.CanvasTexture(winCanvas);
+    winTex.colorSpace = THREE.SRGBColorSpace;
+    const towerMat = new THREE.MeshBasicMaterial({ map: winTex });
+    const spireMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const goldCrownMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
 
     const horizonGroup = new THREE.Group();
-    const skyColors = [0x1e1b4b, 0x312e81, 0x1e293b];
-    for (let b = 0; b < 24; b++) {
-      const bw = 18 + (b % 4) * 9;
-      const bh = 55 + ((b * 19) % 85);
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(bw, bh, bw),
-        new THREE.MeshBasicMaterial({ color: skyColors[b % skyColors.length] })
-      );
-      m.position.set(-280 + b * 25, bh * 0.5 - 12, -230 - (b % 5) * 16);
+    for (let b = 0; b < 14; b++) {
+      const bw = 20 + (b % 4) * 8;
+      const bh = 56 + ((b * 23) % 88);
+      const bx = -280 + b * 44;
+      const bz = -225 - (b % 4) * 20;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), towerMat);
+      m.position.set(bx, bh * 0.5 - 10, bz);
       horizonGroup.add(m);
-      const crown = new THREE.Mesh(
-        new THREE.BoxGeometry(bw + 0.5, 1.4, bw + 0.5),
-        new THREE.MeshBasicMaterial({ color: b % 2 === 0 ? 0xfbbf24 : 0x38bdf8 })
-      );
-      crown.position.set(m.position.x, bh - 12, m.position.z);
-      horizonGroup.add(crown);
     }
     group.add(horizonGroup);
 
@@ -1743,7 +1757,7 @@ export class SplineTrack {
     }
   }
 
-  sampleAt(dist) {
+  sampleAt(dist, out = null) {
     const clamped = Math.max(0, Math.min(this.totalLength, dist));
     const exact = (clamped / this.totalLength) * this.segments;
     const i0 = Math.min(this.segments - 1, Math.floor(exact));
@@ -1751,11 +1765,21 @@ export class SplineTrack {
     const s0 = this.samples[i0];
     const s1 = this.samples[i0 + 1];
 
+    const curvature = s0.curvature * (1 - f) + s1.curvature * f;
+    const progress = clamped / this.totalLength;
+    if (out) {
+      out.pos.lerpVectors(s0.pos, s1.pos, f);
+      out.tangent.lerpVectors(s0.tangent, s1.tangent, f).normalize();
+      out.right.lerpVectors(s0.right, s1.right, f).normalize();
+      out.curvature = curvature;
+      out.progress = progress;
+      return out;
+    }
+
     const pos = new THREE.Vector3().lerpVectors(s0.pos, s1.pos, f);
     const tangent = new THREE.Vector3().lerpVectors(s0.tangent, s1.tangent, f).normalize();
     const right = new THREE.Vector3().lerpVectors(s0.right, s1.right, f).normalize();
-    const curvature = s0.curvature * (1 - f) + s1.curvature * f;
-    return { pos, tangent, right, curvature, progress: clamped / this.totalLength };
+    return { pos, tangent, right, curvature, progress };
   }
 
   getMinimapPoints(steps = 54) {
@@ -2001,29 +2025,43 @@ export function buildSplineRoadMeshes(scene, spline, {
   };
 
   if (actIdx >= 5) {
-    // Act VI: Mumbai Expressway & Grand Syndicate Finale — Sahyadri Basalt Cliffs, Twin-Viaduct Skyway & Twilight Skyline
-    group.add(makeSideRibbon(-hw - 0.6, -hw - 7.5, -0.02, 0.06, 0x1e2433, 0.68));
-    group.add(makeSideRibbon(hw + 0.6, hw + 7.5, -0.02, 0.06, 0x1e2433, 0.68));
-    group.add(makeSideRibbon(-hw - 7.5, -hw - 190, 0.06, 26.0, 0x141724, 0.92));
-    group.add(makeSideRibbon(hw + 7.5, hw + 190, 0.06, -16.0, 0x0b1020, 0.90));
+    // Act VI: Mumbai Expressway & Grand Syndicate Finale — Sahyadri Basalt Terraces, Twin-Viaduct Skyway & Illuminated Skyline
+    group.add(makeSideRibbon(-hw - 0.6, -hw - 7.5, -0.02, 0.08, 0x242c3d, 0.68));
+    group.add(makeSideRibbon(hw + 0.6, hw + 7.5, -0.02, 0.08, 0x242c3d, 0.68));
+    group.add(makeSideRibbon(-hw - 7.5, -hw - 160, 0.08, 11.5, 0x1e2436, 0.90));
+    group.add(makeSideRibbon(hw + 7.5, hw + 180, 0.08, -14.0, 0x0d1324, 0.90));
+
+    const winCanvas = document.createElement('canvas');
+    winCanvas.width = 128;
+    winCanvas.height = 256;
+    const wc = winCanvas.getContext('2d');
+    if (wc) {
+      wc.fillStyle = '#0f172a';
+      wc.fillRect(0, 0, 128, 256);
+      for (let ry = 10; ry < 246; ry += 12) {
+        for (let cx = 8; cx < 120; cx += 14) {
+          const lit = ((ry * 7 + cx * 13) % 11) > 3;
+          if (!lit) continue;
+          wc.fillStyle = ((ry + cx) % 5 === 0) ? '#38bdf8' : '#fbbf24';
+          wc.fillRect(cx, ry, 8, 6);
+        }
+      }
+    }
+    const winTex = new THREE.CanvasTexture(winCanvas);
+    winTex.colorSpace = THREE.SRGBColorSpace;
+    const towerMat = new THREE.MeshBasicMaterial({ map: winTex });
+    const spireMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const goldCrownMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
 
     const horizonGroup = new THREE.Group();
-    const skyColors = [0x1e1b4b, 0x312e81, 0x1e293b];
-    for (let b = 0; b < 24; b++) {
-      const bw = 18 + (b % 4) * 9;
-      const bh = 55 + ((b * 19) % 85);
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(bw, bh, bw),
-        new THREE.MeshBasicMaterial({ color: skyColors[b % skyColors.length] })
-      );
-      m.position.set(-280 + b * 25, bh * 0.5 - 12, -230 - (b % 5) * 16);
+    for (let b = 0; b < 14; b++) {
+      const bw = 20 + (b % 4) * 8;
+      const bh = 56 + ((b * 23) % 88);
+      const bx = -280 + b * 44;
+      const bz = -225 - (b % 4) * 20;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), towerMat);
+      m.position.set(bx, bh * 0.5 - 10, bz);
       horizonGroup.add(m);
-      const crown = new THREE.Mesh(
-        new THREE.BoxGeometry(bw + 0.5, 1.4, bw + 0.5),
-        new THREE.MeshBasicMaterial({ color: b % 2 === 0 ? 0xfbbf24 : 0x38bdf8 })
-      );
-      crown.position.set(m.position.x, bh - 12, m.position.z);
-      horizonGroup.add(crown);
     }
     group.add(horizonGroup);
 
@@ -3257,11 +3295,28 @@ async function populateExpresswayFinaleEnvironment(group, spline, { bridgeStart,
     }
 
     if (!inBridge) {
-      const cliff = new THREE.Mesh(new THREE.DodecahedronGeometry(8 + (stepIdx % 3) * 3, 0), rockMat);
-      cliff.scale.set(1.4, 1.8 + (stepIdx % 2) * 0.6, 1.6);
-      cliff.position.copy(s.pos).addScaledVector(s.right, -(hw + 18));
-      cliff.position.y += 5.5;
-      stopGroup.add(cliff);
+      // Tiered Sahyadri basalt retaining wall + amber expressway chevron marker on left
+      if (stepIdx % 2 === 0) {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.8 + (stepIdx % 2) * 1.2, 42), rockMat);
+        wall.position.copy(s.pos).addScaledVector(s.right, -(hw + 8.5));
+        wall.position.y += 1.6;
+        wall.lookAt(wall.position.clone().add(s.tangent));
+        stopGroup.add(wall);
+
+        const chev = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.4, 2.6), goldGlowMat);
+        chev.position.copy(s.pos).addScaledVector(s.right, -(hw + 1.1));
+        chev.position.y += 1.25;
+        chev.lookAt(chev.position.clone().add(s.tangent));
+        stopGroup.add(chev);
+      }
+
+      // Roadside modern expressway tower silhouette on right valley
+      if (stepIdx % 4 === 0) {
+        const vTower = new THREE.Mesh(new THREE.BoxGeometry(10, 28 + (stepIdx % 3) * 8, 10), pylonMat);
+        vTower.position.copy(s.pos).addScaledVector(s.right, hw + 22);
+        vTower.position.y += 6;
+        stopGroup.add(vTower);
+      }
 
       if (treeTall && stepIdx % 2 === 0) {
         const tr = treeTall.clone(true);
