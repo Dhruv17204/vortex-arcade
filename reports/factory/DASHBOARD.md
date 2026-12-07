@@ -1,19 +1,19 @@
 # Vortex Arcade 2.0 — Automated Game Development Factory Dashboard
 
-Updated: 2026-12-07T17:45:43.453Z
+Updated: 2026-12-07T17:51:32.503Z
 
 ## Pipeline Status Summary (200 Games)
 
 | Status | Count |
 | :--- | :---: |
-| Not started | 198 |
+| Not started | 197 |
 | In progress | 0 |
 | Implemented | 0 |
 | Build verified | 0 |
 | Gameplay verified | 0 |
 | Mobile verified | 0 |
 | Performance verified | 0 |
-| Independently approved | 2 |
+| Independently approved | 3 |
 
 ## All 200 Games
 
@@ -64,7 +64,7 @@ Updated: 2026-12-07T17:45:43.453Z
 | PUZ-003 | Botanica Alchemix | Puzzle & Brain | Not started | — | — | — / — | — | Not started |
 | PUZ-004 | Signal Grid: Quantum Hub | Puzzle & Brain | Not started | — | — | — / — | — | Not started |
 | PUZ-005 | Origami Foldcraft | Puzzle & Brain | Not started | — | — | — / — | — | Not started |
-| PUZ-006 | Tectonic Shift | Puzzle & Brain | Not started | — | — | — / — | — | Not started |
+| PUZ-006 | Tectonic Shift | Puzzle & Brain | Independently approved | upgrade_game_workflow (genre-puzzle) | 336.7 | 59.9 / 60 | — | Approved |
 | PUZ-007 | Chroma Weaver | Puzzle & Brain | Not started | — | — | — / — | — | Not started |
 | PUZ-008 | Gravity Box: Polarity | Puzzle & Brain | Not started | — | — | — / — | — | Not started |
 | PUZ-009 | Echo Chess: Solo | Puzzle & Brain | Not started | — | — | — / — | — | Not started |

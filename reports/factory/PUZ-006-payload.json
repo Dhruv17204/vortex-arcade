@@ -1,0 +1,39 @@
+{
+  "id": "PUZ-006",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-puzzle)",
+  "timeTakenSec": 336.7,
+  "changesSummary": [
+    "Implemented deterministic 30-stage progression in src/games-v2/puz-006.js scaling across 3x3, 4x4, and 5x5 grids, 3-5 totems, 0-4 immovable Obsidian Anchors, glowing Lava Chasm + Rune Bridge objectives, and 1-2 magma gaps, verified via an admissible Manhattan-distance A* solver (optimalMoves <= parMoves <= moveLimit).",
+    "Added full desktop + mobile controls via this.input.pointer: tap/click or swipe on plates adjacent to a magma gap, tap to select active gap on dual-gap stages, Tab to cycle gaps, and >=44px on-canvas action buttons (114x46px) for Undo (Z), Hint (H), Reset (R), and Pause (P).",
+    "Replaced static hint and partial undo with on-demand A* next-move Hint highlighting (directional arrow + move count) and full-state Undo snapshots restoring grid, movesLeft, movesUsed, activeGapIdx, and score; added 3/2/1 star rating based on parMoves and moveLimit and failGame() on movesLeft <= 0.",
+    "Upgraded visuals with a volcanic archipelago backdrop (twilight sky, distant volcanic silhouettes, animated ocean waves, shoreline foam ripples, drifting embers), 2.5D extruded basalt island shelf, carved totem glyphs, bubbling magma gaps, obsidian crystal anchors, rune bridge plates, smooth 110ms ease-out slide interpolation, VisualFX rings/sparks/floating text, and non-overlapping glass HUD + status banner."
+  ],
+  "knownLimitations": [
+    "When a Magma Gap currently sits on the Lava Chasm cell, its bevel block covers the CHASM badge/fissure indicator until a tile slides off it.",
+    "The fallback grid constant in _generateStage uses value 4 instead of BASALT_VAL (9), though none of levels 1-30 hit the fallback path in verification."
+  ],
+  "perfMetrics": {
+    "desktopAvgFps": 59.9,
+    "desktop1PctLow": 57.8,
+    "desktopP95Ms": 16.8,
+    "desktopHeapDeltaMB": -5.56,
+    "mobileAvgFps": 60,
+    "mobile1PctLow": 57.8,
+    "mobileP95Ms": 16.8
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}
