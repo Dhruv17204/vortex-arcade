@@ -41,36 +41,80 @@ export class RacingHud {
     this._mount();
   }
 
+  _ensureStyles() {
+    if (document.getElementById('va-racing-hud-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'va-racing-hud-styles';
+    style.textContent = `
+      .va-racing-hud.rh-compact { padding: 8px 8px !important; }
+      .va-racing-hud.rh-compact .rh-top-row { gap: 6px !important; }
+      .va-racing-hud.rh-compact .rh-tl { padding: 6px 8px !important; min-width: 0 !important; flex: 1 1 140px; }
+      .va-racing-hud.rh-compact .rh-pos { font-size: 15px !important; white-space: nowrap; }
+      .va-racing-hud.rh-compact .rh-gap,
+      .va-racing-hud.rh-compact .rh-time { font-size: 10px !important; white-space: nowrap; }
+      .va-racing-hud.rh-compact .rh-tc { padding: 5px 8px !important; min-width: 0 !important; flex: 1 1 115px !important; }
+      .va-racing-hud.rh-compact .rh-stage-title { font-size: 10px !important; }
+      .va-racing-hud.rh-compact .rh-map-wrap { display: none !important; }
+      .va-racing-hud.rh-compact .rh-countdown { font-size: 46px !important; }
+      .va-racing-hud.rh-compact .rh-banner { font-size: 16px !important; padding: 5px 12px !important; }
+      .va-racing-hud.rh-compact .rh-bottom-wrap { gap: 6px !important; }
+      .va-racing-hud.rh-compact .rh-touch-pad button[data-tk="left"],
+      .va-racing-hud.rh-compact .rh-touch-pad button[data-tk="right"] { width: 46px !important; height: 46px !important; font-size: 16px !important; }
+      .va-racing-hud.rh-compact .rh-touch-pad button[data-tk="drift"],
+      .va-racing-hud.rh-compact .rh-touch-pad button[data-tk="nitro"] { width: 44px !important; height: 42px !important; font-size: 9px !important; }
+      .va-racing-hud.rh-compact .rh-touch-pad button[data-tk="down"] { width: 42px !important; height: 44px !important; font-size: 10px !important; }
+      .va-racing-hud.rh-compact .rh-touch-pad button[data-tk="up"] { width: 50px !important; height: 52px !important; font-size: 11px !important; }
+      .va-racing-hud.rh-compact .rh-bottom-row { gap: 6px !important; }
+      .va-racing-hud.rh-compact .rh-spd-card { padding: 5px 8px !important; gap: 6px !important; min-width: 0 !important; flex: 1 1 auto; }
+      .va-racing-hud.rh-compact .rh-spd-svg { width: 48px !important; height: 34px !important; }
+      .va-racing-hud.rh-compact .rh-spd-info { min-width: 84px !important; }
+      .va-racing-hud.rh-compact .rh-spd { font-size: 20px !important; }
+      .va-racing-hud.rh-compact .rh-drift-pill { font-size: 9px !important; }
+      .va-racing-hud.rh-compact .rh-nitro-card { padding: 5px 8px !important; min-width: 116px !important; flex: 0 1 142px; }
+      .va-racing-hud.rh-compact .rh-nitro-head { gap: 6px !important; }
+      .va-racing-hud.rh-compact .rh-nitro-foot { font-size: 8px !important; gap: 4px; }
+      .va-racing-hud.rh-compact .rh-tune-btn { padding: 1px 5px !important; font-size: 8px !important; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  _syncResponsiveLayout() {
+    if (!this.el) return;
+    const width = this.parent?.clientWidth || window.innerWidth;
+    this.el.classList.toggle('rh-compact', width < 560);
+  }
+
   _mount() {
+    this._ensureStyles();
     this.parent.querySelectorAll('.va-racing-hud').forEach((n) => n.remove());
 
     const compact = (this.parent.clientWidth || window.innerWidth) < 560;
     const el = document.createElement('div');
-    el.className = 'va-racing-hud';
+    el.className = compact ? 'va-racing-hud rh-compact' : 'va-racing-hud';
     el.style.cssText = [
       'position:absolute', 'inset:0', 'pointer-events:none', 'z-index:25',
       'display:flex', 'flex-direction:column', 'justify-content:space-between',
-      `padding:${compact ? '8px 10px' : '12px 16px'}`,
+      'padding:12px 16px', 'box-sizing:border-box',
       'font-family:"Inter",system-ui,sans-serif', 'color:#fff0dc',
       'user-select:none', '-webkit-user-select:none'
     ].join(';');
 
-    const cardStyle = 'background:rgba(14,10,14,0.88);contain:layout style paint;border:1px solid rgba(255,179,109,0.34);border-radius:12px;';
+    const cardStyle = 'background:rgba(14,10,14,0.88);contain:layout style paint;border:1px solid rgba(255,179,109,0.34);border-radius:12px;box-sizing:border-box;';
 
     el.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
-        <div class="rh-tl" style="${cardStyle}padding:${compact ? '6px 10px' : '8px 14px'};min-width:${compact ? '126px' : '195px'};">
+      <div class="rh-top-row" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+        <div class="rh-tl" style="${cardStyle}padding:8px 14px;min-width:195px;">
           <div class="rh-zone" style="font-size:10px;font-weight:800;letter-spacing:0.08em;color:#ffb36d;text-transform:uppercase;">MARINE PROMENADE</div>
           <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px;">
-            <span class="rh-pos" style="font-size:${compact ? '16px' : '22px'};font-weight:900;color:#ffc94a;">1st / 5</span>
-            <span class="rh-gap" style="font-size:${compact ? '10px' : '11px'};font-weight:800;color:#38bdf8;font-family:'JetBrains Mono',monospace;">P1 LEAD</span>
-            <span class="rh-time" style="font-size:${compact ? '10px' : '12px'};font-weight:700;color:#fff0dc;margin-left:auto;font-family:'JetBrains Mono',monospace;">92.0s</span>
+            <span class="rh-pos" style="font-size:22px;font-weight:900;color:#ffc94a;">1st / 5</span>
+            <span class="rh-gap" style="font-size:11px;font-weight:800;color:#38bdf8;font-family:'JetBrains Mono',monospace;">P1 LEAD</span>
+            <span class="rh-time" style="font-size:12px;font-weight:700;color:#fff0dc;margin-left:auto;font-family:'JetBrains Mono',monospace;">92.0s</span>
           </div>
           <div class="rh-meta" style="font-size:9px;color:#e3c9b9;margin-top:2px;">BALANCED • GOLDEN HOUR</div>
         </div>
 
-        <div class="rh-tc" style="${cardStyle}padding:${compact ? '5px 9px' : '7px 14px'};min-width:${compact ? '115px' : '215px'};flex:0 1 auto;text-align:center;">
-          <div class="rh-stage-title" style="font-size:${compact ? '10px' : '11px'};font-weight:800;letter-spacing:0.05em;color:#fff0dc;">STAGE 1 / 30 • VELOCITY</div>
+        <div class="rh-tc" style="${cardStyle}padding:7px 14px;min-width:215px;flex:0 1 auto;text-align:center;">
+          <div class="rh-stage-title" style="font-size:11px;font-weight:800;letter-spacing:0.05em;color:#fff0dc;">STAGE 1 / 30 • VELOCITY</div>
           <div style="height:6px;background:rgba(255,255,255,0.12);border-radius:99px;overflow:hidden;margin:4px 0 3px;">
             <div class="rh-prog-bar" style="width:100%;height:100%;transform:scaleX(0);transform-origin:left center;will-change:transform;background:linear-gradient(90deg,#ff795c,#ffc94a);border-radius:99px;"></div>
           </div>
@@ -78,7 +122,7 @@ export class RacingHud {
         </div>
 
         <div style="display:flex;gap:6px;align-items:flex-start;">
-          <div class="rh-map-wrap" style="${cardStyle}padding:6px;width:92px;height:104px;display:${this.showMinimap && !compact ? 'flex' : 'none'};flex-direction:column;align-items:center;">
+          <div class="rh-map-wrap" style="${cardStyle}padding:6px;width:92px;height:104px;display:${this.showMinimap ? 'flex' : 'none'};flex-direction:column;align-items:center;">
             <svg class="rh-map-svg" viewBox="0 0 84 86" style="width:82px;height:84px;overflow:visible;">
               <path class="rh-map-track" d="" fill="none" stroke="rgba(255,240,220,0.28)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
               <path class="rh-map-line" d="" fill="none" stroke="#ffb36d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -96,34 +140,34 @@ export class RacingHud {
       </div>
 
       <div style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;">
-        <div class="rh-countdown" style="display:none;font-family:'Syne',sans-serif;font-size:${compact ? '46px' : '68px'};font-weight:900;letter-spacing:0.08em;color:#ffc94a;text-shadow:0 4px 16px rgba(0,0,0,0.9);">3</div>
-        <div class="rh-banner" style="display:none;text-align:center;font-family:'Syne',sans-serif;font-size:${compact ? '18px' : '24px'};font-weight:900;letter-spacing:0.06em;color:#38bdf8;background:rgba(12,10,16,0.82);padding:6px 16px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);"></div>
+        <div class="rh-countdown" style="display:none;font-family:'Syne',sans-serif;font-size:68px;font-weight:900;letter-spacing:0.08em;color:#ffc94a;text-shadow:0 4px 16px rgba(0,0,0,0.9);">3</div>
+        <div class="rh-banner" style="display:none;text-align:center;font-family:'Syne',sans-serif;font-size:24px;font-weight:900;letter-spacing:0.06em;color:#38bdf8;background:rgba(12,10,16,0.82);padding:6px 16px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);"></div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:${compact ? '6px' : '8px'};">
+      <div class="rh-bottom-wrap" style="display:flex;flex-direction:column;gap:8px;">
         <div class="rh-touch-pad" style="display:${this.forceTouch ? 'flex' : 'none'};justify-content:space-between;align-items:flex-end;gap:4px;pointer-events:auto;touch-action:none;">
-          <div style="display:flex;gap:${compact ? '6px' : '10px'};">
-            <button type="button" data-tk="left" style="width:${compact ? '46px' : '62px'};height:${compact ? '46px' : '56px'};border-radius:12px;background:rgba(24,14,16,0.82);border:1.5px solid rgba(255,179,109,0.45);color:#fff0dc;font-size:${compact ? '16px' : '20px'};font-weight:900;touch-action:none;">◀</button>
-            <button type="button" data-tk="right" style="width:${compact ? '46px' : '62px'};height:${compact ? '46px' : '56px'};border-radius:12px;background:rgba(24,14,16,0.82);border:1.5px solid rgba(255,179,109,0.45);color:#fff0dc;font-size:${compact ? '16px' : '20px'};font-weight:900;touch-action:none;">▶</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" data-tk="left" style="width:62px;height:56px;border-radius:12px;background:rgba(24,14,16,0.82);border:1.5px solid rgba(255,179,109,0.45);color:#fff0dc;font-size:20px;font-weight:900;touch-action:none;">◀</button>
+            <button type="button" data-tk="right" style="width:62px;height:56px;border-radius:12px;background:rgba(24,14,16,0.82);border:1.5px solid rgba(255,179,109,0.45);color:#fff0dc;font-size:20px;font-weight:900;touch-action:none;">▶</button>
           </div>
-          <div style="display:flex;gap:${compact ? '5px' : '8px'};align-items:flex-end;">
-            <button type="button" data-tk="drift" style="width:${compact ? '44px' : '58px'};height:${compact ? '42px' : '48px'};border-radius:10px;background:rgba(250,204,21,0.22);border:1.5px solid #ffc94a;color:#ffc94a;font-size:${compact ? '9px' : '11px'};font-weight:800;touch-action:none;">DRIFT</button>
-            <button type="button" data-tk="nitro" style="width:${compact ? '44px' : '58px'};height:${compact ? '42px' : '48px'};border-radius:10px;background:rgba(56,189,248,0.22);border:1.5px solid #38bdf8;color:#38bdf8;font-size:${compact ? '9px' : '11px'};font-weight:800;touch-action:none;">NITRO</button>
-            <button type="button" data-tk="down" style="width:${compact ? '42px' : '56px'};height:${compact ? '44px' : '52px'};border-radius:12px;background:rgba(239,68,68,0.24);border:1.5px solid #f87171;color:#fff0dc;font-size:${compact ? '10px' : '11px'};font-weight:800;touch-action:none;">BRK</button>
-            <button type="button" data-tk="up" style="width:${compact ? '50px' : '64px'};height:${compact ? '52px' : '66px'};border-radius:14px;background:rgba(50,196,106,0.28);border:1.5px solid #32c46a;color:#fff0dc;font-size:${compact ? '11px' : '12px'};font-weight:900;touch-action:none;">GAS</button>
+          <div style="display:flex;gap:6px;align-items:flex-end;">
+            <button type="button" data-tk="drift" style="width:58px;height:48px;border-radius:10px;background:rgba(250,204,21,0.22);border:1.5px solid #ffc94a;color:#ffc94a;font-size:11px;font-weight:800;touch-action:none;">DRIFT</button>
+            <button type="button" data-tk="nitro" style="width:58px;height:48px;border-radius:10px;background:rgba(56,189,248,0.22);border:1.5px solid #38bdf8;color:#38bdf8;font-size:11px;font-weight:800;touch-action:none;">NITRO</button>
+            <button type="button" data-tk="down" style="width:56px;height:52px;border-radius:12px;background:rgba(239,68,68,0.24);border:1.5px solid #f87171;color:#fff0dc;font-size:11px;font-weight:800;touch-action:none;">BRK</button>
+            <button type="button" data-tk="up" style="width:64px;height:66px;border-radius:14px;background:rgba(50,196,106,0.28);border:1.5px solid #32c46a;color:#fff0dc;font-size:12px;font-weight:900;touch-action:none;">GAS</button>
           </div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;">
-          <div style="${cardStyle}border-radius:14px;padding:${compact ? '6px 10px' : '8px 14px'};display:flex;align-items:center;gap:10px;">
-            <svg viewBox="0 0 80 56" style="width:${compact ? '58px' : '74px'};height:${compact ? '42px' : '50px'};flex-shrink:0;">
+        <div class="rh-bottom-row" style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;max-width:100%;">
+          <div class="rh-spd-card" style="${cardStyle}border-radius:14px;padding:8px 14px;display:flex;align-items:center;gap:10px;">
+            <svg class="rh-spd-svg" viewBox="0 0 80 56" style="width:74px;height:50px;flex-shrink:0;">
               <path d="M 10 48 A 32 32 0 1 1 70 48" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="7" stroke-linecap="round"/>
               <path class="rh-rpm-arc" d="M 10 48 A 32 32 0 1 1 70 48" fill="none" stroke="#ffb36d" stroke-width="7" stroke-linecap="round" stroke-dasharray="142" stroke-dashoffset="142"/>
               <text class="rh-gear" x="40" y="42" text-anchor="middle" fill="#ffc94a" font-size="16" font-weight="900">N</text>
             </svg>
-            <div style="min-width:${compact ? '105px' : '142px'};">
+            <div class="rh-spd-info" style="min-width:142px;">
               <div style="display:flex;align-items:baseline;gap:4px;">
-                <span class="rh-spd" style="font-size:${compact ? '22px' : '28px'};font-weight:900;line-height:1;font-family:'JetBrains Mono',monospace;color:#fff0dc;">0</span>
+                <span class="rh-spd" style="font-size:28px;font-weight:900;line-height:1;font-family:'JetBrains Mono',monospace;color:#fff0dc;">0</span>
                 <span style="font-size:10px;font-weight:700;color:#e3c9b9;">KM/H</span>
               </div>
               <div class="rh-drift-pill" style="font-size:10px;font-weight:800;color:#ffc94a;margin-top:2px;">CAM: CHASE • 100%</div>
@@ -136,17 +180,17 @@ export class RacingHud {
             </div>
           </div>
 
-          <div style="${cardStyle}border-color:rgba(56,189,248,0.36);border-radius:14px;padding:${compact ? '6px 10px' : '8px 14px'};min-width:${compact ? '132px' : '190px'};pointer-events:auto;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div class="rh-nitro-card" style="${cardStyle}border-color:rgba(56,189,248,0.36);border-radius:14px;padding:8px 14px;min-width:190px;pointer-events:auto;">
+            <div class="rh-nitro-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
               <span style="font-size:10px;font-weight:800;color:#38bdf8;letter-spacing:0.06em;">NITROUS</span>
-              <span class="rh-tokens" style="font-size:10px;font-weight:700;color:#ffc94a;">TOKENS: 0</span>
+              <span class="rh-tokens" style="font-size:10px;font-weight:700;color:#ffc94a;white-space:nowrap;">TOKENS: 0</span>
             </div>
             <div style="height:8px;background:rgba(255,255,255,0.12);border-radius:99px;overflow:hidden;margin:6px 0 4px;">
               <div class="rh-nitro-bar" style="width:100%;height:100%;transform:scaleX(1);transform-origin:left center;will-change:transform;background:linear-gradient(90deg,#06b6d4,#e95f4f);border-radius:99px;"></div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#e3c9b9;">
+            <div class="rh-nitro-foot" style="display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#e3c9b9;">
               <span>[SHIFT] Boost</span>
-              <button type="button" class="rh-tune-btn" style="background:rgba(255,179,109,0.15);border:1px solid rgba(255,179,109,0.35);color:#ffb36d;border-radius:5px;padding:1px 6px;font-size:9px;font-weight:800;cursor:pointer;">[T] SPEC</button>
+              <button type="button" class="rh-tune-btn" style="background:rgba(255,179,109,0.15);border:1px solid rgba(255,179,109,0.35);color:#ffb36d;border-radius:5px;padding:1px 6px;font-size:9px;font-weight:800;cursor:pointer;white-space:nowrap;">[T] SPEC</button>
             </div>
           </div>
         </div>
@@ -207,6 +251,14 @@ export class RacingHud {
       listen(btn, 'pointercancel', up);
       listen(btn, 'pointerleave', up);
     });
+
+    const onResize = () => this._syncResponsiveLayout();
+    listen(window, 'resize', onResize);
+    if (typeof ResizeObserver !== 'undefined' && this.parent) {
+      this._resizeObserver = new ResizeObserver(onResize);
+      this._resizeObserver.observe(this.parent);
+    }
+    this._syncResponsiveLayout();
   }
 
   _setText(key, el, val) {
@@ -357,6 +409,10 @@ export class RacingHud {
   }
 
   destroy() {
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect();
+      this._resizeObserver = null;
+    }
     for (const [t, ev, fn, opts] of this._listeners) {
       t.removeEventListener(ev, fn, opts);
     }
