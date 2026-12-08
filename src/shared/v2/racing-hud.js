@@ -48,11 +48,11 @@ export class RacingHud {
     style.textContent = `
       .va-racing-hud.rh-compact { padding: 8px 8px !important; }
       .va-racing-hud.rh-compact .rh-top-row { gap: 6px !important; }
-      .va-racing-hud.rh-compact .rh-tl { padding: 6px 8px !important; min-width: 0 !important; flex: 1 1 140px; }
-      .va-racing-hud.rh-compact .rh-pos { font-size: 15px !important; white-space: nowrap; }
+      .va-racing-hud.rh-compact .rh-tl { padding: 6px 8px !important; min-width: 0 !important; flex: 1 1 170px; }
+      .va-racing-hud.rh-compact .rh-pos { font-size: 16px !important; }
       .va-racing-hud.rh-compact .rh-gap,
-      .va-racing-hud.rh-compact .rh-time { font-size: 10px !important; white-space: nowrap; }
-      .va-racing-hud.rh-compact .rh-tc { padding: 5px 8px !important; min-width: 0 !important; flex: 1 1 115px !important; }
+      .va-racing-hud.rh-compact .rh-time { font-size: 10px !important; }
+      .va-racing-hud.rh-compact .rh-tc { padding: 5px 8px !important; min-width: 0 !important; flex: 1 1 130px !important; }
       .va-racing-hud.rh-compact .rh-stage-title { font-size: 10px !important; }
       .va-racing-hud.rh-compact .rh-map-wrap { display: none !important; }
       .va-racing-hud.rh-compact .rh-countdown { font-size: 46px !important; }

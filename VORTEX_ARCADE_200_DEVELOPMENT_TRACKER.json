@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-08T05:04:42.233Z",
+  "updatedAt": "2026-12-08T05:14:25.494Z",
   "summary": {
     "total": 200,
     "planned": 0,
@@ -214,25 +214,41 @@
       "controlsTested": true,
       "coreGameplayTested": true,
       "browserGameplayVerified": true,
-      "factoryStatus": "Not started",
-      "approvalStatus": "Not started",
-      "assignedWorkflow": null,
-      "timeTakenSec": null,
-      "changesSummary": [],
-      "knownLimitations": [],
+      "factoryStatus": "Independently approved",
+      "approvalStatus": "Approved",
+      "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+      "timeTakenSec": 579.9,
+      "changesSummary": [
+        "Implemented full 30-stage Himalayan rally progression in src/games-v2/rac-004.js across 4 biomes (Pinecrest Cedar Trails, Monsoon Mudflats & Gorge, Alpine Scree & Switchbacks, Kailash Summit Blizzards) with level-scaled track length (2230m-7450m), spline curvature, elevation grade, par timers, rival count/pace, and rotating stage modes (Sprint, Drift Trial, Near-Miss Rush, Time Attack, Survival, and Boss Duel every 5th stage).",
+        "Replaced the flat straight track with SplineTrack-based undulating Himalayan mountain roads, multi-surface vertex-colored road ribbons (Wet Tarmac, Loose Gravel, Timber Bridge, Alpine Mud, Black Ice), timber suspension bridge guardrails/towers, cedar pine clusters, cliff rocks, apex chevrons, prayer-flag/checkered start and finish gantries, weather particles, and pooled drift skidmarks.",
+        "Added yaw/slip-angle drift physics, handbrake drifting (Space), counter-steer response, slipstream drafting, nitrous boost (Shift), multi-hazard encounters (Black Ice, Boulder Scree, Mud Ruts), suspension durability (0% DNF -> failGame) with Field Repair (KeyE and 40px+ mobile REPAIR button), and 1/2/3-star finishStage evaluation.",
+        "Upgraded player and AI/Boss vehicles to sculpted racing rigs with rally pod lights, animated wheel spin/steer/body roll, 3 camera modes (Chase, Bumper, Cockpit), Elena Novak co-driver pace notes, RacingAudioEngine telemetry audio, and RacingHud motorsport overlay with SVG minimap and mobile touch controls."
+      ],
+      "knownLimitations": [
+        "Mobile screenshot was captured with touch pad collapsed (toggleable via the visible TOUCH button); compact HUD layout and touch-pad CSS rules in RacingHud are clean and non-overlapping."
+      ],
       "commitRef": null,
       "verificationCategories": {
-        "build": false,
-        "launchClose": false,
-        "coreGameplay": false,
-        "controls": false,
-        "objectivesLevels": false,
-        "visualQuality": false,
-        "noErrorsOrMissingAssets": false,
-        "desktopAndMobile": false,
-        "performance": false,
-        "regression": false,
-        "independentReview": false
+        "build": true,
+        "launchClose": true,
+        "coreGameplay": true,
+        "controls": true,
+        "objectivesLevels": true,
+        "visualQuality": true,
+        "noErrorsOrMissingAssets": true,
+        "desktopAndMobile": true,
+        "performance": true,
+        "regression": true,
+        "independentReview": true
+      },
+      "perfMetrics": {
+        "desktopAvgFps": 58.1,
+        "desktop1PctLow": 30,
+        "desktopP95Ms": 17.3,
+        "desktopHeapDeltaMB": 1.58,
+        "mobileAvgFps": 59.8,
+        "mobile1PctLow": 53.2,
+        "mobileP95Ms": 17.2
       }
     },
     {
@@ -11279,16 +11295,16 @@
   ],
   "factorySummary": {
     "total": 200,
-    "updatedAt": "2026-12-08T05:04:42.235Z",
+    "updatedAt": "2026-12-08T05:14:25.498Z",
     "byStatus": {
-      "Not started": 195,
+      "Not started": 194,
       "In progress": 0,
       "Implemented": 0,
       "Build verified": 0,
       "Gameplay verified": 0,
       "Mobile verified": 0,
       "Performance verified": 0,
-      "Independently approved": 5
+      "Independently approved": 6
     }
   }
 }

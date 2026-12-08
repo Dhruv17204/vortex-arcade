@@ -463,12 +463,12 @@ export class DesertCrownHyperdrive extends BaseThreeGame {
     btn.className = 'rac002-switch-btn';
     btn.textContent = 'HYPERCAR [E]';
     btn.style.cssText = [
-      'position:absolute', 'right:16px', 'bottom:104px',
-      'z-index:26', 'min-width:128px', 'min-height:38px', 'padding:7px 14px',
-      'border-radius:10px', 'font-family:"Inter",system-ui,sans-serif',
-      'font-size:11px', 'font-weight:900', 'letter-spacing:0.06em',
-      'color:#fffbeb', 'background:rgba(15,23,42,0.9)',
-      'border:1.5px solid #f59e0b', 'cursor:pointer', 'touch-action:manipulation',
+      'position:absolute', 'left:50%', 'bottom:82px', 'transform:translateX(-50%)',
+      'z-index:26', 'min-width:136px', 'min-height:44px', 'padding:8px 16px',
+      'border-radius:12px', 'font-family:"Inter",system-ui,sans-serif',
+      'font-size:12px', 'font-weight:900', 'letter-spacing:0.06em',
+      'color:#fffbeb', 'background:rgba(15,23,42,0.88)',
+      'border:2px solid #f59e0b', 'cursor:pointer', 'touch-action:manipulation',
       'box-shadow:0 4px 14px rgba(0,0,0,0.45)'
     ].join(';');
     btn.addEventListener('pointerdown', (e) => {
@@ -482,19 +482,18 @@ export class DesertCrownHyperdrive extends BaseThreeGame {
       if (!this._switchBtn) return;
       const compact = (parent.clientWidth || window.innerWidth) < 560;
       if (compact) {
-        this._switchBtn.style.right = '8px';
-        this._switchBtn.style.bottom = '156px';
-        this._switchBtn.style.minWidth = '110px';
-        this._switchBtn.style.minHeight = '34px';
-        this._switchBtn.style.padding = '5px 10px';
-        this._switchBtn.style.fontSize = '10px';
-      } else {
-        this._switchBtn.style.right = '16px';
-        this._switchBtn.style.bottom = '104px';
-        this._switchBtn.style.minWidth = '128px';
-        this._switchBtn.style.minHeight = '38px';
-        this._switchBtn.style.padding = '7px 14px';
+        // Place cleanly above the mobile touch-controls zone and bottom HUD cards
+        this._switchBtn.style.bottom = '148px';
+        this._switchBtn.style.minWidth = '116px';
+        this._switchBtn.style.minHeight = '36px';
+        this._switchBtn.style.padding = '6px 12px';
         this._switchBtn.style.fontSize = '11px';
+      } else {
+        this._switchBtn.style.bottom = '82px';
+        this._switchBtn.style.minWidth = '136px';
+        this._switchBtn.style.minHeight = '44px';
+        this._switchBtn.style.padding = '8px 16px';
+        this._switchBtn.style.fontSize = '12px';
       }
     };
 
@@ -546,11 +545,11 @@ export class DesertCrownHyperdrive extends BaseThreeGame {
       scene.add(m);
     };
 
-    const roadTex = createRoadTexture({ asphalt: '#1f2937', edge: '#f59e0b', dash: '#fde68a', lanes: 8, repeatY: 1 });
+    const roadTex = createRoadTexture({ asphalt: '#1f2937', edge: '#f59e0b', dash: '#fde68a', lanes: 8, repeatY: 85 });
     const tarmacMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.42, metalness: 0.16 });
     buildRibbon(0, splitIdx, tarmacMat, 0);
 
-    const sandTex = createSurfaceTexture('sand', 1, 1);
+    const sandTex = createSurfaceTexture('sand', 8, 45);
     const sandRoadMat = new THREE.MeshStandardMaterial({ map: sandTex, color: 0xd97706, roughness: 0.92, metalness: 0.04 });
     buildRibbon(splitIdx, N, sandRoadMat, 0);
 
@@ -635,10 +634,10 @@ export class DesertCrownHyperdrive extends BaseThreeGame {
 
     // Async CC0 Palms for Oasis sections
     if (palmPositions.length > 0) {
-      loadCachedGLTF('nature/tree_palm.glb').then((palmProto) => {
-        if (!palmProto || !this.ctx3d || this.ended) return;
+      loadCachedGLTF('nature/tree_palm.glb').then((gltf) => {
+        if (!this.ctx3d || this.ended) return;
         for (const p of palmPositions.slice(0, 18)) {
-          const palm = palmProto.clone(true);
+          const palm = gltf.scene.clone(true);
           palm.scale.setScalar(2.4);
           palm.position.copy(p);
           scene.add(palm);
@@ -1075,7 +1074,6 @@ export class DesertCrownHyperdrive extends BaseThreeGame {
       const tw = this._v2.copy(ts.pos).addScaledVector(ts.right, tr.lat);
       tr.container.position.copy(tw);
       tr.container.lookAt(this._v3.copy(tw).add(ts.tangent));
-      if (tr.rig) animateVehicleRig(tr.rig, { wheelSpin: tr.wheelSpin });
 
       const ds = tr.s - this.s;
       const dLat = Math.abs(tr.lat - this.lat);
