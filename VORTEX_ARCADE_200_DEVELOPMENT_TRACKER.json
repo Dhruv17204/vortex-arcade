@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-08T06:18:45.194Z",
+  "updatedAt": "2026-12-08T13:09:17.660Z",
   "summary": {
     "total": 200,
     "planned": 0,
@@ -409,25 +409,39 @@
       "controlsTested": true,
       "coreGameplayTested": true,
       "browserGameplayVerified": true,
-      "factoryStatus": "Not started",
-      "approvalStatus": "Not started",
-      "assignedWorkflow": null,
-      "timeTakenSec": null,
-      "changesSummary": [],
+      "factoryStatus": "Independently approved",
+      "approvalStatus": "Approved",
+      "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+      "timeTakenSec": 804.6,
+      "changesSummary": [
+        "Upgraded 30-stage progression in src/games-v2/rac-007.js: level-varied terrain/ramps, narrowing log bridges (6.4m -> 5.5m -> 4.6m) with trestle pilings, escalating Boss Quarry Duel HP (100-300) with armor fracture FX at 66%/33% and stage 15+ shockwaves, and BaseThreeGame profile/garage stat hooks.",
+        "Added anti-softlock Crush Zones and safe-spawn filtering (avoiding mud pits, chasms, and ramps) with dynamic junk-car airdrop respawns, hull repair pickups (+25% hull), 3-2-1 countdown, directional Sprint Gates with Y-axis checks and glowing Finish Arch, and true Elimination Heat rival elimination + 5s last-place warning.",
+        "Implemented true 2D velocity vector (vx, vz) slip-angle drift physics tuned by TORQUE_MODES.driftSlip, near-miss boost recharge (+12%) & slipstream drafting, mid-air auto-level damping, and smarter AI rivals (hazard avoidance, mud/ramp/gate/player interactions, mode-aware ranking).",
+        "Enhanced visuals & mobile/HUD parity: sculpted monster truck rig (flared fenders, V8 supercharger, A-pillars, wishbones, tie-rod, night headlight cones, dual-stage cyan/amber flames), deformable crush wrecks + scorch decals, surface-tinted skidmarks, animated crusher drum, night floodlights, magma lava glow, zero-alloc camera with full cockpit pitch/roll, KeyT binding, setPointerCapture on touch buttons, >=40px mobile Pause/Retry buttons, compact off-screen target arrow, and cockpit mud vignette."
+      ],
       "knownLimitations": [],
       "commitRef": null,
       "verificationCategories": {
-        "build": false,
-        "launchClose": false,
-        "coreGameplay": false,
-        "controls": false,
-        "objectivesLevels": false,
-        "visualQuality": false,
-        "noErrorsOrMissingAssets": false,
-        "desktopAndMobile": false,
-        "performance": false,
-        "regression": false,
-        "independentReview": false
+        "build": true,
+        "launchClose": true,
+        "coreGameplay": true,
+        "controls": true,
+        "objectivesLevels": true,
+        "visualQuality": true,
+        "noErrorsOrMissingAssets": true,
+        "desktopAndMobile": true,
+        "performance": true,
+        "regression": true,
+        "independentReview": true
+      },
+      "perfMetrics": {
+        "desktopAvgFps": 59.7,
+        "desktop1PctLow": 56.2,
+        "desktopP95Ms": 17,
+        "desktopHeapDeltaMB": 11.85,
+        "mobileAvgFps": 59.9,
+        "mobile1PctLow": 57.5,
+        "mobileP95Ms": 16.8
       }
     },
     {
@@ -11330,16 +11344,16 @@
   ],
   "factorySummary": {
     "total": 200,
-    "updatedAt": "2026-12-08T06:18:45.198Z",
+    "updatedAt": "2026-12-08T13:09:17.663Z",
     "byStatus": {
-      "Not started": 192,
+      "Not started": 191,
       "In progress": 0,
       "Implemented": 0,
       "Build verified": 0,
       "Gameplay verified": 0,
       "Mobile verified": 0,
       "Performance verified": 0,
-      "Independently approved": 8
+      "Independently approved": 9
     }
   }
 }
