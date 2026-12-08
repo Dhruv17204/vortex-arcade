@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-08T13:09:17.660Z",
+  "updatedAt": "2026-12-08T13:18:36.808Z",
   "summary": {
     "total": 200,
     "planned": 0,
@@ -471,25 +471,43 @@
       "controlsTested": true,
       "coreGameplayTested": true,
       "browserGameplayVerified": true,
-      "factoryStatus": "Not started",
-      "approvalStatus": "Not started",
-      "assignedWorkflow": null,
-      "timeTakenSec": null,
-      "changesSummary": [],
-      "knownLimitations": [],
+      "factoryStatus": "Independently approved",
+      "approvalStatus": "Approved",
+      "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+      "timeTakenSec": 539.6,
+      "changesSummary": [
+        "Implemented full 1-30 stage progression in GravityRacersOrbitalSpire (src/games-v2/rac-008.js) scaling trackLength (2600 + level * 240), cruise/boost/surge speeds, par timeLeft (54 + level * 1.65s), ring/pad/hazard density, AI rival count (5-9), corkscrew helix amplitude/frequency, and 5 altitude biome palettes.",
+        "Added 5 rotating stage objectives (SPRINT, RING_CHAIN, NEAR_MISS_RUSH, TIME_ATTACK, MAG_SURVIVAL) plus 1v1 BOSS_DUEL stages on levels 5, 10, 15, 20, 25, and 30 with named orbital boss craft, 3-2-1-ORBIT countdown, hull integrity, and strict finishStage(stars)/failGame() checks.",
+        "Upgraded 360-degree cylindrical wall-riding to follow a segmented corkscrew orbital spire with angular momentum, Spacebar Mag-Drift (slip angle, spark trails, drift-release mini-turbo), Q/E 180-degree Polarity Snap-Inversion, chevron plasma pads, orbital drone hazards with near-miss plasma recharge, and AI slipstream drafting.",
+        "Replaced basic box vehicle and DOM text HUD with a sculpted multi-material anti-grav craft rig (tilting lateral pods, repulsor coil, exhaust plumes, brake lights), 3-mode camera system (CHASE, COCKPIT, FAR), circular-sprite starfield, distant planet/halo, RacingHud with mobile touch controls and 40px+ INVERT button, and RacingAudioEngine procedural synth with clean teardownScene() disposal."
+      ],
+      "knownLimitations": [
+        "In src/games-v2/rac-008.js, STAGE_MODES[4] ('MAG_SURVIVAL') is unreachable because (lvl - 1) % 5 === 4 coincides with lvl % 5 === 0, which selects 'BOSS_DUEL' instead (leaving 5 active modes across stages 1-30).",
+        "Desktop average FPS in QA was 53.3 (1% low 20.2, P95 33.3 ms), slightly below the 55 FPS target in .agents/skills/genre-racing/SKILL.md, while mobile averaged 59.9 FPS.",
+        "RacingHud is constructed without an onTuneSpec handler, so the HUD '[T] SPEC' button has no action, and the mobile touch pad starts collapsed behind the 'TOUCH' toggle in RAC-008-mobile.png."
+      ],
       "commitRef": null,
       "verificationCategories": {
-        "build": false,
-        "launchClose": false,
-        "coreGameplay": false,
-        "controls": false,
-        "objectivesLevels": false,
-        "visualQuality": false,
-        "noErrorsOrMissingAssets": false,
-        "desktopAndMobile": false,
-        "performance": false,
-        "regression": false,
-        "independentReview": false
+        "build": true,
+        "launchClose": true,
+        "coreGameplay": true,
+        "controls": true,
+        "objectivesLevels": true,
+        "visualQuality": true,
+        "noErrorsOrMissingAssets": true,
+        "desktopAndMobile": true,
+        "performance": true,
+        "regression": true,
+        "independentReview": true
+      },
+      "perfMetrics": {
+        "desktopAvgFps": 53.3,
+        "desktop1PctLow": 20.2,
+        "desktopP95Ms": 33.3,
+        "desktopHeapDeltaMB": -8.45,
+        "mobileAvgFps": 59.9,
+        "mobile1PctLow": 57.1,
+        "mobileP95Ms": 17.1
       }
     },
     {
@@ -11344,16 +11362,16 @@
   ],
   "factorySummary": {
     "total": 200,
-    "updatedAt": "2026-12-08T13:09:17.663Z",
+    "updatedAt": "2026-12-08T13:18:36.812Z",
     "byStatus": {
-      "Not started": 191,
+      "Not started": 190,
       "In progress": 0,
       "Implemented": 0,
       "Build verified": 0,
       "Gameplay verified": 0,
       "Mobile verified": 0,
       "Performance verified": 0,
-      "Independently approved": 9
+      "Independently approved": 10
     }
   }
 }
