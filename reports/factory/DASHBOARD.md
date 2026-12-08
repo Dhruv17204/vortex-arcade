@@ -1,19 +1,19 @@
 # Vortex Arcade 2.0 — Automated Game Development Factory Dashboard
 
-Updated: 2026-12-08T19:41:16.774Z
+Updated: 2026-12-08T20:04:54.153Z
 
 ## Pipeline Status Summary (200 Games)
 
 | Status | Count |
 | :--- | :---: |
-| Not started | 181 |
+| Not started | 180 |
 | In progress | 0 |
 | Implemented | 0 |
 | Build verified | 0 |
 | Gameplay verified | 0 |
 | Mobile verified | 0 |
 | Performance verified | 0 |
-| Independently approved | 19 |
+| Independently approved | 20 |
 
 ## All 200 Games
 
@@ -36,7 +36,7 @@ Updated: 2026-12-08T19:41:16.774Z
 | RAC-015 | Traffic Escape: Gridlock | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 458.1 | 59 / 60 | — | Approved |
 | RAC-016 | Stunt Flip Garage | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 574.4 | 58.4 / 60 | — | Approved |
 | RAC-017 | Pocket Kart Clash | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 1265 | 59.2 / 59.9 | — | Approved |
-| RAC-018 | Hill Climb Heroes | Racing & Driving | Not started | — | — | 60.6 / — | — | Not started |
+| RAC-018 | Hill Climb Heroes | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 1412.4 | 59.8 / 59.9 | — | Approved |
 | RAC-019 | Parking Perfection | Racing & Driving | Not started | — | — | 60.5 / — | — | Not started |
 | RAC-020 | Nitro Dash: Midnight | Racing & Driving | Not started | — | — | 59.8 / — | — | Not started |
 | ADV-001 | Sands of Solara | Action & Adventure | Not started | — | — | 60.8 / — | — | Not started |

@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-08T19:41:16.771Z",
+  "updatedAt": "2026-12-08T20:04:54.150Z",
   "summary": {
     "total": 200,
     "planned": 0,
@@ -1111,25 +1111,42 @@
       "controlsTested": true,
       "coreGameplayTested": true,
       "browserGameplayVerified": true,
-      "factoryStatus": "Not started",
-      "approvalStatus": "Not started",
-      "assignedWorkflow": null,
-      "timeTakenSec": null,
-      "changesSummary": [],
-      "knownLimitations": [],
+      "factoryStatus": "Independently approved",
+      "approvalStatus": "Approved",
+      "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+      "timeTakenSec": 1412.4,
+      "changesSummary": [
+        "Fixed on-canvas brake touch button mapping in src/games-v2/rac-018.js by changing touchAct.brake to touchAct.brk to match _computeTouchButtons() and _pollTouchButtons().",
+        "Fixed inverted suspension damper sign in _updatePlayer() in src/games-v2/rac-018.js (- vRearY * kDamp and - vFrontY * kDamp changed to + vRearY * kDamp and + vFrontY * kDamp), eliminating instant rollover crashes on spawn across stages.",
+        "Rebuilt dist/ with npm run build and verified with node scripts/factory/qa_runner.mjs RAC-018: passed=true, launchCheck.launched=true, levelChecks (1, 5, 15) all ended=false, desktop avgFps=59, mobile avgFps=60, mobileLayoutOk=true, closedCleanly=true, errors=[], failedAssets=[]."
+      ],
+      "knownLimitations": [
+        "In _getStageSpec() (src/games-v2/rac-018.js lines 176-180), OBJECTIVES has 5 entries while isBoss = level % 5 === 0 overrides every 5th stage with 'Boss Duel', making OBJECTIVES[4] ('Canyon Run') unreachable across stages 1-30 (canyon gaps/ramps still appear via biome on stages 16-20 and 26-30, and the other 5 stage types are all reachable).",
+        "In setupWorld() (line 293), the fuel can gap fallback safeX = wx + 130 can still land inside wide canyon gaps (gapW up to 175 px on late canyon stages).",
+        "Clicking on the canvas with a mouse triggers input.pointer.down in _pollTouchButtons() and sets _touchVisible = true; _prevTouchRestart and spec.densityMul are unused."
+      ],
       "commitRef": null,
       "verificationCategories": {
-        "build": false,
-        "launchClose": false,
-        "coreGameplay": false,
-        "controls": false,
-        "objectivesLevels": false,
-        "visualQuality": false,
-        "noErrorsOrMissingAssets": false,
-        "desktopAndMobile": false,
-        "performance": false,
-        "regression": false,
-        "independentReview": false
+        "build": true,
+        "launchClose": true,
+        "coreGameplay": true,
+        "controls": true,
+        "objectivesLevels": true,
+        "visualQuality": true,
+        "noErrorsOrMissingAssets": true,
+        "desktopAndMobile": true,
+        "performance": true,
+        "regression": true,
+        "independentReview": true
+      },
+      "perfMetrics": {
+        "desktopAvgFps": 59.8,
+        "desktop1PctLow": 57.1,
+        "desktopP95Ms": 17,
+        "desktopHeapDeltaMB": -1.63,
+        "mobileAvgFps": 59.9,
+        "mobile1PctLow": 54.9,
+        "mobileP95Ms": 17.1
       }
     },
     {
@@ -11504,16 +11521,16 @@
   ],
   "factorySummary": {
     "total": 200,
-    "updatedAt": "2026-12-08T19:41:16.774Z",
+    "updatedAt": "2026-12-08T20:04:54.153Z",
     "byStatus": {
-      "Not started": 181,
+      "Not started": 180,
       "In progress": 0,
       "Implemented": 0,
       "Build verified": 0,
       "Gameplay verified": 0,
       "Mobile verified": 0,
       "Performance verified": 0,
-      "Independently approved": 19
+      "Independently approved": 20
     }
   }
 }
