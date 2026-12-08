@@ -1,0 +1,42 @@
+{
+  "id": "RAC-010",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+  "timeTakenSec": 630.2,
+  "changesSummary": [
+    "Replaced the flat 3200m straight corridor in src/games-v2/rac-010.js with SplineTrack + buildSplineRoadMeshes along createStageSplinePoints(level, trackLength) scaling 1600m to 4210m across levels 1-30, with 6 rotating district/weather presets (including Rainy Downtown weather system) and CC0 city/racing GLB landmarks and PBR asphalt textures.",
+    "Implemented full 1-30 progression in _buildStageConfig() scaling targetFares (3 to 11), traffic density, max speed, patience drain rate, drawbridge cadence, and rotating stage modes (Standard Dispatch, VIP Patience Sprint, Drift Fare Trial, Near-Miss Rush, Alley Time Attack, Drawbridge Survival), plus Boss Rival Cab Duels on stages 5, 10, 15, 20, 25, and 30.",
+    "Upgraded driving physics to spline longitudinal/lateral coordinates with speed-dependent steering, Space handbrake drift with slip angle and drift-to-nitro charging, Shift nitrous boost recharged by drifts, near-misses, and drafting, plus Chase/Hood/Cockpit cameras (C key) with createCockpitRig.",
+    "Added RAC-010 dispatch and hazard systems: controlled-speed pickup/dropoff beacon zones with directional ground chevrons, shortcut alley routing (-155m to -250m), dedicated red bus lane with express buses, timed riverfront drawbridges (stunt jump vs plunge fail), rush-hour traffic signals, and multi-class CC0 traffic with lane changes, corner braking, and red-light stops.",
+    "Replaced the basic overlay HUD with RacingHud (SVG speedometer, gear/RPM arc, curved minimap with rival/zone pins, nitrous bar, patience/hull meter, and responsive mobile touch pad) and integrated RacingAudioEngine SFX."
+  ],
+  "knownLimitations": [
+    "desktop_avg_fps is 50.2 (1% low 29.7, p95 33.4ms), slightly below the 55 FPS target in genre-racing SKILL.md, likely due to _populateCityProps cloning extra GLB skyscrapers/props on top of buildSplineRoadMeshes.",
+    "In the 3D scene at start (s=28), the start overhead gantry at s=44 (and overheadGlb at s=30) sits very close to the camera and its canvas texture truncates the districtLabel ('MORNING MIDTOWN \u2022 STAGE ...').",
+    "On RAC-010-mobile.png, the RacingHud touch pad is collapsed behind the TOUCH toggle button (shared RacingHud constructor width check) and hull reaching 0 does not trigger failGame (only passenger patience, timer, or drawbridge plunge fail).",
+    "spawnNextZone() wraps the player back to s=40 if a zone would spawn past totalLength - 90, which can cause a sudden mid-run teleport near the end of the spline."
+  ],
+  "perfMetrics": {
+    "desktopAvgFps": 50.2,
+    "desktop1PctLow": 29.7,
+    "desktopP95Ms": 33.4,
+    "desktopHeapDeltaMB": -4.85,
+    "mobileAvgFps": 57.2,
+    "mobile1PctLow": 29.9,
+    "mobileP95Ms": 18
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}

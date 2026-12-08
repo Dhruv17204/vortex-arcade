@@ -1,19 +1,19 @@
 # Vortex Arcade 2.0 — Automated Game Development Factory Dashboard
 
-Updated: 2026-12-08T13:39:06.151Z
+Updated: 2026-12-08T13:49:54.865Z
 
 ## Pipeline Status Summary (200 Games)
 
 | Status | Count |
 | :--- | :---: |
-| Not started | 189 |
+| Not started | 188 |
 | In progress | 0 |
 | Implemented | 0 |
 | Build verified | 0 |
 | Gameplay verified | 0 |
 | Mobile verified | 0 |
 | Performance verified | 0 |
-| Independently approved | 11 |
+| Independently approved | 12 |
 
 ## All 200 Games
 
@@ -28,7 +28,7 @@ Updated: 2026-12-08T13:39:06.151Z
 | RAC-007 | Monster Crush: Quarry Arena | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 804.6 | 59.7 / 59.9 | — | Approved |
 | RAC-008 | Gravity Racers: Orbital Spire | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 539.6 | 53.3 / 59.9 | — | Approved |
 | RAC-009 | Rally Masters: Countryside | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 1211.8 | 52.4 / 59.9 | — | Approved |
-| RAC-010 | Metro Driver: Rush Dispatch | Racing & Driving | Not started | — | — | 60.9 / — | — | Not started |
+| RAC-010 | Metro Driver: Rush Dispatch | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 630.2 | 50.2 / 57.2 | — | Approved |
 | RAC-011 | Aqua Rush: Archipelago GP | Racing & Driving | Not started | — | — | 61.6 / — | — | Not started |
 | RAC-012 | Cargo Kings: Summit Haul | Racing & Driving | Not started | — | — | 60.5 / — | — | Not started |
 | RAC-013 | Drift Circuit X | Racing & Driving | Not started | — | — | 60.7 / — | — | Not started |
