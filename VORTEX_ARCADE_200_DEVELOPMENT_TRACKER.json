@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-08T19:16:28.927Z",
+  "updatedAt": "2026-12-08T19:41:16.771Z",
   "summary": {
     "total": 200,
     "planned": 0,
@@ -1049,25 +1049,39 @@
       "controlsTested": true,
       "coreGameplayTested": true,
       "browserGameplayVerified": true,
-      "factoryStatus": "Not started",
-      "approvalStatus": "Not started",
-      "assignedWorkflow": null,
-      "timeTakenSec": null,
-      "changesSummary": [],
+      "factoryStatus": "Independently approved",
+      "approvalStatus": "Approved",
+      "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+      "timeTakenSec": 1265,
+      "changesSummary": [
+        "Replaced fixed ellipse movement in src/games-v2/rac-017.js with a 240-waypoint closed-loop Catmull-Rom track across 6 tabletop circuits, 30-stage progression, and Boss Duels on stages 5, 10, 15, 20, 25, and 30.",
+        "Fixed bridge-exit layer pinning in _nearestTrackPoint() so karts transition cleanly off the Grand Desk Trophy overpass (Levels 6, 12, 18, 24, 30).",
+        "Fixed _buildStageConfig() objective cycling (nonBossIdx) so all 5 objectives (Sprint, Drift Trial, Draft Rush, Time Attack, Survival) are reachable across stages 1-30.",
+        "Moved on-canvas CAM touch button to avoid HUD overlap, wired this.touchControls alongside keyboard/pointer inputs, and verified with Vite build + qa_runner.mjs (59.2 FPS Desktop / 59.9 FPS Mobile, 0 errors, 0 failed assets)."
+      ],
       "knownLimitations": [],
       "commitRef": null,
       "verificationCategories": {
-        "build": false,
-        "launchClose": false,
-        "coreGameplay": false,
-        "controls": false,
-        "objectivesLevels": false,
-        "visualQuality": false,
-        "noErrorsOrMissingAssets": false,
-        "desktopAndMobile": false,
-        "performance": false,
-        "regression": false,
-        "independentReview": false
+        "build": true,
+        "launchClose": true,
+        "coreGameplay": true,
+        "controls": true,
+        "objectivesLevels": true,
+        "visualQuality": true,
+        "noErrorsOrMissingAssets": true,
+        "desktopAndMobile": true,
+        "performance": true,
+        "regression": true,
+        "independentReview": true
+      },
+      "perfMetrics": {
+        "desktopAvgFps": 59.2,
+        "desktop1PctLow": 30.5,
+        "desktopP95Ms": 17.3,
+        "desktopHeapDeltaMB": 0.36,
+        "mobileAvgFps": 59.9,
+        "mobile1PctLow": 55.9,
+        "mobileP95Ms": 17.1
       }
     },
     {
@@ -11490,16 +11504,16 @@
   ],
   "factorySummary": {
     "total": 200,
-    "updatedAt": "2026-12-08T19:16:28.929Z",
+    "updatedAt": "2026-12-08T19:41:16.774Z",
     "byStatus": {
-      "Not started": 182,
+      "Not started": 181,
       "In progress": 0,
       "Implemented": 0,
       "Build verified": 0,
       "Gameplay verified": 0,
       "Mobile verified": 0,
       "Performance verified": 0,
-      "Independently approved": 18
+      "Independently approved": 19
     }
   }
 }

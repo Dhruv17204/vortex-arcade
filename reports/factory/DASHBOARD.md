@@ -1,19 +1,19 @@
 # Vortex Arcade 2.0 — Automated Game Development Factory Dashboard
 
-Updated: 2026-12-08T19:16:28.929Z
+Updated: 2026-12-08T19:41:16.774Z
 
 ## Pipeline Status Summary (200 Games)
 
 | Status | Count |
 | :--- | :---: |
-| Not started | 182 |
+| Not started | 181 |
 | In progress | 0 |
 | Implemented | 0 |
 | Build verified | 0 |
 | Gameplay verified | 0 |
 | Mobile verified | 0 |
 | Performance verified | 0 |
-| Independently approved | 18 |
+| Independently approved | 19 |
 
 ## All 200 Games
 
@@ -35,7 +35,7 @@ Updated: 2026-12-08T19:16:28.929Z
 | RAC-014 | Turbo Sprint: Drag Strip | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 510.7 | 57.9 / 60 | — | Approved |
 | RAC-015 | Traffic Escape: Gridlock | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 458.1 | 59 / 60 | — | Approved |
 | RAC-016 | Stunt Flip Garage | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 574.4 | 58.4 / 60 | — | Approved |
-| RAC-017 | Pocket Kart Clash | Racing & Driving | Not started | — | — | 60.6 / — | — | Not started |
+| RAC-017 | Pocket Kart Clash | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 1265 | 59.2 / 59.9 | — | Approved |
 | RAC-018 | Hill Climb Heroes | Racing & Driving | Not started | — | — | 60.6 / — | — | Not started |
 | RAC-019 | Parking Perfection | Racing & Driving | Not started | — | — | 60.5 / — | — | Not started |
 | RAC-020 | Nitro Dash: Midnight | Racing & Driving | Not started | — | — | 59.8 / — | — | Not started |
