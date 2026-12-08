@@ -1,0 +1,37 @@
+{
+  "id": "RAC-014",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+  "timeTakenSec": 510.7,
+  "changesSummary": [
+    "Implemented 30-stage progression in src/games-v2/rac-014.js across 6 drag brackets (Street Stock through Top Fuel Finals), rotating stage modes (Heads-Up Sprint, Time Attack Dial-In, Perfect-Shift Trial, Nitrous Rush), and Boss Duels on stages 5, 10, 15, 20, 25, and 30 with level-scaled target ETs, green shift windows, strip distances (402m/600m/804m), and 6-gear AI rivals.",
+    "Added a 5-bulb NHRA Christmas-tree staging loop (PRE_STAGE -> TREE_COUNTDOWN -> GREEN -> RACING) with line-lock RPM staging, red-light foul detection (failGame), reaction time measurement, and 4800-6200 RPM holeshot traction bonuses.",
+    "Upgraded 6-speed gearbox, torque curve, short-shift bogging, rev-limiter overheat/blowout, wheelspin on gear-1 nitrous, mid-strip slipstream boost zones, and +18% nitrous recharge on green-zone perfect shifts.",
+    "Replaced static track rendering with a smooth side-scrolling camera (C-key Broadcast/Chase toggle), 6 bracket biomes with parallax hills and distance boards, bracket-evolving 2D dragster silhouettes with spinning wheels, launch pitch, nitrous flames, deceleration parachute, Christmas tree, finish gantry, arc tachometer, and responsive on-canvas + portal touchControls buttons.",
+    "Verified with Vite production build (npm run build) and Node functional test script covering level scaling, red-light foul, holeshot/shift/finishStage, and engine blowout."
+  ],
+  "knownLimitations": [],
+  "perfMetrics": {
+    "desktopAvgFps": 57.9,
+    "desktop1PctLow": 55.6,
+    "desktopP95Ms": 17,
+    "desktopHeapDeltaMB": -2.22,
+    "mobileAvgFps": 60,
+    "mobile1PctLow": 57.1,
+    "mobileP95Ms": 17
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}

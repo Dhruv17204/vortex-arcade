@@ -1,19 +1,19 @@
 # Vortex Arcade 2.0 — Automated Game Development Factory Dashboard
 
-Updated: 2026-12-08T18:49:55.847Z
+Updated: 2026-12-08T18:58:43.255Z
 
 ## Pipeline Status Summary (200 Games)
 
 | Status | Count |
 | :--- | :---: |
-| Not started | 185 |
+| Not started | 184 |
 | In progress | 0 |
 | Implemented | 0 |
 | Build verified | 0 |
 | Gameplay verified | 0 |
 | Mobile verified | 0 |
 | Performance verified | 0 |
-| Independently approved | 15 |
+| Independently approved | 16 |
 
 ## All 200 Games
 
@@ -32,7 +32,7 @@ Updated: 2026-12-08T18:49:55.847Z
 | RAC-011 | Aqua Rush: Archipelago GP | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 709.1 | 57.6 / 60 | — | Approved |
 | RAC-012 | Cargo Kings: Summit Haul | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 676.3 | 57.8 / 60 | — | Approved |
 | RAC-013 | Drift Circuit X | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 527.1 | 59.5 / 60 | — | Approved |
-| RAC-014 | Turbo Sprint: Drag Strip | Racing & Driving | Not started | — | — | 60.5 / — | — | Not started |
+| RAC-014 | Turbo Sprint: Drag Strip | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 510.7 | 57.9 / 60 | — | Approved |
 | RAC-015 | Traffic Escape: Gridlock | Racing & Driving | Not started | — | — | 60.5 / — | — | Not started |
 | RAC-016 | Stunt Flip Garage | Racing & Driving | Not started | — | — | 60.4 / — | — | Not started |
 | RAC-017 | Pocket Kart Clash | Racing & Driving | Not started | — | — | 60.6 / — | — | Not started |
