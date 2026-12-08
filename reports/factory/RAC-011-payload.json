@@ -1,0 +1,38 @@
+{
+  "id": "RAC-011",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+  "timeTakenSec": 709.1,
+  "changesSummary": [
+    "Implemented 30-stage progression in src/games-v2/rac-011.js across 6 5-stage archipelago/canyon biomes (Coral Lagoon, Emerald Atoll, Sunset Canyon Rapids, Monsoon Squall, Bioluminescent Reef, Volcanic Caldera GP) with curved SplineTrack courses (2200 + level * 220), scaled timers, rotating stage objectives (Sprint Race, Buoy-Slalom Trial, Wake-Jump & Near-Miss, Time Attack, Canyon Rapids Survival), and 1v1 Boss Hydroplane Duels on every 5th stage.",
+    "Replaced flat-plane movement with spline-based hydroplane physics, dynamic ocean swell vertex animation, rival wake-drafting and crest jumping (Space) with clean re-entry speed bursts, Hydro-Nitrous boost (Shift) decoupled from throttle clamping, and directional port/starboard slalom buoy gates that refill boost or reset slalomChain on miss.",
+    "Added 3-4 competitive AI rivals (or Boss Kraken on Boss stages) and level-scaled marine hazards (fishing trawlers, patrol catamarans, driftwood, coral reefs) with hull integrity, near-miss rewards, sculpted multi-part hydroplane meshes, Finish-Line Arch Gate, 3 camera modes (Chase, Low-Wake, Cockpit), RacingAudioEngine, and RacingHud with minimap and mobile touch controls (GAS, BRK, LEFT, RIGHT, DRIFT, NITRO)."
+  ],
+  "knownLimitations": [
+    "In Coral Lagoon (stages 1-5), the bright sky/fog reflection on the metallic water material makes the water surface appear pale against the horizon, though buoys, shore markers, hazards, islands, and hydroplanes remain visible.",
+    "On the mobile screenshot, the on-screen touch pad is collapsed behind the TOUCH toggle button rather than expanded by default, while the compact HUD cards render without clipping or overlap."
+  ],
+  "perfMetrics": {
+    "desktopAvgFps": 57.6,
+    "desktop1PctLow": 29.9,
+    "desktopP95Ms": 17.3,
+    "desktopHeapDeltaMB": 9.71,
+    "mobileAvgFps": 60,
+    "mobile1PctLow": 57.5,
+    "mobileP95Ms": 17
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}
