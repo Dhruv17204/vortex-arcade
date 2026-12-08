@@ -1,0 +1,37 @@
+{
+  "id": "RAC-013",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+  "timeTakenSec": 527.1,
+  "changesSummary": [
+    "Implemented 30-stage progression in src/games-v2/rac-013.js with 4 track layouts (Floodlit Oval, Figure-8 Crossover, Wet/Dry Gymkhana, Pro Drift Arena), rotating stage modes (Drift Trial, Clipping Rush, Apex Near-Miss, Endurance Run), and Boss Drift Duels on stages 5, 10, 15, 20, 25, and 30.",
+    "Implemented true 2D slip-angle drift physics separating car heading from velocity vector, single-tap Spacebar snap-drift initiation, wet low-grip patches, off-track grass slowdown, tire barrier bounce/endurance penalties, knockable apex cones with near-miss skim bonuses, and Nitrous Boost (Shift / NITRO).",
+    "Added anti-cheese clipping-zone cooldowns with directional next-zone indicators, AI tandem rivals/bosses with rubber-banding and tandem proximity multipliers, and 1-3 star finishStage / failGame evaluation.",
+    "Upgraded visuals with a pre-rendered floodlit proving-ground track, dual rear-tire continuous skidmark ribbons, combo-scaled smoke plumes, detailed drift coupe with steerable front wheels, headlights, brake lights, nitrous flames, CHASE/OVERVIEW camera toggle (C), telemetry HUD, and mobile touchControls + on-canvas CAM/NITRO buttons.",
+    "Verified with npm run build (Vite production build succeeded) and Node.js smoke tests across levels 1, 5, 6, 13, 15, 21, and 30."
+  ],
+  "knownLimitations": [],
+  "perfMetrics": {
+    "desktopAvgFps": 59.5,
+    "desktop1PctLow": 54.9,
+    "desktopP95Ms": 17.2,
+    "desktopHeapDeltaMB": -0.3,
+    "mobileAvgFps": 60,
+    "mobile1PctLow": 57.8,
+    "mobileP95Ms": 16.8
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}
