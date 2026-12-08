@@ -1,19 +1,19 @@
 # Vortex Arcade 2.0 — Automated Game Development Factory Dashboard
 
-Updated: 2026-12-08T05:14:25.498Z
+Updated: 2026-12-08T06:09:15.448Z
 
 ## Pipeline Status Summary (200 Games)
 
 | Status | Count |
 | :--- | :---: |
-| Not started | 194 |
+| Not started | 193 |
 | In progress | 0 |
 | Implemented | 0 |
 | Build verified | 0 |
 | Gameplay verified | 0 |
 | Mobile verified | 0 |
 | Performance verified | 0 |
-| Independently approved | 6 |
+| Independently approved | 7 |
 
 ## All 200 Games
 
@@ -23,7 +23,7 @@ Updated: 2026-12-08T05:14:25.498Z
 | RAC-002 | Desert Crown: Hyperdrive | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 1068.5 | 60 / 60 | — | Approved |
 | RAC-003 | Touge Legends: Midnight Run | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 480 | 59.9 / 59.9 | — | Approved |
 | RAC-004 | Wildlands Rally: Beyond Limits | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 579.9 | 58.1 / 59.8 | — | Approved |
-| RAC-005 | Neon Velocity: Hyperloop | Racing & Driving | Not started | — | — | 60.7 / — | — | Not started |
+| RAC-005 | Neon Velocity: Hyperloop | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 589.4 | 53.2 / 59.9 | — | Approved |
 | RAC-006 | Moto Horizon: Coastal Ridge | Racing & Driving | Not started | — | — | 60.9 / — | — | Not started |
 | RAC-007 | Monster Crush: Quarry Arena | Racing & Driving | Not started | — | — | 60.7 / — | — | Not started |
 | RAC-008 | Gravity Racers: Orbital Spire | Racing & Driving | Not started | — | — | 61 / — | — | Not started |

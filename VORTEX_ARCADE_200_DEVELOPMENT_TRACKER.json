@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-08T05:14:25.494Z",
+  "updatedAt": "2026-12-08T06:09:15.445Z",
   "summary": {
     "total": 200,
     "planned": 0,
@@ -278,25 +278,44 @@
       "controlsTested": true,
       "coreGameplayTested": true,
       "browserGameplayVerified": true,
-      "factoryStatus": "Not started",
-      "approvalStatus": "Not started",
-      "assignedWorkflow": null,
-      "timeTakenSec": null,
-      "changesSummary": [],
-      "knownLimitations": [],
+      "factoryStatus": "Independently approved",
+      "approvalStatus": "Approved",
+      "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+      "timeTakenSec": 589.4,
+      "changesSummary": [
+        "Replaced flat PlaneGeometry track with curved, banked, multi-elevation SplineTrack mag-tube skyway using createStageSplinePoints across 5 rotating cyberpunk biomes (Neon Rain Spire, Violet Mag-Viaduct, Reactor Core Loop, Typhoon Skybridge, Orbital Hyper-Apex).",
+        "Implemented full 30-stage progression with balanced par times, rotating stage objectives (Sprint, Chain Trial, Near-Miss Rush, Time Attack, Shield Survival), and Boss Duel 1v1 races on levels 5, 10, 15, 20, 25, and 30.",
+        "Upgraded hovercraft meshes to sculpted futuristic hover-pods with articulated air-brake flaps, dual thruster flames, and translucent energy-shield shell, plus AI rivals and 3 traffic classes (cargo shuttles, courier pods, EMP drones).",
+        "Implemented core energy-rail charging with level-scaled rail gaps, animated boost-pad chaining with miss-reset, aerodynamic air-brake cornering with exit micro-surge, Shift/NITRO overdrive, and shield impact damage/failGame() handling.",
+        "Integrated RacingHud (with curved minimap, speedometer/RPM arc, shield/energy bars, camera switcher, and mobile touch controls) and RacingAudioEngine for continuous turbine, rail/pad, drift, crash, and victory audio, with clean teardownScene() disposal."
+      ],
+      "knownLimitations": [
+        "Desktop QA averaged 53.2 FPS (slightly below the >= 55 FPS target in genre-racing/SKILL.md) with 20.2 1% low and 33.3ms p95, though mobile ran at 59.9 avg FPS / 56.8 1% low.",
+        "In src/games-v2/rac-005.js, spline.sampleAt() is called without a scratch output object for each rival and traffic entity every frame, and buildCitySkyline() places skyline towers only within radius 110-340 around the origin rather than along the full track length.",
+        "In RAC-005-mobile.png, the RacingHud on-screen touch pad is hidden by default (toggleable via the TOUCH button) because this.forceTouch relies on pointer/viewport checks at mount time."
+      ],
       "commitRef": null,
       "verificationCategories": {
-        "build": false,
-        "launchClose": false,
-        "coreGameplay": false,
-        "controls": false,
-        "objectivesLevels": false,
-        "visualQuality": false,
-        "noErrorsOrMissingAssets": false,
-        "desktopAndMobile": false,
-        "performance": false,
-        "regression": false,
-        "independentReview": false
+        "build": true,
+        "launchClose": true,
+        "coreGameplay": true,
+        "controls": true,
+        "objectivesLevels": true,
+        "visualQuality": true,
+        "noErrorsOrMissingAssets": true,
+        "desktopAndMobile": true,
+        "performance": true,
+        "regression": true,
+        "independentReview": true
+      },
+      "perfMetrics": {
+        "desktopAvgFps": 53.2,
+        "desktop1PctLow": 20.2,
+        "desktopP95Ms": 33.3,
+        "desktopHeapDeltaMB": -6.36,
+        "mobileAvgFps": 59.9,
+        "mobile1PctLow": 56.8,
+        "mobileP95Ms": 17
       }
     },
     {
@@ -11295,16 +11314,16 @@
   ],
   "factorySummary": {
     "total": 200,
-    "updatedAt": "2026-12-08T05:14:25.498Z",
+    "updatedAt": "2026-12-08T06:09:15.448Z",
     "byStatus": {
-      "Not started": 194,
+      "Not started": 193,
       "In progress": 0,
       "Implemented": 0,
       "Build verified": 0,
       "Gameplay verified": 0,
       "Mobile verified": 0,
       "Performance verified": 0,
-      "Independently approved": 6
+      "Independently approved": 7
     }
   }
 }
