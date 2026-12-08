@@ -267,9 +267,9 @@ Return approved true/false via finish.""",
 mode = args.get("mode", "upgrade")
 if mode == "batch":
     game_ids = args.get("game_ids", [])
-    results = await parallel(
+    results = await pipeline(
         game_ids,
-        lambda gid: process_single_game(gid, ws_mode="share", deep_qa=False, forbid_shared=True),
+        lambda gid: process_single_game(gid, ws_mode="inherit", deep_qa=False, forbid_shared=True),
     )
     print(json.dumps(results, indent=2))
 else:

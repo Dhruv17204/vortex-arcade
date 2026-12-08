@@ -27,20 +27,66 @@ function getTargets(port) {
 }
 
 async function connectCdp(port) {
-  const targets = await getTargets(port);
-  const pageTarget = targets.find((t) => t.type === 'page' && t.url.includes('4175')) || targets.find((t) => t.type === 'page');
-  if (!pageTarget) throw new Error(`No Chrome CDP page target found on port ${port}`);
+  let ws = null;
+  let browser = null;
+  let cdpClient = null;
+  const errors = [];
+  const failedAssets = [];
 
-  const ws = new WebSocket(pageTarget.webSocketDebuggerUrl);
-  await new Promise((res, rej) => {
-    ws.addEventListener('open', res, { once: true });
-    ws.addEventListener('error', rej, { once: true });
-  });
+  try {
+    const targets = await getTargets(port);
+    const pageTarget = targets.find((t) => t.type === 'page' && t.url.includes('4175')) || targets.find((t) => t.type === 'page');
+    if (pageTarget) {
+      ws = new WebSocket(pageTarget.webSocketDebuggerUrl);
+      await new Promise((res, rej) => {
+        ws.addEventListener('open', res, { once: true });
+        ws.addEventListener('error', rej, { once: true });
+      });
+    }
+  } catch (_) {}
+
+  if (!ws) {
+    const { chromium } = await import('file:///C:/Users/dhruv/AppData/Local/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright/index.mjs');
+    browser = await chromium.launch({
+      channel: 'chrome',
+      headless: true,
+      args: ['--use-gl=angle', '--use-angle=d3d11', '--enable-webgl']
+    });
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+    const page = await ctx.newPage();
+    cdpClient = await ctx.newCDPSession(page);
+    cdpClient.on('Runtime.exceptionThrown', (params) => {
+      const ed = params?.exceptionDetails;
+      errors.push('exception: ' + (ed?.exception?.description || ed?.text || 'unknown'));
+    });
+    cdpClient.on('Log.entryAdded', (params) => {
+      if (params?.entry?.level === 'error') errors.push('console: ' + params.entry.text);
+    });
+    cdpClient.on('Network.responseReceived', (params) => {
+      const { url, status, mimeType, headers } = params.response;
+      if (url.includes('127.0.0.1:4175')) {
+        const ct = (headers?.['content-type'] || headers?.['Content-Type'] || mimeType || '').toLowerCase();
+        if (status >= 400 || (url.includes('/assets/cc0/') && ct.includes('text/html'))) {
+          failedAssets.push({ url, status, ct });
+        }
+      }
+    });
+    const send = (method, params = {}) => cdpClient.send(method, params);
+    const evalJs = async (expression) => {
+      const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+      if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text || 'eval error');
+      return r.result?.value;
+    };
+    await send('Page.enable');
+    await send('Runtime.enable');
+    await send('Log.enable');
+    await send('Network.enable');
+    await send('Network.setCacheDisabled', { cacheDisabled: true });
+    return { ws: { close: () => browser.close() }, send, evalJs, errors, failedAssets };
+  }
 
   let nextId = 1;
   const pending = new Map();
-  const errors = [];
-  const failedAssets = [];
 
   ws.addEventListener('message', (ev) => {
     const msg = JSON.parse(ev.data);
@@ -162,15 +208,20 @@ async function main() {
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: 'http://127.0.0.1:4175/' });
-  await sleep(1400);
-
-  await evalJs(`
+  await evalJs(`(async () => {
+    const tEnd = Date.now() + 8000;
+    while (Date.now() < tEnd && !document.getElementById('v2ShowAllBtn')) {
+      await new Promise((r) => setTimeout(r, 150));
+    }
     localStorage.setItem('vortex_levels_${gameId}', JSON.stringify({ highestUnlocked: 30, stars: {} }));
     document.getElementById('v2ShowAllBtn')?.click();
-  `);
-  await sleep(500);
-  await evalJs(`document.querySelector('[data-v2-id="${gameId}"]')?.click();`);
-  await sleep(1300);
+    const tCard = Date.now() + 5000;
+    while (Date.now() < tCard && !document.querySelector('[data-v2-id="${gameId}"]')) {
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    document.querySelector('[data-v2-id="${gameId}"]')?.click();
+  })()`);
+  await sleep(1600);
 
   const launchCheck = await evalJs(`(() => {
     const g = window.__vortexApp?.gameInstance;

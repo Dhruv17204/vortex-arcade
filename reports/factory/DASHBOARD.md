@@ -1,19 +1,19 @@
 # Vortex Arcade 2.0 — Automated Game Development Factory Dashboard
 
-Updated: 2026-12-07T19:25:42.291Z
+Updated: 2026-12-08T05:04:42.235Z
 
 ## Pipeline Status Summary (200 Games)
 
 | Status | Count |
 | :--- | :---: |
-| Not started | 196 |
+| Not started | 195 |
 | In progress | 0 |
 | Implemented | 0 |
 | Build verified | 0 |
 | Gameplay verified | 0 |
 | Mobile verified | 0 |
 | Performance verified | 0 |
-| Independently approved | 4 |
+| Independently approved | 5 |
 
 ## All 200 Games
 
@@ -21,7 +21,7 @@ Updated: 2026-12-07T19:25:42.291Z
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | RAC-001 | Velocity: City of Dreams | Racing & Driving | Independently approved | manual-flagship | — | 59.2 / 60 | c4cf91c | Approved (Release Readiness Audit) |
 | RAC-002 | Desert Crown: Hyperdrive | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 1068.5 | 60 / 60 | — | Approved |
-| RAC-003 | Touge Legends: Midnight Run | Racing & Driving | Not started | — | — | 60.4 / — | — | Not started |
+| RAC-003 | Touge Legends: Midnight Run | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 480 | 59.9 / 59.9 | — | Approved |
 | RAC-004 | Wildlands Rally: Beyond Limits | Racing & Driving | Not started | — | — | 60.5 / — | — | Not started |
 | RAC-005 | Neon Velocity: Hyperloop | Racing & Driving | Not started | — | — | 60.7 / — | — | Not started |
 | RAC-006 | Moto Horizon: Coastal Ridge | Racing & Driving | Not started | — | — | 60.9 / — | — | Not started |
