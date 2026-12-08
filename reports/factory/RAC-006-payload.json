@@ -1,0 +1,38 @@
+{
+  "id": "RAC-006",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+  "timeTakenSec": 548.8,
+  "changesSummary": [
+    "Upgraded MotoHorizonCoastalRidge in src/games-v2/rac-006.js with a 30-stage coastal progression table across 6 Mediterranean biomes (Port Marina, Vineyard Terraces, Limestone Tunnels, Cape Point Hairpins, Sunset Corniche, Storm Squall Finale) and 6 rotating stage objectives (Sprint, Drift Trial, Near-Miss Rush, Time Attack, Survival, and Boss Duels on every 5th stage against Lucas Moreau and regional champions).",
+    "Replaced the flat straight road with a winding, elevated Catmull-Rom SplineTrack featuring batched asphalt ribbon, FIA red-and-white apex curbs, left-side stone cliff wall, guardrails, enclosed limestone tunnels with overhead strip lights, instanced cypress trees, 3 checkpoint arches, a checkered finish gantry, animated Mediterranean sea, and storm rain weather on levels 26-30.",
+    "Implemented articulated superbike and leaning rider meshes (spinning wheels, brake discs, aerodynamic windscreen, exhaust flames, aero-tuck posture, knee-out cornering lean up to \u00b135\u00b0), counter-steer lean inertia, centrifugal curve drift, coastal crosswind gusts, rear-brake cornering drift, slipstream Nitrous recharge, and near-miss combo bonuses.",
+    "Added 1-7 competitive AI rivals (plus Boss Duel opponent on stages 5/10/15/20/25/30) and 12-34 multi-class traffic vehicles (scooters, sports cars, coastal tour vans) with lane-changing and damage/invulnerability handling.",
+    "Integrated RacingHud (speedometer, 6-speed gear/RPM arc, nitrous gauge, hull integrity, coastline progress, SVG minimap radar, and responsive mobile touch controls), RacingAudioEngine (moto synth, tire screech, rain/wind, gear shifts, checkpoints, crash), and 3 C-key camera modes (Chase, Low-Fork, Cockpit).",
+    "Verified all 30 levels/6 modes/6 biomes via Node ESM check and confirmed clean production bundling via npm run build."
+  ],
+  "knownLimitations": [],
+  "perfMetrics": {
+    "desktopAvgFps": 59.9,
+    "desktop1PctLow": 58.8,
+    "desktopP95Ms": 16.8,
+    "desktopHeapDeltaMB": -8.04,
+    "mobileAvgFps": 59.9,
+    "mobile1PctLow": 58.1,
+    "mobileP95Ms": 16.8
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}
