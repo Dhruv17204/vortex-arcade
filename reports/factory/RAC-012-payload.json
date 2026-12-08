@@ -1,0 +1,38 @@
+{
+  "id": "RAC-012",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+  "timeTakenSec": 676.3,
+  "changesSummary": [
+    "Upgraded CargoKingsSummitHaul (RAC-012) in src/games-v2/rac-012.js with full 30-stage progression across 6 alpine biomes (Logging Switchbacks, Timber Gorge Spans, Mud Quarry Ascent, Rockslide Pass, Foggy Night Ridge, Glacier Summit Convoy), scaling trackLength, uphill climb grade (6%-24%), bridge width (14m to 8.5m), curvature, hazard density, and calibrated timeLeft.",
+    "Implemented curved 3D mountain pass road & gorge cliff terrain using SplineTrack, raised timber bridges with support pilings, instanced alpine pines, glowing winch anchor pylons, mud/ice patches, falling boulders with telegraph rings, oncoming/convoy traffic, and Boss Hauler duels on stages 5, 10, 15, 20, 25, and 30.",
+    "Built an articulated 6x6 haul truck with rotating/steering wheels, functional headlights/brake lights/amber beacons, and 7 stage-specific flatbed cargo variants with spring-damped center-of-gravity tilt physics, Low-Gear Torque + Proximity Winch cable stabilization (E/Shift), Handbrake/Drift (Space), Turbo Overboost (X/N), and 3-mode camera switching (C: Chase, Cockpit, Cargo).",
+    "Integrated RacingAudioEngine ('truck' class) and RacingHud (speedometer, RPM, nitrous, minimap, touch pad) plus a custom Cargo Inclinometer & 48px+ LOW/WINCH touch button, while preserving BaseThreeGame lifecycle and portal touchControls compatibility."
+  ],
+  "knownLimitations": [
+    "On desktop RacingHud, the Nitrous card footnote displays '[SHIFT] Boost' from shared RacingHud markup while rac-012.js binds Shift to low-gear/winch toggle and X/N (plus the touch NITRO button) to overboost."
+  ],
+  "perfMetrics": {
+    "desktopAvgFps": 57.8,
+    "desktop1PctLow": 29.9,
+    "desktopP95Ms": 17.8,
+    "desktopHeapDeltaMB": 4.51,
+    "mobileAvgFps": 60,
+    "mobile1PctLow": 57.1,
+    "mobileP95Ms": 16.9
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}
