@@ -1,19 +1,19 @@
 # Vortex Arcade 2.0 — Automated Game Development Factory Dashboard
 
-Updated: 2026-12-08T19:06:36.512Z
+Updated: 2026-12-08T19:16:28.929Z
 
 ## Pipeline Status Summary (200 Games)
 
 | Status | Count |
 | :--- | :---: |
-| Not started | 183 |
+| Not started | 182 |
 | In progress | 0 |
 | Implemented | 0 |
 | Build verified | 0 |
 | Gameplay verified | 0 |
 | Mobile verified | 0 |
 | Performance verified | 0 |
-| Independently approved | 17 |
+| Independently approved | 18 |
 
 ## All 200 Games
 
@@ -34,7 +34,7 @@ Updated: 2026-12-08T19:06:36.512Z
 | RAC-013 | Drift Circuit X | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 527.1 | 59.5 / 60 | — | Approved |
 | RAC-014 | Turbo Sprint: Drag Strip | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 510.7 | 57.9 / 60 | — | Approved |
 | RAC-015 | Traffic Escape: Gridlock | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 458.1 | 59 / 60 | — | Approved |
-| RAC-016 | Stunt Flip Garage | Racing & Driving | Not started | — | — | 60.4 / — | — | Not started |
+| RAC-016 | Stunt Flip Garage | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 574.4 | 58.4 / 60 | — | Approved |
 | RAC-017 | Pocket Kart Clash | Racing & Driving | Not started | — | — | 60.6 / — | — | Not started |
 | RAC-018 | Hill Climb Heroes | Racing & Driving | Not started | — | — | 60.6 / — | — | Not started |
 | RAC-019 | Parking Perfection | Racing & Driving | Not started | — | — | 60.5 / — | — | Not started |
