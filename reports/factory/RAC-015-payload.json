@@ -1,0 +1,35 @@
+{
+  "id": "RAC-015",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+  "timeTakenSec": 458.1,
+  "changesSummary": [
+    "Implemented 30-stage progression in src/games-v2/rac-015.js across 6 Interstate 99 districts (Suburban Merge, Freight Corridor, Turn-Signal Rush, Construction Zone with closed outer lane & cones, Midnight Rain with wet-grip & rain streaks, and Gridlock Gauntlet), scaling target distance (1200 + level * 150), spawn cadence with anti-wall guarantee, rotating stage objectives, and Boss Interceptor duels on stages 5, 10, 15, 20, 25, and 30.",
+    "Added physics-based steering with body roll, Shift Emergency Brake/Drift Weave with skidmarks and tyre smoke, Space Nitrous Boost with ram resilience, slipstream drafting behind traffic, decaying 1x-8x near-miss combo meter, and 3-hull scrape margin with 1-3 star finishStage() grading and failGame() conditions.",
+    "Upgraded traffic AI and visuals with sculpted vehicles (sedan, articulated semi cab+trailer, telegraphed blinking turn-signal lane-changer, flashing lightbar ambulance, boss interceptor), roadside streetlights/gantries, checkered finish-line gantry, C camera framing toggle, and full desktop keyboard + mobile touchControls/on-canvas pointer buttons."
+  ],
+  "knownLimitations": [],
+  "perfMetrics": {
+    "desktopAvgFps": 59,
+    "desktop1PctLow": 56.5,
+    "desktopP95Ms": 17.1,
+    "desktopHeapDeltaMB": 0.87,
+    "mobileAvgFps": 60,
+    "mobile1PctLow": 56.8,
+    "mobileP95Ms": 17.1
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}
