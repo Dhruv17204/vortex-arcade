@@ -1,0 +1,38 @@
+{
+  "id": "RAC-019",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+  "timeTakenSec": 660.5,
+  "changesSummary": [
+    "Added true Ackermann inner/outer front wheel geometry (computeAckermannAngles) and dual wheel-track projected trajectory arcs in src/games-v2/rac-019.js.",
+    "Upgraded 30-level progression: set Lv 30 (Zero-Scrape) maxScrapes to 1, tightened angle tolerances (10 deg Lv 1-20, 7 deg Lv 21-25, 5 deg Lv 26-30) and bay clearance margins (2.5px -> 1.0px), added time-aware star ratings, and added AI rival security/valet cruisers with corner braking and lane yielding on all 6 boss stages (Lv 5, 10, 15, 20, 25, 30).",
+    "Added near-miss Clean Pass combo + Valet Surge throttle boost, closing boom-gate collision hardening, trailer collision hitch torque, live jackknife warning gauge and HUD hitch meter, and explicit fail reasons / clear breakdown.",
+    "Upgraded visuals with cached tier asphalt micro-texture, theme accent trims, reflective lane studs, bay numbers and alignment angle readouts, tandem trailer bogie wheels and scrape marks, reverse floor reflections, night-garage reflective cone collars, and an off-screen bay directional arrow in zoomed camera modes."
+  ],
+  "knownLimitations": [
+    "RAC-019 is a precision parking game within the RAC-* genre rather than a high-speed circuit racer, so racing-specific mechanics like nitrous boost/drafting are adapted into precision crawl, clean-pass speed surge, and articulated parking mechanics."
+  ],
+  "perfMetrics": {
+    "desktopAvgFps": 59.9,
+    "desktop1PctLow": 57.5,
+    "desktopP95Ms": 16.8,
+    "desktopHeapDeltaMB": -0.52,
+    "mobileAvgFps": 60,
+    "mobile1PctLow": 58.1,
+    "mobileP95Ms": 16.8
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}
