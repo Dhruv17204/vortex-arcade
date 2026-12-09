@@ -1,14 +1,14 @@
 {
   "version": "2.0",
-  "updatedAt": "2026-12-09T12:37:44.817Z",
+  "updatedAt": "2026-12-09T12:45:50.106Z",
   "summary": {
     "total": 200,
     "planned": 0,
     "inProgress": 0,
     "implemented": 0,
-    "verified": 200,
+    "verified": 199,
     "failed": 0,
-    "needsFix": 0
+    "needsFix": 1
   },
   "games": [
     {
@@ -2368,15 +2368,15 @@
       "batch": 5,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-001.js",
-      "verifiedAt": "2026-12-03T04:41:40.615Z",
+      "verifiedAt": "2026-12-09T12:45:18.585Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-001",
         "gpuPerf": {
-          "avgFps": 61,
+          "avgFps": 60.8,
           "p95FrameMs": 16.8
         },
-        "heapMb": 19.8,
+        "heapMb": 15.5,
         "testedMechanics": "Walk to dial, rotate (E), time-rewind undo (Z), hint (H), solve 3 dials",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -2427,15 +2427,15 @@
       "batch": 5,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-002.js",
-      "verifiedAt": "2026-12-03T04:41:40.615Z",
+      "verifiedAt": "2026-12-09T12:45:18.585Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-002",
         "gpuPerf": {
-          "avgFps": 60.8,
+          "avgFps": 61.6,
           "p95FrameMs": 16.8
         },
-        "heapMb": 16.2,
+        "heapMb": 18.3,
         "testedMechanics": "Blocked chasm before alignment, prism/bridge rotation (1/2/3+E), undo (Z), walk to altar",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -2486,15 +2486,15 @@
       "batch": 5,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-003.js",
-      "verifiedAt": "2026-12-03T04:41:40.615Z",
+      "verifiedAt": "2026-12-09T12:45:18.585Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-003",
         "gpuPerf": {
-          "avgFps": 61,
+          "avgFps": 60.7,
           "p95FrameMs": 16.8
         },
-        "heapMb": 15.4,
+        "heapMb": 16.7,
         "testedMechanics": "Reject same-species mix, cross-breed 3 recipes (1/2/3), undo (Z), hint (H), win",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -2545,15 +2545,15 @@
       "batch": 5,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-004.js",
-      "verifiedAt": "2026-12-03T04:41:40.615Z",
+      "verifiedAt": "2026-12-09T12:45:18.585Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-004",
         "gpuPerf": {
-          "avgFps": 60.7,
-          "p95FrameMs": 17
+          "avgFps": 60.8,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 12.2,
+        "heapMb": 10.2,
         "testedMechanics": "Invalid circuit lock rejection, logic gate toggles (1/2/3/E), undo (Z), hint (H), win",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -2604,15 +2604,15 @@
       "batch": 5,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-005.js",
-      "verifiedAt": "2026-12-03T04:41:40.615Z",
+      "verifiedAt": "2026-12-09T12:45:18.585Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-005",
         "gpuPerf": {
-          "avgFps": 60.5,
-          "p95FrameMs": 16.8
+          "avgFps": 60.6,
+          "p95FrameMs": 16.7
         },
-        "heapMb": 13.1,
+        "heapMb": 11,
         "testedMechanics": "Reject double-fold, crease folds (1/2/4), undo (Z), hint (H), match silhouette",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -2661,37 +2661,37 @@
       "tier": "Advanced",
       "format": "2D",
       "batch": 5,
-      "status": "Browser Gameplay Verified",
+      "status": "Needs Fix",
       "modulePath": "src/games-v2/puz-006.js",
-      "verifiedAt": "2026-12-03T04:41:40.615Z",
+      "verifiedAt": null,
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-006",
         "gpuPerf": {
-          "avgFps": 60.4,
+          "avgFps": 60.3,
           "p95FrameMs": 16.8
         },
-        "heapMb": 13.6,
+        "heapMb": 11.6,
         "testedMechanics": "Reject off-shelf slide, plate sliding (WASD), undo (Z), hint (H), align 1-2-3",
-        "invalidMoveOk": true,
-        "undoHintOk": true,
-        "solvedOk": true,
+        "invalidMoveOk": false,
+        "undoHintOk": false,
+        "solvedOk": false,
         "resetStateOk": true,
         "paused": true,
         "resumed": true,
         "reopened": true,
         "errs": 0,
-        "passed": true
+        "passed": false
       },
       "notes": "",
       "buildPassed": true,
       "launchSmokeTested": true,
       "controlsTested": true,
-      "coreGameplayTested": true,
-      "browserGameplayVerified": true,
+      "coreGameplayTested": false,
+      "browserGameplayVerified": false,
       "testScript": "test-v2-puz1-headed.mjs",
       "testedMechanics": "Reject off-shelf slide, plate sliding (WASD), undo (Z), hint (H), align 1-2-3",
-      "limitations": "Complete puzzle solution, invalid move rejection, undo/hint, and full reset verified in headed Chrome 158",
+      "limitations": "Check failed",
       "factoryStatus": "Independently approved",
       "approvalStatus": "Approved",
       "assignedWorkflow": "upgrade_game_workflow (genre-puzzle)",
@@ -2739,15 +2739,15 @@
       "batch": 5,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-007.js",
-      "verifiedAt": "2026-12-03T04:41:40.615Z",
+      "verifiedAt": "2026-12-09T12:45:18.585Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-007",
         "gpuPerf": {
-          "avgFps": 60.5,
-          "p95FrameMs": 16.7
+          "avgFps": 60.8,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 13.1,
+        "heapMb": 11.4,
         "testedMechanics": "Reject self-blend spool, weave 3 silk hues (1/2/3), undo (Z), hint (H), win",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -2798,15 +2798,15 @@
       "batch": 5,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-008.js",
-      "verifiedAt": "2026-12-03T04:41:40.615Z",
+      "verifiedAt": "2026-12-09T12:45:18.585Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-008",
         "gpuPerf": {
-          "avgFps": 60.4,
-          "p95FrameMs": 16.8
+          "avgFps": 61,
+          "p95FrameMs": 17
         },
-        "heapMb": 12.9,
+        "heapMb": 11.3,
         "testedMechanics": "Reject locked crate shift (L), 4-way gravity rotation (WASD), undo (Z), solve to goal",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -2857,15 +2857,15 @@
       "batch": 5,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-009.js",
-      "verifiedAt": "2026-12-03T04:41:40.615Z",
+      "verifiedAt": "2026-12-09T12:45:18.585Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-009",
         "gpuPerf": {
-          "avgFps": 60.4,
-          "p95FrameMs": 16.9
+          "avgFps": 60.8,
+          "p95FrameMs": 17.2
         },
-        "heapMb": 12.6,
+        "heapMb": 10.9,
         "testedMechanics": "Reject shadow-clone collision, leave shadow clones, capture all 3 targets, undo (Z)",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -2916,15 +2916,15 @@
       "batch": 5,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-010.js",
-      "verifiedAt": "2026-12-03T04:41:40.615Z",
+      "verifiedAt": "2026-12-09T12:45:18.585Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-010",
         "gpuPerf": {
-          "avgFps": 60.6,
-          "p95FrameMs": 17
+          "avgFps": 60.4,
+          "p95FrameMs": 16.8
         },
-        "heapMb": 12.6,
+        "heapMb": 10.2,
         "testedMechanics": "Reject removing spring, reject dry flow (F), place channels (Space), route to both villages",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -2975,15 +2975,15 @@
       "batch": 6,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-011.js",
-      "verifiedAt": "2026-12-03T04:44:53.869Z",
+      "verifiedAt": "2026-12-09T12:45:50.106Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-011",
         "gpuPerf": {
-          "avgFps": 61,
-          "p95FrameMs": 16.8
+          "avgFps": 60.5,
+          "p95FrameMs": 17
         },
-        "heapMb": 18.8,
+        "heapMb": 14.4,
         "testedMechanics": "Reject wrong combo, rotate dials (1/2/3/4), undo (Z), hint (H), unlock vault [2,5,4,3]",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -3034,15 +3034,15 @@
       "batch": 6,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-012.js",
-      "verifiedAt": "2026-12-03T04:44:53.869Z",
+      "verifiedAt": "2026-12-09T12:45:50.106Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-012",
         "gpuPerf": {
-          "avgFps": 60.6,
-          "p95FrameMs": 16.8
+          "avgFps": 60.5,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 19.9,
+        "heapMb": 14.8,
         "testedMechanics": "Reject overwriting fixed piece, incomplete chain check, place dominoes at (1,1)&(2,4), topple (F)",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -3093,15 +3093,15 @@
       "batch": 6,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-013.js",
-      "verifiedAt": "2026-12-03T04:44:53.869Z",
+      "verifiedAt": "2026-12-09T12:45:50.106Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-013",
         "gpuPerf": {
-          "avgFps": 61,
-          "p95FrameMs": 16.8
+          "avgFps": 60.2,
+          "p95FrameMs": 17.2
         },
-        "heapMb": 13.3,
+        "heapMb": 12,
         "testedMechanics": "Reject overlap/bounds, snap 3-hex clusters across 3 rows, undo (Z), hint (H), clear 3 lines",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -3152,15 +3152,15 @@
       "batch": 6,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-014.js",
-      "verifiedAt": "2026-12-03T04:44:53.869Z",
+      "verifiedAt": "2026-12-09T12:45:50.106Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-014",
         "gpuPerf": {
-          "avgFps": 60.4,
-          "p95FrameMs": 16.7
+          "avgFps": 60.2,
+          "p95FrameMs": 17
         },
-        "heapMb": 13.9,
+        "heapMb": 12.4,
         "testedMechanics": "Reject mismatched pour, pour matching liquid layers (1-4), undo (Z), hint (H), sort all vials",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -3211,15 +3211,15 @@
       "batch": 6,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-015.js",
-      "verifiedAt": "2026-12-03T04:44:53.869Z",
+      "verifiedAt": "2026-12-09T12:45:50.106Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-015",
         "gpuPerf": {
-          "avgFps": 60.4,
-          "p95FrameMs": 16.8
+          "avgFps": 61,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 13,
+        "heapMb": 11,
         "testedMechanics": "Nonogram clues, mark X & fill cell, undo (Z), hint (H), complete 5x5 sea star",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -3270,15 +3270,15 @@
       "batch": 6,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-016.js",
-      "verifiedAt": "2026-12-03T04:44:53.869Z",
+      "verifiedAt": "2026-12-09T12:45:50.106Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-016",
         "gpuPerf": {
-          "avgFps": 60.5,
-          "p95FrameMs": 16.7
+          "avgFps": 60.8,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 13.9,
+        "heapMb": 11.2,
         "testedMechanics": "Reject edge slide, 15-tile sliding (WASD), undo (Z), hint (H), order 1-15",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -3329,15 +3329,15 @@
       "batch": 6,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-017.js",
-      "verifiedAt": "2026-12-03T04:44:53.869Z",
+      "verifiedAt": "2026-12-09T12:45:50.106Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-017",
         "gpuPerf": {
-          "avgFps": 60.5,
-          "p95FrameMs": 16.8
+          "avgFps": 61,
+          "p95FrameMs": 17.1
         },
-        "heapMb": 13.5,
+        "heapMb": 10.6,
         "testedMechanics": "Reject mismatched pair, <=2-turn BFS path matching, undo (Z), hint (H), clear board",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -3388,15 +3388,15 @@
       "batch": 6,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-018.js",
-      "verifiedAt": "2026-12-03T04:44:53.869Z",
+      "verifiedAt": "2026-12-09T12:45:50.106Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-018",
         "gpuPerf": {
-          "avgFps": 60.7,
-          "p95FrameMs": 16.8
+          "avgFps": 60.4,
+          "p95FrameMs": 17
         },
-        "heapMb": 14,
+        "heapMb": 11.5,
         "testedMechanics": "Reject fixed overwrite & duplicate digit, place unique digits 1-9, hint (H), hit sums=15",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -3447,15 +3447,15 @@
       "batch": 6,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-019.js",
-      "verifiedAt": "2026-12-03T04:44:53.869Z",
+      "verifiedAt": "2026-12-09T12:45:50.106Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-019",
         "gpuPerf": {
           "avgFps": 60.9,
-          "p95FrameMs": 16.8
+          "p95FrameMs": 17.4
         },
-        "heapMb": 13.5,
+        "heapMb": 10.4,
         "testedMechanics": "Reject mirror on blocker, rotate 45° mirrors (/ & \\), undo (Z), hint (H), hit crystal",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -3506,15 +3506,15 @@
       "batch": 6,
       "status": "Browser Gameplay Verified",
       "modulePath": "src/games-v2/puz-020.js",
-      "verifiedAt": "2026-12-03T04:44:53.869Z",
+      "verifiedAt": "2026-12-09T12:45:50.106Z",
       "browserChecks": {
         "environment": "Headed Chrome 158 (Hardware GPU)",
         "id": "PUZ-020",
         "gpuPerf": {
-          "avgFps": 60.7,
-          "p95FrameMs": 16.8
+          "avgFps": 60.6,
+          "p95FrameMs": 16.9
         },
-        "heapMb": 13.9,
+        "heapMb": 11.3,
         "testedMechanics": "Reject invalid word, type 7-letter wheel words (STAND/LATE/LAND/DEAL), hint (1), fill slots",
         "invalidMoveOk": true,
         "undoHintOk": true,
@@ -11555,7 +11555,7 @@
   ],
   "factorySummary": {
     "total": 200,
-    "updatedAt": "2026-12-09T12:38:10.601Z",
+    "updatedAt": "2026-12-09T12:46:32.355Z",
     "byStatus": {
       "Not started": 178,
       "In progress": 0,
