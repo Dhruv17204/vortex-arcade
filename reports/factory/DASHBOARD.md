@@ -1,6 +1,6 @@
 # Vortex Arcade 2.0 — Automated Game Development Factory Dashboard
 
-Updated: 2026-12-09T05:13:24.674Z
+Updated: 2026-12-09T12:38:10.601Z
 
 ## Pipeline Status Summary (200 Games)
 
@@ -39,16 +39,16 @@ Updated: 2026-12-09T05:13:24.674Z
 | RAC-018 | Hill Climb Heroes | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 1412.4 | 59.8 / 59.9 | — | Approved |
 | RAC-019 | Parking Perfection | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 660.5 | 59.9 / 60 | — | Approved |
 | RAC-020 | Nitro Dash: Midnight | Racing & Driving | Independently approved | upgrade_game_workflow (genre-racing) | 859 | 59.9 / 60 | — | Approved |
-| ADV-001 | Sands of Solara | Action & Adventure | Not started | — | — | 60.8 / — | — | Not started |
-| ADV-002 | Verdant Crown: Wilds of Aethel | Action & Adventure | Not started | — | — | 60.9 / — | — | Not started |
-| ADV-003 | Ironclad Odyssey | Action & Adventure | Not started | — | — | 60.1 / — | — | Not started |
-| ADV-004 | Abyssal Trench: Leviathan Wake | Action & Adventure | Not started | — | — | 60.5 / — | — | Not started |
-| ADV-005 | Ashfall Citadel | Action & Adventure | Not started | — | — | 60.7 / — | — | Not started |
-| ADV-006 | Whispering Fjord | Action & Adventure | Not started | — | — | 60.5 / — | — | Not started |
-| ADV-007 | Clockwork Courier | Action & Adventure | Not started | — | — | 60.8 / — | — | Not started |
-| ADV-008 | Bramblewood Hollow | Action & Adventure | Not started | — | — | 60.1 / — | — | Not started |
-| ADV-009 | Cinder & Steel | Action & Adventure | Not started | — | — | 60.4 / — | — | Not started |
-| ADV-010 | Tidewater Privateer | Action & Adventure | Not started | — | — | 60.6 / — | — | Not started |
+| ADV-001 | Sands of Solara | Action & Adventure | Not started | — | — | 61.7 / — | — | Not started |
+| ADV-002 | Verdant Crown: Wilds of Aethel | Action & Adventure | Not started | — | — | 61.3 / — | — | Not started |
+| ADV-003 | Ironclad Odyssey | Action & Adventure | Not started | — | — | 60.4 / — | — | Not started |
+| ADV-004 | Abyssal Trench: Leviathan Wake | Action & Adventure | Not started | — | — | 60.9 / — | — | Not started |
+| ADV-005 | Ashfall Citadel | Action & Adventure | Not started | — | — | 60.2 / — | — | Not started |
+| ADV-006 | Whispering Fjord | Action & Adventure | Not started | — | — | 61.4 / — | — | Not started |
+| ADV-007 | Clockwork Courier | Action & Adventure | Not started | — | — | 60.4 / — | — | Not started |
+| ADV-008 | Bramblewood Hollow | Action & Adventure | Not started | — | — | 60.6 / — | — | Not started |
+| ADV-009 | Cinder & Steel | Action & Adventure | Not started | — | — | 60.1 / — | — | Not started |
+| ADV-010 | Tidewater Privateer | Action & Adventure | Not started | — | — | 60.5 / — | — | Not started |
 | ADV-011 | Echoes of Astris | Action & Adventure | Not started | — | — | — / — | — | Not started |
 | ADV-012 | Sunstone Caravan | Action & Adventure | Not started | — | — | — / — | — | Not started |
 | ADV-013 | Lantern Bearer | Action & Adventure | Not started | — | — | — / — | — | Not started |
