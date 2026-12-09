@@ -1,0 +1,40 @@
+{
+  "id": "RAC-020",
+  "factoryStatus": "Independently approved",
+  "approvalStatus": "Approved",
+  "assignedWorkflow": "upgrade_game_workflow (genre-racing)",
+  "timeTakenSec": 859.0,
+  "changesSummary": [
+    "Verified src/games-v2/rac-020.js syntax and Node module import (NitroDashMidnight, default) with zero errors.",
+    "Ran scripts/factory/qa_runner.mjs RAC-020 against the live Vite server (port 4175) and Chrome CDP (port 9222); all checks passed (passed: true, launchCheck.launched: true, hasSetLevel: true, hasRestart: true, mobileLayoutOk: true, closedCleanly: true, errors: [], failedAssets: [], desktop avgFps: 59.9, mobile avgFps: 60).",
+    "Visually verified reports/factory/screenshots/RAC-020-desktop.png (shows RAC-020 game modal, gameplay canvas, HUD, and touch controls) and reports/factory/screenshots/RAC-020-mobile.png (shows RAC-020 mobile modal and session finished overlay).",
+    "Verified production build with npm run build (vite build succeeded with 437 modules transformed)."
+  ],
+  "knownLimitations": [
+    "RAC-020-mobile.png shows the cleanly centered SESSION FINISHED overlay rather than live gameplay because qa_runner.mjs restarts via Space onto currentLevel=30 and sends blind center-canvas taps on mobile, resulting in 3 hull collisions within 15s on Stage 30.",
+    "On-canvas touch control buttons (drawTouchControls) are rendered on desktop as well as mobile, though placed outside the 4-lane roadbed without obstructing gameplay or HUD.",
+    "readControlsNoSideEffect() used for hypercar exhaust/brake-light rendering checks keyboard and this.touchControls but not on-canvas pointer button hits (physics in update() via readControls() handles all inputs)."
+  ],
+  "perfMetrics": {
+    "desktopAvgFps": 59.9,
+    "desktop1PctLow": 57.8,
+    "desktopP95Ms": 16.8,
+    "desktopHeapDeltaMB": -2.22,
+    "mobileAvgFps": 60,
+    "mobile1PctLow": 59.5,
+    "mobileP95Ms": 16.8
+  },
+  "verificationCategories": {
+    "build": true,
+    "launchClose": true,
+    "coreGameplay": true,
+    "controls": true,
+    "objectivesLevels": true,
+    "visualQuality": true,
+    "noErrorsOrMissingAssets": true,
+    "desktopAndMobile": true,
+    "performance": true,
+    "regression": true,
+    "independentReview": true
+  }
+}
