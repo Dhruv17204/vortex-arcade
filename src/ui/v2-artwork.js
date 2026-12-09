@@ -989,6 +989,8 @@ export function drawV2Cover(ctx, w, h, game) {
   const c1 = spec ? spec[2] : '#38bdf8';
   const c2 = spec ? spec[3] : '#f43f5e';
   const c3 = spec ? spec[4] : '#facc15';
+  const cx = w * 0.5;
+  const cy = h * 0.56;
 
   drawBiomeBackdrop(ctx, w, h, biome, c1, c2, c3, rand);
 
@@ -1021,8 +1023,15 @@ export function drawV2Cover(ctx, w, h, game) {
   ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
   ctx.shadowBlur = Math.max(8, w * 0.035);
   ctx.shadowOffsetY = Math.max(3, h * 0.02);
-  drawMotifHero(ctx, w, h, motif, c1, c2, c3, rand);
+  if (game?.id && ['RAC-001', 'RAC-002', 'RAC-003', 'RAC-004', 'RAC-005'].includes(game.id)) {
+    drawRacingHeroCustom(ctx, w, h, game.id, motif, c1, c2, c3, cx, cy);
+  } else {
+    drawMotifHero(ctx, w, h, motif, c1, c2, c3, rand);
+  }
   ctx.restore();
+
+  // Render Distinct Game Logo / Title Branding Overlay on Thumbnail
+  drawGameLogoBranding(ctx, w, h, game);
 
   // Atmospheric bokeh / spark particles keyed to accent
   for (let i = 0; i < 9; i++) {
@@ -1045,6 +1054,115 @@ export function drawV2Cover(ctx, w, h, game) {
   gloss.addColorStop(1, 'rgba(255, 240, 220, 0)');
   ctx.fillStyle = gloss;
   ctx.fillRect(0, 0, w, h * 0.28);
+}
+
+function drawRacingHeroCustom(ctx, w, h, gameId, motif, c1, c2, c3, cx, cy) {
+  ctx.save();
+  if (gameId === 'RAC-001') {
+    // RAC-001: Velocity: City of Dreams
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(w * 0.35, h * 0.55); ctx.lineTo(w * 0.65, h * 0.55); ctx.lineTo(w * 0.92, h * 0.92); ctx.lineTo(w * 0.08, h * 0.92); ctx.fill();
+    ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy + 10); ctx.lineTo(cx, h * 0.92); ctx.stroke();
+    const bg = ctx.createLinearGradient(cx - 70, cy - 20, cx + 70, cy + 30);
+    bg.addColorStop(0, '#06b6d4'); bg.addColorStop(0.5, c1); bg.addColorStop(1, '#f43f5e');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx - 64, cy - 8, 128, 36, 12); ctx.fill();
+    ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.roundRect(cx - 36, cy - 26, 72, 22, 8); ctx.fill();
+    ctx.fillStyle = 'rgba(6,182,212,0.45)'; ctx.beginPath(); ctx.roundRect(cx - 30, cy - 23, 60, 16, 6); ctx.fill();
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(cx - 58, cy - 18, 116, 6);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(cx - 62, cy + 18, 14, 5); ctx.fillRect(cx + 48, cy + 18, 14, 5);
+  } else if (gameId === 'RAC-002') {
+    // RAC-002: Desert Crown: Hyperdrive
+    ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.moveTo(w * 0.3, h * 0.55); ctx.lineTo(w * 0.7, h * 0.55); ctx.lineTo(w * 0.9, h * 0.92); ctx.lineTo(w * 0.1, h * 0.92); ctx.fill();
+    const bg = ctx.createLinearGradient(cx - 70, cy - 30, cx + 70, cy + 30);
+    bg.addColorStop(0, '#f59e0b'); bg.addColorStop(1, '#dc2626');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx - 60, cy - 14, 120, 42, 10); ctx.fill();
+    ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 4; ctx.strokeRect(cx - 28, cy - 34, 56, 26);
+    ctx.fillStyle = '#090d16'; ctx.fillRect(cx - 24, cy - 30, 48, 20);
+    ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.arc(cx - 44, cy + 32, 18, 0, Math.PI * 2); ctx.arc(cx + 44, cy + 32, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx - 44, cy + 32, 18, 0, Math.PI * 2); ctx.arc(cx + 44, cy + 32, 18, 0, Math.PI * 2); ctx.stroke();
+  } else if (gameId === 'RAC-003') {
+    // RAC-003: Touge Legends: Midnight Run
+    ctx.fillStyle = '#0369a1'; ctx.beginPath(); ctx.moveTo(w * 0.35, h * 0.55); ctx.lineTo(w * 0.65, h * 0.55); ctx.lineTo(w * 0.9, h * 0.92); ctx.lineTo(w * 0.1, h * 0.92); ctx.fill();
+    const bg = ctx.createLinearGradient(cx - 70, cy - 20, cx + 70, cy + 30);
+    bg.addColorStop(0, '#38bdf8'); bg.addColorStop(1, '#f43f5e');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx - 66, cy - 10, 132, 38, 8); ctx.fill();
+    ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.roundRect(cx - 32, cy - 28, 64, 22, 6); ctx.fill();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(cx - 62, cy - 22, 12, 4); ctx.fillRect(cx - 62, cy - 26, 4, 12); ctx.fillRect(cx + 50, cy - 26, 4, 12);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(cx - 54, cy + 24, 12, 0, Math.PI * 2); ctx.arc(cx - 68, cy + 28, 16, 0, Math.PI * 2); ctx.fill();
+  } else if (gameId === 'RAC-004') {
+    // RAC-004: Wildlands Rally: Beyond Limits
+    ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.moveTo(w * 0.35, h * 0.55); ctx.lineTo(w * 0.65, h * 0.55); ctx.lineTo(w * 0.9, h * 0.92); ctx.lineTo(w * 0.1, h * 0.92); ctx.fill();
+    const bg = ctx.createLinearGradient(cx - 65, cy - 25, cx + 65, cy + 30);
+    bg.addColorStop(0, '#ef4444'); bg.addColorStop(1, '#22c55e');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx - 56, cy - 12, 112, 40, 10); ctx.fill();
+    ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.roundRect(cx - 26, cy - 30, 52, 22, 5); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.fillRect(cx - 6, cy - 34, 12, 6);
+    ctx.fillStyle = '#111827'; ctx.fillRect(cx - 52, cy + 18, 8, 14); ctx.fillRect(cx + 44, cy + 18, 8, 14);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx - 16, cy - 10, 5, 0, Math.PI * 2); ctx.arc(cx - 6, cy - 10, 5, 0, Math.PI * 2); ctx.arc(cx + 6, cy - 10, 5, 0, Math.PI * 2); ctx.arc(cx + 16, cy - 10, 5, 0, Math.PI * 2); ctx.fill();
+  } else if (gameId === 'RAC-005') {
+    // RAC-005: Neon Velocity: Hyperloop
+    ctx.fillStyle = '#3b0764'; ctx.beginPath(); ctx.moveTo(w * 0.35, h * 0.55); ctx.lineTo(w * 0.65, h * 0.55); ctx.lineTo(w * 0.9, h * 0.92); ctx.lineTo(w * 0.1, h * 0.92); ctx.fill();
+    const bg = ctx.createLinearGradient(cx - 70, cy - 20, cx + 70, cy + 25);
+    bg.addColorStop(0, '#22d3ee'); bg.addColorStop(0.5, '#a855f7'); bg.addColorStop(1, '#f472b6');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx - 68, cy - 6, 136, 32, 14); ctx.fill();
+    ctx.fillStyle = 'rgba(34,211,238,0.75)'; ctx.beginPath(); ctx.ellipse(cx, cy - 10, 32, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.moveTo(cx - 68, cy + 4); ctx.lineTo(cx - 84, cy - 12); ctx.lineTo(cx - 68, cy - 4); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx + 68, cy + 4); ctx.lineTo(cx + 84, cy - 12); ctx.lineTo(cx + 68, cy - 4); ctx.fill();
+  } else {
+    drawMotifHero(ctx, w, h, motif, c1, c2, c3, rand);
+  }
+  ctx.restore();
+}
+
+function drawGameLogoBranding(ctx, w, h, game) {
+  if (!game || !game.title) return;
+  ctx.save();
+  const badgeW = w * 0.86;
+  const badgeH = 58;
+  const badgeX = (w - badgeW) * 0.5;
+  const badgeY = 16;
+
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 5;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+  ctx.beginPath(); ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 12); ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255, 201, 74, 0.65)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFC94A';
+  ctx.fillRect(badgeX + 6, badgeY + 6, 4, 4);
+  ctx.fillRect(badgeX + badgeW - 10, badgeY + 6, 4, 4);
+  ctx.fillRect(badgeX + 6, badgeY + badgeH - 10, 4, 4);
+  ctx.fillRect(badgeX + badgeW - 10, badgeY + badgeH - 10, 4, 4);
+
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+
+  ctx.fillStyle = '#E95F4F';
+  ctx.beginPath(); ctx.roundRect(badgeX + 12, badgeY + 8, 54, 16, 4); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 9px "Inter", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(game.id || 'VORTEX', badgeX + 39, badgeY + 20);
+
+  const titleParts = game.title.split(':');
+  const mainTitle = titleParts[0].trim().toUpperCase();
+  const subTitle = titleParts[1] ? titleParts[1].trim().toUpperCase() : (game.genre ? game.genre.toUpperCase() : 'ARCADE 3D');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 14px "Inter", system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
+  ctx.shadowBlur = 8;
+  ctx.fillText(mainTitle, badgeX + 76, badgeY + 24);
+
+  ctx.fillStyle = '#FFC94A';
+  ctx.font = '700 10px "Inter", system-ui, sans-serif';
+  ctx.fillText(subTitle, badgeX + 76, badgeY + 42);
+
+  ctx.restore();
 }
 
 export function drawHeroIllustration(canvas) {
